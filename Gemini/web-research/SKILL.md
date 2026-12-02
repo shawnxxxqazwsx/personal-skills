@@ -4,9 +4,8 @@ description: >-
   Antigravity-only web-research (ignore .agents/skills/web-research and
   .claude/skills/web-research). Multi-source web research requiring at least
   three parallel Antigravity native swarm Gemini 4 Hydrogen workers
-  (`gemini-4-hydrogen-medium|high|xhigh`, never Magpie proxies) plus lead-agent
-  synthesis with verified live URLs and papers (fetch before cite). Auto-apply
-  for technical docs, APIs, papers, product compare, market pricing, policy
+  (`gemini-4-hydrogen-medium|high|xhigh`) plus lead-agent synthesis with
+  verified live URLs and papers (fetch before cite). Auto-apply for technical docs, APIs, papers, product compare, market pricing, policy
   tables, obscure-entity/media hunts, or @web-research / 调研 / look up sources.
   Consult official Anthropic docs for Anthropic/Claude questions.
 ---
@@ -19,7 +18,7 @@ description: >-
 
 ## 原生 Swarm 三路并行检索与协作（强制）
 
-任何深度（含 Standard 与单事实查询）均强制使用 Antigravity 原生 `swarm` 派发 Hydrogen 工人，**禁止走 `invoke_subagent` / `define_subagent`**，**严禁 Magpie 反代**（用户显式指定其他模型除外），不得以任务简单或主代理自查为由省略：
+任何深度（含 Standard 与单事实查询）均强制使用 Antigravity 原生 `swarm` 派发 Hydrogen 工人，**禁止走 `invoke_subagent` / `define_subagent`**（除非用户当轮显式指定其他原生可用模型），不得以任务简单或主代理自查为由省略：
 
 1. **建/复看板与同轮分片派发（≥ 3 路）**：
    - 若当前会话尚无活动 swarm，先调 `swarm(action: "title", title: "...")`，并向用户展示 `open_board` 链接；若已有活动 swarm，直接复用当前看板。
@@ -36,7 +35,7 @@ description: >-
    - 发挥看板协作优势：**`#seq` 去重引用**（避免重复贴源）；出现来源/结论冲突时允许 peer 间直接 `@research-<k>` 交叉核验；后续追问直接 `@research-<k>` 热复用 `waiting` worker（零空闲 Token 消耗）。
 3. **独立 `conversation_id` 门槛与唯一兜底**：
    - 逐一核验 **至少 3 个独立 `conversation_id`** 真实执行了检索与抓取（主代理不计入 3 路；仅摘要/审阅、失败或未实检者不计数，须重派补齐）。
-   - **唯一兜底**：仅当原生 Gemini 池归零（`7d == 0%` 或 `5h == 0%`）或原生 `swarm` 工具故障时，由主代理直接调用 `search_web` + 只读抓取按同等标准完成，并在交付中如实告知原因；严禁回退 Magpie 反代。
+   - **唯一兜底**：仅当原生 Gemini 池归零（`7d == 0%` 或 `5h == 0%`）或原生 `swarm` 工具故障时，由主代理直接调用 `search_web` + 只读抓取按同等标准完成，并在交付中如实告知原因。
 4. **主代理核验与证据仲裁**：
    - 收齐 ≥ 3 份报告后，主代理亲自打开拟写入最终答案的全部 URL 核验主张，按原始来源去重（同源转载不算独立证据）；冲突依原始证据、日期、版本、地区与口径仲裁（不按代理多数票），无法裁决时明示分歧。
    - Anthropic / Claude 产品问题优先直查官方 Anthropic 文档（`docs.anthropic.com`）；OpenAI / Codex 查 OpenAI 官方开发者文档。
@@ -107,4 +106,4 @@ description: >-
 
 ## Anti-Patterns
 
-- 凭记忆答时效/需引用的问题；绕开原生 `swarm` 走 `invoke_subagent` / `define_subagent` 或 Magpie 反代；仅单路搜索或只贴搜索摘要；**编造** DOI/链接；未打开即引用视频/论文；用近似结果充依据；二手将比价爬虫当成交或混入未标注新价。
+- 凭记忆答时效/需引用的问题；绕开原生 `swarm` 走 `invoke_subagent` / `define_subagent`；仅单路搜索或只贴搜索摘要；**编造** DOI/链接；未打开即引用视频/论文；用近似结果充依据；二手将比价爬虫当成交或混入未标注新价。
