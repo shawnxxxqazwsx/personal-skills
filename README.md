@@ -6,6 +6,7 @@
 
 - `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 15 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
 - `antigravity-auto-routing/`：Antigravity 自动触发与一键部署套件（`plugin.json`、`hooks.json`、`hooks/session-skill-router.py`、`rules/AGENTS.md`、`install.sh` 与中文部署指南 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)）。
+- `Windows Utilities/`：Windows 实用轻量化工具源码集合（目前收录原生硬件解码动态壁纸播放器 [`LiteVideoWallpaper`](Windows%20Utilities/LiteVideoWallpaper/README.md)）。
 
 ## 第二台电脑一键部署
 

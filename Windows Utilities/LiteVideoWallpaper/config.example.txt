@@ -1,0 +1,5 @@
+# Copy this file to config.txt (or launch LiteVideoWallpaper.exe and pick a video via dialog)
+video=C:\Path\To\Your\Wallpaper.mp4
+pause_on_reaper=1
+pause_on_maximized=1
+primary_only=1
