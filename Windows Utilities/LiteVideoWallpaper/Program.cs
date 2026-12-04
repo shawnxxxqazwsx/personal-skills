@@ -418,6 +418,9 @@ namespace LiteVideoWallpaper
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern bool CloseHandle(IntPtr hObject);
 
+        [DllImport("ole32.dll", ExactSpelling = true)]
+        public static extern int PropVariantClear(IntPtr pvar);
+
         [DllImport("kernel32.dll")]
         public static extern bool SetProcessWorkingSetSize(IntPtr hProcess, IntPtr dwMinimumWorkingSetSize, IntPtr dwMaximumWorkingSetSize);
     }
@@ -1154,10 +1157,12 @@ namespace LiteVideoWallpaper
 
     internal sealed class WallpaperPlayerForm : IDisposable
     {
-        private const double WarmupSec = 0.350;
+        private const double WarmupSec = 0.450;
+        private const double BakedWarmupSec = 0.550;
         private const double TailSafetySec = 0.150;
         private const double DirectCutLeadSec = 0.320;
         private const double RearmDelayMs = 350.0;
+        private const long MinRenderedFramesBeforeSwap = 4;
 
         private enum SwapState
         {
@@ -1213,6 +1218,8 @@ namespace LiteVideoWallpaper
         private double _activeCrossfadeMs;
         private bool _singleEngineMode;
         private double _bakedOverlapSec;
+        private long _backPrestartBaseRendered;
+        private bool _backPrestartStatValid;
 
         private bool IsBakedPhaseLockedMode { get { return _singleEngineMode && _bakedOverlapSec > 0.1; } }
 
@@ -1268,6 +1275,7 @@ namespace LiteVideoWallpaper
         public double LastPrestartMs { get; private set; }
         public double LastBackTimeAtFadeStart { get; private set; }
         public double LastFrontRemAtSwap { get; private set; }
+        public long LastBackRenderedAtSwap { get; private set; }
         public bool IsSeamlessLoopEnabled { get { return _seamlessEnabled; } }
         public bool IsBackArmed { get { return _back != null && _back.MetadataReady && _back.ArmedAtZero; } }
         public int LoopCrossfadeMs { get { return _loopCrossfadeMs; } }
@@ -1878,10 +1886,10 @@ namespace LiteVideoWallpaper
         {
             if (IsBakedPhaseLockedMode)
             {
-                // Start _back at the exact start of the 1.000s pixel-identical overlap tail (dur - 1.000s):
-                // _back's clock starts immediately in lockstep with _front, achieving sub-frame (<15ms) phase lock
-                // while leaving >800ms margin before Media Foundation's ~380ms EOF drain cutoff!
-                return Math.Min(_bakedOverlapSec, Math.Max(0.20, dur * 0.35));
+                // Start _back ~18ms ahead of the 1.000s pixel-identical overlap tail (dur - 1.018s) to
+                // compensate for 15.6ms WinForms timer granularity + ~5ms MediaEngine Play() startup lag,
+                // centering phase lock near 0ms (<15ms) while leaving >700ms margin before EOF drain.
+                return Math.Min(_bakedOverlapSec + 0.018, Math.Max(0.20, dur * 0.35));
             }
             return effFadeSec > 0.01 ? (effFadeSec + WarmupSec + TailSafetySec) : DirectCutLeadSec;
         }
@@ -2156,10 +2164,23 @@ namespace LiteVideoWallpaper
                 bool surfaceReady = (!_dcompMode) || (_back.BoundSurface != null);
                 double minBackTime = IsBakedPhaseLockedMode ? 0.140 : 0.090;
                 double minElapsedMs = IsBakedPhaseLockedMode ? 150.0 : 90.0;
-                bool backRolling = surfaceReady && ((backTime >= minBackTime && elapsedMs >= minElapsedMs)
-                                   || (backTime >= 0.060 && elapsedMs >= 220.0));
+                long backRen;
+                bool statOk = TryGetFramesRendered(_back, out backRen);
+                long backRenDelta = -1;
+                if (statOk && _backPrestartStatValid)
+                {
+                    backRenDelta = (backRen >= _backPrestartBaseRendered) ? (backRen - _backPrestartBaseRendered) : backRen;
+                }
+                // Gate on real swapchain frame submission (Cycle 2+ rearmed engines advance GetCurrentTime()
+                // while swapchain stays frozen on frame 0 until the first ~270ms batch is submitted).
+                // If GetStatistics fails, fall back cleanly to the clock-only gate.
+                bool framesReady = (backRenDelta < 0) || (backRenDelta >= MinRenderedFramesBeforeSwap);
+                bool clockRolling = (backTime >= minBackTime && elapsedMs >= minElapsedMs)
+                                    || (backTime >= 0.060 && elapsedMs >= 220.0);
+                bool backRolling = surfaceReady && clockRolling && framesReady;
                 bool inBakedOverlap = (!IsBakedPhaseLockedMode) || (frontRem <= _bakedOverlapSec + 0.015);
-                bool warmupTimedOut = (elapsedMs >= (WarmupSec * 1000.0 - 20.0));
+                double warmupCapSec = IsBakedPhaseLockedMode ? BakedWarmupSec : WarmupSec;
+                bool warmupTimedOut = (elapsedMs >= (warmupCapSec * 1000.0 - 20.0));
                 bool mustStartNow = frontEnded || (frontRem <= (_activeCrossfadeMs / 1000.0) + TailSafetySec);
 
                 bool prestartReady = (backRolling && inBakedOverlap) || warmupTimedOut || mustStartNow;
@@ -2172,6 +2193,7 @@ namespace LiteVideoWallpaper
 
                     LastPrestartMs = elapsedMs;
                     LastBackTimeAtFadeStart = backTime;
+                    LastBackRenderedAtSwap = backRenDelta >= 0 ? backRenDelta : 0;
 
                     if (_dcompMode && _activeCrossfadeMs > 10.0)
                     {
@@ -2280,6 +2302,9 @@ namespace LiteVideoWallpaper
                     }
                     _back.Engine.SetLoop(false);
                     _back.Engine.SetAutoPlay(false);
+                    long baseRen;
+                    _backPrestartStatValid = TryGetFramesRendered(_back, out baseRen);
+                    _backPrestartBaseRendered = _backPrestartStatValid ? baseRen : 0;
                     int hr = _back.Engine.Play();
                     if (hr >= 0)
                     {
@@ -2321,6 +2346,11 @@ namespace LiteVideoWallpaper
             double frontDur = _front.Engine != null ? _front.Engine.GetDuration() : 0.0;
             double frontCur = _front.Engine != null ? _front.Engine.GetCurrentTime() : 0.0;
             LastFrontRemAtSwap = (frontDur > 0.1 && !double.IsNaN(frontDur) && !double.IsNaN(frontCur)) ? (frontDur - frontCur) : 0.0;
+            long swapBackRen;
+            if (_backPrestartStatValid && TryGetFramesRendered(_back, out swapBackRen))
+            {
+                LastBackRenderedAtSwap = (swapBackRen >= _backPrestartBaseRendered) ? (swapBackRen - _backPrestartBaseRendered) : swapBackRen;
+            }
 
             // Atomic visual reorder + detach opacity effects in a single DirectComposition Commit (zero flicker, enables MPO)
             _rootVisual.RemoveVisual(_front.Visual);
@@ -2353,6 +2383,50 @@ namespace LiteVideoWallpaper
             _swapState = SwapState.RearmPending;
             _rearmStopwatch.Restart();
             SetLoopTimerInterval(16);
+        }
+
+        private static bool TryGetFramesRendered(EngineSlot slot, out long frames)
+        {
+            frames = 0;
+            if (slot == null || slot.EngineEx == null) return false;
+            IntPtr pStat = IntPtr.Zero;
+            try
+            {
+                pStat = Marshal.AllocCoTaskMem(24);
+                for (int i = 0; i < 24; i++) Marshal.WriteByte(pStat, i, 0);
+                int hr = slot.EngineEx.GetStatistics(0 /* MF_MEDIA_ENGINE_STATISTIC_FRAMES_RENDERED */, pStat);
+                if (hr < 0) return false;
+                ushort vt = (ushort)Marshal.ReadInt16(pStat, 0);
+                switch (vt)
+                {
+                    case 3:  // VT_I4
+                        frames = Marshal.ReadInt32(pStat, 8);
+                        return true;
+                    case 19: // VT_UI4
+                        frames = (uint)Marshal.ReadInt32(pStat, 8);
+                        return true;
+                    case 20: // VT_I8
+                        frames = Marshal.ReadInt64(pStat, 8);
+                        return true;
+                    case 21: // VT_UI8
+                        frames = (long)(ulong)Marshal.ReadInt64(pStat, 8);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (pStat != IntPtr.Zero)
+                {
+                    try { Native.PropVariantClear(pStat); } catch { }
+                    Marshal.FreeCoTaskMem(pStat);
+                }
+            }
         }
 
         private void FinishRearm()
@@ -4119,8 +4193,8 @@ namespace LiteVideoWallpaper
                     bool cycleCont = swapped && (t0 >= 0.0 && t0 < 1.5) && (t1 > t0 + 0.15) && !f.IsEnginePaused;
                     if (!cycleCont) continuityOk = false;
 
-                    cycleSummaries.Add(string.Format("C{0}({1:F3}->{2:F3}s,pre={3:F0}ms,backAtFade={4:F3}s,frontRem={5:F3}s,swap={6:F1}ms)",
-                        cycle, t0, t1, f.LastPrestartMs, f.LastBackTimeAtFadeStart, f.LastFrontRemAtSwap, f.LastSwapElapsedMs));
+                    cycleSummaries.Add(string.Format("C{0}({1:F3}->{2:F3}s,pre={3:F0}ms,backAtFade={4:F3}s,frontRem={5:F3}s,swap={6:F1}ms,bRen={7})",
+                        cycle, t0, t1, f.LastPrestartMs, f.LastBackTimeAtFadeStart, f.LastFrontRemAtSwap, f.LastSwapElapsedMs, f.LastBackRenderedAtSwap));
                 }
             }
 
