@@ -1209,6 +1209,9 @@ namespace LiteVideoWallpaper
         private IDCompositionTarget _dcompTarget;
         private IDCompositionVisual _rootVisual;
         private bool _dcompMode;
+        private DirectDxvaPlayer _dxvaPlayer;
+        private bool _mediaEngineVisualsAttached;
+        private bool _backVisualAttached;
 
         private EngineSlot _front;
         private EngineSlot _back;
@@ -1263,13 +1266,51 @@ namespace LiteVideoWallpaper
 
         public uint VideoWidth { get; private set; }
         public uint VideoHeight { get; private set; }
-        public double Duration { get { return (_front != null && _front.Engine != null) ? _front.Engine.GetDuration() : 0; } }
-        public double CurrentTime { get { return (_front != null && _front.Engine != null) ? _front.Engine.GetCurrentTime() : 0; } }
-        public bool IsEnginePaused { get { return _front == null || _front.Engine == null || _front.Engine.IsPaused(); } }
+        public bool IsDirectDxvaActive { get { return _dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive; } }
+        internal DirectDxvaPlayer DirectDxvaEngine { get { return _dxvaPlayer; } }
+        public double Duration
+        {
+            get
+            {
+                if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive) return _dxvaPlayer.Duration;
+                return (_front != null && _front.Engine != null) ? _front.Engine.GetDuration() : 0;
+            }
+        }
+        public double CurrentTime
+        {
+            get
+            {
+                if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive) return _dxvaPlayer.CurrentTime;
+                return (_front != null && _front.Engine != null) ? _front.Engine.GetCurrentTime() : 0;
+            }
+        }
+        public bool IsEnginePaused
+        {
+            get
+            {
+                if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive) return _dxvaPlayer.IsPaused;
+                return _front == null || _front.Engine == null || _front.Engine.IsPaused();
+            }
+        }
         public bool IsMetadataReady { get { return _metadataReady; } }
         public bool IsAutoPaused { get { return _autoPaused; } }
-        public bool IsActivelyPlaying { get { return _front != null && _front.Engine != null && _metadataReady && !_userPaused && !_autoPaused && !_front.Engine.IsPaused(); } }
-        public bool HasAudioTrack { get { return _front != null && _front.Engine != null && _front.Engine.HasAudio(); } }
+        public bool IsActivelyPlaying
+        {
+            get
+            {
+                if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive)
+                    return _metadataReady && !_userPaused && !_autoPaused && !_dxvaPlayer.IsPaused;
+                return _front != null && _front.Engine != null && _metadataReady && !_userPaused && !_autoPaused && !_front.Engine.IsPaused();
+            }
+        }
+        public bool HasAudioTrack
+        {
+            get
+            {
+                if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive) return false;
+                return _front != null && _front.Engine != null && _front.Engine.HasAudio();
+            }
+        }
         public Native.RECT MonitorRect { get { return _monitorRect; } }
         public string DeviceName { get { return _deviceName; } }
         public bool IsPrimaryMonitor { get { return _isPrimary; } }
@@ -1429,25 +1470,11 @@ namespace LiteVideoWallpaper
                 hr = _dcompTarget.SetRoot(_rootVisual);
                 if (hr < 0) return false;
 
-                bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
-                if (!InitSlotVisual(_front)) return false;
-                if (needBackSlot)
-                {
-                    if (!InitSlotVisual(_back)) return false;
-                    hr = _rootVisual.AddVisual(_back.Visual, false, null);
-                    if (hr < 0) return false;
-                    hr = _rootVisual.AddVisual(_front.Visual, true, _back.Visual);
-                    if (hr < 0) return false;
-                }
-                else
-                {
-                    hr = _rootVisual.AddVisual(_front.Visual, false, null);
-                    if (hr < 0) return false;
-                }
-
                 hr = _dcompDevice.Commit();
                 if (hr < 0) return false;
 
+                _mediaEngineVisualsAttached = false;
+                _backVisualAttached = false;
                 _dcompMode = true;
                 ok = true;
                 return true;
@@ -1504,9 +1531,248 @@ namespace LiteVideoWallpaper
             try { if (slot.Visual != null) { Marshal.ReleaseComObject(slot.Visual); slot.Visual = null; } } catch { slot.Visual = null; }
         }
 
+        private bool EnsureMediaEngineDCompVisuals()
+        {
+            if (!_dcompMode || _dcompDevice == null || _rootVisual == null) return false;
+
+            bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
+            bool changed = false;
+            int hr;
+
+            if (!_mediaEngineVisualsAttached)
+            {
+                if (_front.Visual == null && !InitSlotVisual(_front)) return false;
+                if (needBackSlot)
+                {
+                    if (_back.Visual == null && !InitSlotVisual(_back)) return false;
+                    hr = _rootVisual.AddVisual(_back.Visual, false, null);
+                    if (hr < 0) return false;
+                    hr = _rootVisual.AddVisual(_front.Visual, true, _back.Visual);
+                    if (hr < 0) return false;
+                    _backVisualAttached = true;
+                }
+                else
+                {
+                    hr = _rootVisual.AddVisual(_front.Visual, false, null);
+                    if (hr < 0) return false;
+                    _backVisualAttached = false;
+                }
+                _mediaEngineVisualsAttached = true;
+                changed = true;
+            }
+            else if (needBackSlot && !_backVisualAttached)
+            {
+                if (_back.Visual == null && !InitSlotVisual(_back)) return false;
+                hr = _rootVisual.AddVisual(_back.Visual, false, _front.Visual);
+                if (hr < 0) return false;
+                _backVisualAttached = true;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                hr = _dcompDevice.Commit();
+                if (hr < 0) return false;
+            }
+            return true;
+        }
+
+        private void ClearSlotBoundSurface(EngineSlot slot)
+        {
+            if (slot == null) return;
+            try
+            {
+                if (slot.Visual != null)
+                {
+                    try { slot.Visual.SetContent(null); } catch { }
+                    try { slot.Visual.SetEffect(null); } catch { }
+                }
+            }
+            catch { }
+            slot.EffectAttached = false;
+            slot.LayoutApplied = false;
+            try
+            {
+                if (slot.BoundSurface != null)
+                {
+                    Marshal.ReleaseComObject(slot.BoundSurface);
+                    slot.BoundSurface = null;
+                }
+            }
+            catch { slot.BoundSurface = null; }
+        }
+
+        private void DetachMediaEngineDCompVisuals()
+        {
+            if (!_mediaEngineVisualsAttached && !_backVisualAttached) return;
+            try
+            {
+                ClearSlotBoundSurface(_front);
+                ClearSlotBoundSurface(_back);
+                if (_rootVisual != null)
+                {
+                    if (_front != null && _front.Visual != null) { try { _rootVisual.RemoveVisual(_front.Visual); } catch { } }
+                    if (_back != null && _back.Visual != null) { try { _rootVisual.RemoveVisual(_back.Visual); } catch { } }
+                }
+                if (_dcompDevice != null) _dcompDevice.Commit();
+            }
+            catch { }
+            _mediaEngineVisualsAttached = false;
+            _backVisualAttached = false;
+        }
+
+        private void DisposeDirectDxva()
+        {
+            if (_dxvaPlayer != null)
+            {
+                try { _dxvaPlayer.Dispose(); } catch { }
+                _dxvaPlayer = null;
+            }
+        }
+
+        private bool TryStartDirectDxva(string path)
+        {
+            if (!_singleEngineMode || !_dcompMode || string.IsNullOrEmpty(path) || !File.Exists(path))
+                return false;
+
+            DisposeDirectDxva();
+            DetachMediaEngineDCompVisuals();
+
+            int w = Math.Max(1, (_surfaceForm != null && _surfaceForm.ClientSize.Width > 0) ? _surfaceForm.ClientSize.Width : _monitorRect.Width);
+            int h = Math.Max(1, (_surfaceForm != null && _surfaceForm.ClientSize.Height > 0) ? _surfaceForm.ClientSize.Height : _monitorRect.Height);
+            bool startPaused = _userPaused || _autoPaused;
+
+            var dxva = new DirectDxvaPlayer();
+            if (!dxva.Initialize(path, _bakedOverlapSec, w, h, startPaused, _d3dDevicePtr, _d3dCtxPtr, _dxgiMgr, _dcompDevice, _rootVisual))
+            {
+                string err = dxva.LastError;
+                try { dxva.Dispose(); } catch { }
+                if (!string.IsNullOrEmpty(err)) LastError = "DirectDXVA fallback: " + err;
+                return false;
+            }
+
+            _dxvaPlayer = dxva;
+            LastError = null;
+            VideoWidth = dxva.VideoWidth;
+            VideoHeight = dxva.VideoHeight;
+            _metadataReady = true;
+            _seamlessEnabled = true;
+
+            if (!_metadataEventFired)
+            {
+                _metadataEventFired = true;
+                var handler = MetadataReady;
+                if (handler != null) handler(this);
+            }
+            return true;
+        }
+
+        private bool EnsureMediaEnginesCreated()
+        {
+            bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
+            if (_front != null && _front.Engine != null)
+            {
+                if (_dcompMode) EnsureMediaEngineDCompVisuals();
+                if (_dcompMode && needBackSlot && (_back == null || _back.Engine == null))
+                {
+                    IMFMediaEngineClassFactory backFactory = null;
+                    try
+                    {
+                        Type ft = Type.GetTypeFromCLSID(Native.CLSID_MFMediaEngineClassFactory);
+                        backFactory = (IMFMediaEngineClassFactory)Activator.CreateInstance(ft);
+                        if (_back == null) _back = new EngineSlot();
+                        string backErr;
+                        if (!CreateEngineForSlot(backFactory, _back, false, true, out backErr))
+                        {
+                            ShutdownSlotEngine(_back);
+                        }
+                    }
+                    catch { ShutdownSlotEngine(_back); }
+                    finally
+                    {
+                        if (backFactory != null) { try { Marshal.ReleaseComObject(backFactory); } catch { } }
+                    }
+                }
+                if (_loopTimer == null)
+                {
+                    _loopTimer = new System.Windows.Forms.Timer { Interval = 250 };
+                    _loopTimer.Tick += OnLoopTimerTick;
+                }
+                return true;
+            }
+
+            IMFMediaEngineClassFactory factory = null;
+            try
+            {
+                Type factoryType = Type.GetTypeFromCLSID(Native.CLSID_MFMediaEngineClassFactory);
+                factory = (IMFMediaEngineClassFactory)Activator.CreateInstance(factoryType);
+
+                bool dcompReady = _dcompMode && EnsureMediaEngineDCompVisuals();
+                if (dcompReady)
+                {
+                    string frontErr;
+                    if (CreateEngineForSlot(factory, _front, true, true, out frontErr))
+                    {
+                        if (!needBackSlot)
+                        {
+                            _front.Engine.SetLoop(true);
+                        }
+                        else
+                        {
+                            string backErr;
+                            if (!CreateEngineForSlot(factory, _back, false, true, out backErr))
+                            {
+                                ShutdownSlotEngine(_back);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        ShutdownSlotEngine(_front);
+                        ReleaseDirectComposition();
+                        dcompReady = false;
+                    }
+                }
+
+                if (!dcompReady)
+                {
+                    ReleaseDirectComposition();
+                    string fallbackErr;
+                    if (!CreateEngineForSlot(factory, _front, true, false, out fallbackErr))
+                    {
+                        LastError = fallbackErr;
+                        return false;
+                    }
+                    _front.Engine.SetLoop(true);
+                }
+
+                if (_loopTimer == null)
+                {
+                    _loopTimer = new System.Windows.Forms.Timer { Interval = 250 };
+                    _loopTimer.Tick += OnLoopTimerTick;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.ToString();
+                return false;
+            }
+            finally
+            {
+                if (factory != null)
+                {
+                    try { Marshal.ReleaseComObject(factory); } catch { }
+                }
+            }
+        }
+
         private void ReleaseDirectComposition()
         {
+            DisposeDirectDxva();
             _dcompMode = false;
+            _mediaEngineVisualsAttached = false;
+            _backVisualAttached = false;
             try { if (_rootVisual != null) _rootVisual.RemoveAllVisuals(); } catch { }
             ReleaseSlotDirectComposition(_front);
             ReleaseSlotDirectComposition(_back);
@@ -1519,7 +1785,6 @@ namespace LiteVideoWallpaper
 
         private bool InitMediaEngines()
         {
-            IMFMediaEngineClassFactory factory = null;
             try
             {
                 // 1. Shared Hardware D3D11 device with Video Support (DXVA)
@@ -1557,71 +1822,32 @@ namespace LiteVideoWallpaper
                     try { Marshal.ReleaseComObject(d3dObj); } catch { }
                 }
 
-                Type factoryType = Type.GetTypeFromCLSID(Native.CLSID_MFMediaEngineClassFactory);
-                factory = (IMFMediaEngineClassFactory)Activator.CreateInstance(factoryType);
-
-                // Both Single-Engine and Dual-Engine use DirectComposition Windowless Swapchain
-                // (40% less User CPU and fewer threads than legacy EVR HWND).
-                // In Single-Engine mode, only _front Visual & Engine are created (zero _back, zero EffectGroup).
+                // 2. DirectComposition root (used by both DirectDxvaPlayer and IMFMediaEngine)
                 bool dcompReady = InitDirectComposition();
-                if (dcompReady)
+
+                // 3. In Ultra-Low-Power Single-Engine mode with DComp, prefer the Direct DXVA Zero-Copy Loop Engine
+                //    (ZERO IMFMediaEngine instances created -> dramatically lower RAM/VRAM & zero visual-swap hitch!).
+                bool triedDirectDxva = false;
+                if (_singleEngineMode && dcompReady && !string.IsNullOrEmpty(_videoPath) && File.Exists(_videoPath))
                 {
-                    string frontErr;
-                    if (CreateEngineForSlot(factory, _front, true, true, out frontErr))
+                    triedDirectDxva = true;
+                    if (TryStartDirectDxva(_videoPath))
                     {
-                        bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
-                        if (!needBackSlot)
-                        {
-                            _front.Engine.SetLoop(true);
-                        }
-                        else
-                        {
-                            // Back slot enables zero-hitch DComp handoff (for crossfade OR phase-locked baked overlap!)
-                            string backErr;
-                            if (!CreateEngineForSlot(factory, _back, false, true, out backErr))
-                            {
-                                ShutdownSlotEngine(_back);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Windowless swapchain mode failed -> release DComp and degrade cleanly to single-engine HWND mode
-                        ShutdownSlotEngine(_front);
-                        ReleaseDirectComposition();
-                        dcompReady = false;
+                        return true;
                     }
                 }
 
-                if (!dcompReady)
-                {
-                    ReleaseDirectComposition();
-                    string fallbackErr;
-                    if (!CreateEngineForSlot(factory, _front, true, false, out fallbackErr))
-                    {
-                        LastError = fallbackErr;
-                        return false;
-                    }
-                    _front.Engine.SetLoop(true);
-                }
+                // 4. Dual-engine crossfade mode OR fallback if DirectDxvaPlayer cannot decode the video
+                if (!EnsureMediaEnginesCreated())
+                    return false;
 
-                _loopTimer = new System.Windows.Forms.Timer { Interval = 250 };
-                _loopTimer.Tick += OnLoopTimerTick;
-
-                LoadVideo(_videoPath);
+                LoadVideoCore(_videoPath, triedDirectDxva);
                 return true;
             }
             catch (Exception ex)
             {
                 LastError = ex.ToString();
                 return false;
-            }
-            finally
-            {
-                if (factory != null)
-                {
-                    try { Marshal.ReleaseComObject(factory); } catch { }
-                }
             }
         }
 
@@ -1731,10 +1957,16 @@ namespace LiteVideoWallpaper
 
         public void LoadVideo(string path)
         {
+            LoadVideoCore(path, false);
+        }
+
+        private void LoadVideoCore(string path, bool skipDirectDxva)
+        {
             Interlocked.Increment(ref _loadGeneration);
             _swapState = SwapState.Idle;
             _backFirstBatchElapsedMs = -1.0;
             _backFirstBatchRenDelta = -1;
+            DisposeDirectDxva();
             RestoreDCompOpacity();
             StopLoopTimer();
 
@@ -1748,7 +1980,28 @@ namespace LiteVideoWallpaper
             ResetSlotForLoad(_front);
             ResetSlotForLoad(_back);
 
-            if (_front != null && _front.Engine != null && !string.IsNullOrEmpty(_videoPath) && File.Exists(_videoPath))
+            if (string.IsNullOrEmpty(_videoPath) || !File.Exists(_videoPath))
+            {
+                LastError = "File not found: " + _videoPath;
+                return;
+            }
+
+            if (!skipDirectDxva && _singleEngineMode && _dcompMode)
+            {
+                if (TryStartDirectDxva(_videoPath))
+                {
+                    ShutdownSlotEngine(_front);
+                    ShutdownSlotEngine(_back);
+                    return;
+                }
+            }
+
+            if (!EnsureMediaEnginesCreated())
+            {
+                return;
+            }
+
+            if (_front != null && _front.Engine != null)
             {
                 bool shouldPause = _userPaused || _autoPaused;
                 bool needBackSlot = _dcompMode && ((!_singleEngineMode) || IsBakedPhaseLockedMode) && _back != null && _back.Engine != null;
@@ -1761,6 +2014,7 @@ namespace LiteVideoWallpaper
                     LastError = "SetSource failed: 0x" + hr.ToString("X8");
                     return;
                 }
+                LastError = null;
 
                 if (needBackSlot)
                 {
@@ -1774,10 +2028,6 @@ namespace LiteVideoWallpaper
                         _back.ArmedAtZero = false;
                     }
                 }
-            }
-            else if (string.IsNullOrEmpty(_videoPath) || !File.Exists(_videoPath))
-            {
-                LastError = "File not found: " + _videoPath;
             }
         }
 
@@ -1799,8 +2049,13 @@ namespace LiteVideoWallpaper
 
         public void SeekTo(double seconds)
         {
-            if (_front == null || _front.Engine == null || !_metadataReady) return;
             if (double.IsNaN(seconds) || double.IsInfinity(seconds)) return;
+            if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive)
+            {
+                _dxvaPlayer.SeekTo(seconds);
+                return;
+            }
+            if (_front == null || _front.Engine == null || !_metadataReady) return;
 
             CancelPendingSwapAndRearmBack(true);
 
@@ -2559,6 +2814,13 @@ namespace LiteVideoWallpaper
 
         public void UpdateVideoLayout()
         {
+            if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive)
+            {
+                int w = Math.Max(1, (_surfaceForm != null && _surfaceForm.ClientSize.Width > 0) ? _surfaceForm.ClientSize.Width : _monitorRect.Width);
+                int h = Math.Max(1, (_surfaceForm != null && _surfaceForm.ClientSize.Height > 0) ? _surfaceForm.ClientSize.Height : _monitorRect.Height);
+                _dxvaPlayer.Resize(w, h);
+                return;
+            }
             UpdateVideoLayout(_front);
             UpdateVideoLayout(_back);
         }
@@ -2631,8 +2893,18 @@ namespace LiteVideoWallpaper
 
         private void ApplyPlaybackState()
         {
-            if (_front == null || _front.Engine == null) return;
             bool shouldPause = _userPaused || _autoPaused;
+            if (_dxvaPlayer != null && _dxvaPlayer.IsHardwareDxvaActive)
+            {
+                bool wasPlaying = !_dxvaPlayer.IsPaused;
+                _dxvaPlayer.SetPaused(shouldPause);
+                if (shouldPause && wasPlaying)
+                {
+                    try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
+                }
+                return;
+            }
+            if (_front == null || _front.Engine == null) return;
             if (shouldPause)
             {
                 CancelPendingSwapAndRearmBack(true);
@@ -2690,6 +2962,7 @@ namespace LiteVideoWallpaper
         public void ShutdownMedia()
         {
             _swapState = SwapState.Idle;
+            DisposeDirectDxva();
             RestoreDCompOpacity();
             _seamlessEnabled = false;
             try
@@ -3948,6 +4221,10 @@ namespace LiteVideoWallpaper
                 {
                     return RunSelfTestLoop(args.Length > 1 ? args[1] : "");
                 }
+                if (args.Length > 0 && args[0] == "--selftest-dxva")
+                {
+                    return RunSelfTestDxva(args.Length > 1 ? args[1] : "");
+                }
 
                 bool createdNew;
                 using (var mtx = new Mutex(true, @"Local\LiteVideoWallpaper_SingleInstance", out createdNew))
@@ -4017,6 +4294,67 @@ namespace LiteVideoWallpaper
             f.Close();
             f.Dispose();
             return (t1 > t0 && pausedOk) ? 0 : 3;
+        }
+
+        private static int RunSelfTestDxva(string videoPath)
+        {
+            if (string.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
+            {
+                Console.Error.WriteLine("Usage: LiteVideoWallpaper.exe --selftest-dxva <path-to-video.mp4>");
+                return 1;
+            }
+            var rect = new Native.RECT { Left = 0, Top = 0, Right = 2880, Bottom = 1800 };
+            var f = new WallpaperPlayerForm(rect, videoPath, false);
+            f.SetSingleEngineMode(true);
+            if (!f.InitAndAttach(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, false, 0, 0))
+            {
+                Console.Error.WriteLine("SELFTEST-DXVA FAIL Init: " + (f.LastError ?? ""));
+                try { f.ShutdownMedia(); f.Close(); f.Dispose(); } catch { }
+                return 1;
+            }
+
+            var proc = Process.GetCurrentProcess();
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 2000) { Application.DoEvents(); Thread.Sleep(20); }
+            try { Native.SetProcessWorkingSetSize(proc.Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
+            PumpMs(200);
+
+            double cpu0 = proc.TotalProcessorTime.TotalMilliseconds;
+            long frames0 = f.DirectDxvaEngine != null ? f.DirectDxvaEngine.PresentedFrameCount : 0;
+            double t0 = f.CurrentTime;
+            PumpMs(3000);
+            double cpuPlay = proc.TotalProcessorTime.TotalMilliseconds - cpu0;
+            long frames1 = f.DirectDxvaEngine != null ? f.DirectDxvaEngine.PresentedFrameCount : 0;
+            double t1 = f.CurrentTime;
+            proc.Refresh();
+            long wsPlay = proc.WorkingSet64;
+            long privPlay = proc.PrivateMemorySize64;
+            int threads = proc.Threads.Count;
+            int handles = proc.HandleCount;
+
+            f.SetUserPaused(true);
+            PumpMs(200);
+            double cpuP0 = proc.TotalProcessorTime.TotalMilliseconds;
+            PumpMs(2000);
+            double cpuPause = proc.TotalProcessorTime.TotalMilliseconds - cpuP0;
+            bool pausedOk = f.IsEnginePaused;
+
+            bool dxvaActive = f.IsDirectDxvaActive;
+            int underruns = f.DirectDxvaEngine != null ? f.DirectDxvaEngine.RingUnderrunCount : -1;
+            bool ok = dxvaActive && (frames1 - frames0 >= 60) && pausedOk && underruns == 0;
+            string report = string.Format(
+                "SELFTEST-DXVA {0} | Active={1} Video={2}x{3} Dur={4:F2}s | Frames={5}->{6} (d={7}) Time={8:F2}->{9:F2}s Underruns={10} | PlayCPU={11:F1}ms/3s ({12:F2}% 1-core) | WS={13:F1}MB Priv={14:F1}MB Thr={15} Hnd={16} | Paused={17} PauseCPU={18:F1}ms/2s | Err='{19}'",
+                ok ? "OK" : "FAIL", dxvaActive, f.VideoWidth, f.VideoHeight, f.Duration,
+                frames0, frames1, frames1 - frames0, t0, t1, underruns,
+                cpuPlay, cpuPlay / 30.0, wsPlay / 1048576.0, privPlay / 1048576.0, threads, handles,
+                pausedOk, cpuPause, (f.DirectDxvaEngine != null && !string.IsNullOrEmpty(f.DirectDxvaEngine.LastError)) ? f.DirectDxvaEngine.LastError : (f.LastError ?? ""));
+            File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "selftest_dxva_result.txt"), report, Encoding.UTF8);
+            Console.WriteLine(report);
+
+            f.ShutdownMedia();
+            f.Close();
+            f.Dispose();
+            return ok ? 0 : 7;
         }
 
         private static void PumpMs(int ms)

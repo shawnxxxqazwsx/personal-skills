@@ -1,20 +1,25 @@
 # LiteVideoWallpaper
 
-极简、超低占用的 Windows 原生硬件解码多屏动态视频壁纸播放器（零第三方运行库依赖，调用 Windows 系统自带 `.NET Framework 4.x` `csc.exe` 即可编译为单个约 151 KB 的原生可执行文件）。
+极简、超低占用的 Windows 原生硬件解码多屏动态视频壁纸播放器（零第三方运行库依赖，调用 Windows 系统自带 `.NET Framework 4.x` `csc.exe` 即可编译为单个约 190 KB 的原生可执行文件）。
 
 在 Intel Lunar Lake (`Arc 140V`, `2880×1800 @ 120Hz`) 实测：
-- **播放稳态：** CPU 仅 **`~5–6%` LP 小核单核（整机总 CPU `< 0.75%`）**、物理内存 **`~43–48 MB`**、GPU 共享显存降至 **`~275–450 MB`**（较常规 4K 双槽实时叠化降低 75%+ 显存与 93% 内存）；
-- **循环衔接：** 相位锁定误差 **`0–6 ms`（< 0.2 帧）**，**零闪跳、零丢帧、零 EOF 卡顿**；
-- **暂停 / 窗口最大化 / REAPER 录音护航：** 真正 **`0.00%` CPU & `0%` GPU**，且全程强制静音不触碰音频子系统（WASAPI / `audiodg.exe` 零唤醒）。
+- **极限省电直通引擎（`DirectDxvaPlayer.cs`）稳态：** CPU 仅 **`~6%` 单核（整机总 CPU `< 0.8%`）**、物理工作集内存 **`~34 MB`**、句柄与线程减半，**单槽 DXVA 硬解 + 5 帧 NV12 显存环形缓冲**彻底消除 `IMFMediaEngine` 黑盒缓冲与双引擎冗余；
+- **循环衔接：** **0ms 瞬时环回、0 丢帧、0 重复帧、0 视觉图层切换**（后台提前 167ms 静默寻道归零，前台稳态 30.00fps 零中断）；
+- **暂停 / 窗口最大化 / REAPER 录音护航：** 真正 **`0.00%` CPU & `0%` GPU**（暂停后物理内存低至 `~23 MB`），且全程强制静音不触碰音频子系统（WASAPI / `audiodg.exe` 零唤醒）。
 
 ---
 
 ## 一、全部功能逐项详解
 
-### 1. 原生硬件解码管线（D3D11 + Media Foundation + DirectComposition）
-- 通过 COM 互操作直接调用 Windows 原生 `IMFMediaEngine` / `IMFMediaEngineEx` 与 Direct3D 11 (`D3D11_CREATE_DEVICE_VIDEO_SUPPORT`) 硬件视频解码器（DXVA），支持 H.264 / HEVC 等硬件直解；
-- 渲染统一走 **`EnableWindowlessSwapchainMode(true)` + DirectComposition (`IDCompositionDevice` / `IDCompositionVisual`)** 无窗口交换链直出，相比传统 `MF_MEDIA_ENGINE_PLAYBACK_HWND` (EVR) 减少约 20–40% 用户态 CPU 与 10 条工作线程；
-- 默认进程优先级设为 `BelowNormal`，禁用高频 `EnableTimeUpdateTimer(false)` 回调，强制 `SetMuted(true)` / `SetVolume(0.0)` 保证与专业 DAW / 多通道声卡零干扰。
+### 1. 原生硬件解码管线（Direct DXVA 零拷贝直通引擎 + Media Foundation 回退）
+- **极限省电直通模式（`DirectDxvaPlayer.cs`，`single_engine=1` 默认启用）：**
+  - 绕过 `IMFMediaEngine` 黑盒缓冲，直接使用 **硬件 DXVA `IMFSourceReader`（仅视频流 NV12） + 5 槽 NV12 GPU 显存环形缓冲（`CopySubresourceRegion` 零 CPU 拷贝） + `ID3D11VideoProcessor`（BT.709/BT.601 精确色域、Studio 16–235→Full 0–255、禁用驱动自动增强） + 单个 `IDXGISwapChain1`（`CreateSwapChainForComposition` + `FLIP_DISCARD`，仅绑定一次 DComp Visual 永不换层）**；
+  - 呈现线程采用 Win10/11 原生高分辨率等待定时器 **`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`**（不调用 `timeBeginPeriod(1)`，零全局系统时钟污染），在片尾前 167ms 由解码线程在后台静默完成 `SetCurrentPosition(0)` 寻道（实测 `5–31ms`），实现物理极限的 **0 丢帧、0 闪跳、0 换层无缝循环**；
+  - 若遇到不支持硬件 DXVA 的特殊编码格式，自动无感回退至 `IMFMediaEngineEx` 管线。
+- **双槽实时叠化 / 回退管线（`IMFMediaEngineEx` + DirectComposition）：**
+  - 通过 COM 互操作直接调用 Windows 原生 `IMFMediaEngine` / `IMFMediaEngineEx` 与 Direct3D 11 (`D3D11_CREATE_DEVICE_VIDEO_SUPPORT`) 硬件视频解码器（DXVA），支持 H.264 / HEVC 等硬件直解；
+  - 渲染统一走 **`EnableWindowlessSwapchainMode(true)` + DirectComposition (`IDCompositionDevice` / `IDCompositionVisual`)** 无窗口交换链直出，相比传统 `MF_MEDIA_ENGINE_PLAYBACK_HWND` (EVR) 减少约 20–40% 用户态 CPU 与 10 条工作线程；
+  - 默认进程优先级设为 `BelowNormal`，禁用高频 `EnableTimeUpdateTimer(false)` 回调，强制 `SetMuted(true)` / `SetVolume(0.0)` 保证与专业 DAW / 多通道声卡零干扰。
 
 ### 2. 极限省电模式 + 自动烘焙引擎（`VideoBaker.cs`）
 这是同时实现 **“超低占用”** 与 **“肉眼完全无痕 3 秒循环”** 的核心机制：
@@ -68,7 +73,7 @@
 - 单实例 `Mutex` 保护，重复打开不产生多进程；
 - 托盘右键支持「开机自动启动」（写入 `HKCU\...\Run`）、双击托盘图标快速暂停/继续；
 - 提供 `register_start_menu.ps1` 一键注册到开始菜单、`Win+R` `App Paths` 与已安装应用列表；
-- 内置 4 组自动化命令行基准测试（`--selftest`、`--selftest-single`、`--selftest-multi`、`--selftest-loop`、`--selftest-bake`）。
+- 内置 6 组自动化命令行基准测试（`--selftest`、`--selftest-single`、`--selftest-dxva`、`--selftest-multi`、`--selftest-loop`、`--selftest-bake`）。
 
 ---
 
@@ -79,7 +84,7 @@
 | 功能模块 | Windows 实现（本仓库） | macOS 推荐等价实现 | 移植关键注意事项 |
 | :--- | :--- | :--- | :--- |
 | **桌面底层窗口挂载** | `Progman` + `0x052C` + `SHELLDLL_DefView` Z 序插层 (`WS_EX_LAYERED \| WS_EX_TRANSPARENT`) | 每块 `NSScreen` 创建一个无边框 `NSWindow`：<br>`level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)))`<br>`collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]`<br>`ignoresMouseEvents = true` | 监听 `NSApplication.didChangeScreenParametersNotification` 自动重建多屏窗口；注意 macOS 坐标系原点在左下角。 |
-| **硬件解码与零拷贝合成** | D3D11 + `IMFMediaEngineEx` (`EnableWindowlessSwapchainMode`) + DirectComposition (`IDCompositionVisual`) | `AVPlayer` + `AVPlayerLayer`（`videoGravity = .resizeAspectFill`，底层直走 Apple Silicon VideoToolbox 硬解与 CoreAnimation/Metal 合成） | 务必设 `player.isMuted = true`、`player.volume = 0` 且视频无音轨（`-an`），防止唤醒 `coreaudiod` 影响 CoreAudio 录音！ |
+| **硬件解码与零拷贝合成** | **直通引擎：** `DirectDxvaPlayer`（DXVA `IMFSourceReader` + 5 槽 NV12 GPU 环 + `ID3D11VideoProcessor` + `IDXGISwapChain1` + `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`）<br>**双槽叠化/回退：** `IMFMediaEngineEx` + DirectComposition | **极致省电直通对标：** `AVAssetReader`（VideoToolbox 硬解输出 `kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange`）+ 4–5 帧 `CVPixelBuffer` 环形缓冲 + `CVMetalTextureCache` 零拷贝上屏 `CAMetalLayer`（由 `CADisplayLink` 精确节拍驱动，后台提前寻道实现 0ms 无缝环回）。<br>**快速实现：** `AVPlayer` + `AVPlayerLayer`（`videoGravity = .resizeAspectFill`）。 | 务必设 `player.isMuted = true`、`player.volume = 0` 且视频无音轨（`-an`），防止唤醒 `coreaudiod` 影响 CoreAudio 录音！使用 `AVAssetReader` + `CVMetalTextureCache` 时解码后立即释放 `CMSampleBuffer` 避免 VideoToolbox 帧池枯竭。 |
 | **无缝循环 & 3 秒首尾叠化** | **方案 A（推荐）：** `VideoBaker` 烘焙 1.0s 重叠尾 + 双 Visual 相位锁定 `0ms` 原子切换<br>**方案 B：** 双 Visual 实时 `Opacity` 叠化 | **好消息：** macOS 的 `AVQueuePlayer` + **`AVPlayerLooper`** 原生支持硬件级无缝队列循环（比 Windows `IMFMediaEngine.SetLoop(true)` 干净得多！）。<br>只需直接复用 **`VideoBaker` 的 FFmpeg 3 秒溶解烘焙管线**（无需 1.0s 重叠尾，直接 `21.0s` 无缝片），交给单个 `AVPlayerLooper` 即可 0 闪跳、极低占用播放！ | macOS 上烘焙还可直接把 `-c:v libx264` 换成 **`-c:v h264_videotoolbox -q:v 65`**（或 `hevc_videotoolbox`），Apple Silicon 硬编 24 秒 4K 视频只需 **~2–3 秒**！若不用烘焙而要实时 3 秒叠化，可用两个叠放的 `AVPlayerLayer` 动画 `opacity`（同样遵循“提前 300ms 预滚、仅叠化期改透明度”原则）。 |
 | **省电编码参数** | `crop + lanczos` 匹配屏幕物理分辨率 + `CRF 19` + `keyint=5×fps` + `ref=2` + `bframes=0` + `-an` | 完全复用！分辨率匹配 Retina 物理像素（或 1x/1.5x 平衡点），`bframes=0` + 无音轨在 macOS VideoToolbox 同样显著降低显存与循环首帧延迟 | Apple Silicon 上 **HEVC (`hevc_videotoolbox`, `-tag:v hvc1`)** 原生免授权且解码能效比 H.264 更高，可优先选用。 |
 | **REAPER / DAW 自动暂停** | `FindWindow("REAPERwnd", null)` | `NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == "com.cockos.reaper" }`（并可监听 `didLaunchApplicationNotification` / `didTerminateApplicationNotification` **事件驱动，0 轮询！**） | macOS 用通知中心监听应用启停，连 1.2s 定时器轮询都省掉了！ |
@@ -92,7 +97,8 @@
 
 ## 三、目录结构
 
-- `Program.cs`：核心引擎（多屏枚举、Win11 24H2/26H2 桌面挂载、D3D11 / DirectComposition / `IMFMediaEngineEx` COM 互操作、亚帧相位锁定接力、双槽按需 Effect 实时叠化、多屏同步、托盘菜单、自动暂停、5 种自测模式）
+- `Program.cs`：核心宿主与多屏框架（多屏枚举、Win11 24H2/26H2 桌面挂载、D3D11 / DirectComposition、`DirectDxvaPlayer` 调度与 `IMFMediaEngineEx` 回退、双槽按需 Effect 实时叠化、多屏同步、托盘菜单、自动暂停、6 种自测模式）
+- `DirectDxvaPlayer.cs`：极限省电 Direct DXVA 零拷贝循环引擎（硬件 `IMFSourceReader` NV12 + 5 槽 GPU 显存环 + `ID3D11VideoProcessor` + 单 `IDXGISwapChain1` + 高分辨率等待定时器 `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`）
 - `VideoBaker.cs`：自动烘焙引擎与深色进度窗（FFmpeg 探测、智能不放大居中裁切、精确 `xfade` 溶解 + 1.0s 同帧重叠尾、5s 长 GOP `ref=2/bframes=0` 编码、SHA-256 磁盘缓存、便携版 FFmpeg 按需下载）
 - `SettingsForm.cs`：Win11 深色多屏可视化设置窗口（GDI+ 物理拓扑画布、同步/分屏独立管理）
 - `app.manifest`：Per-Monitor V2 高 DPI 感知清单
