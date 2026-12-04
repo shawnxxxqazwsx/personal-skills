@@ -1158,11 +1158,15 @@ namespace LiteVideoWallpaper
     internal sealed class WallpaperPlayerForm : IDisposable
     {
         private const double WarmupSec = 0.450;
-        private const double BakedWarmupSec = 0.550;
+        private const double BakedWarmupSec = 0.620;
         private const double TailSafetySec = 0.150;
+        private const double BakedTailSafetySec = 0.360;
         private const double DirectCutLeadSec = 0.320;
         private const double RearmDelayMs = 350.0;
         private const long MinRenderedFramesBeforeSwap = 4;
+        private const double PostBatchSettleMinMs = 120.0;
+        private const long PostBatchMinExtraFrames = 2;
+        private const double PostBatchSettleFallbackMs = 220.0;
 
         private enum SwapState
         {
@@ -1220,6 +1224,8 @@ namespace LiteVideoWallpaper
         private double _bakedOverlapSec;
         private long _backPrestartBaseRendered;
         private bool _backPrestartStatValid;
+        private double _backFirstBatchElapsedMs = -1.0;
+        private long _backFirstBatchRenDelta = -1;
 
         private bool IsBakedPhaseLockedMode { get { return _singleEngineMode && _bakedOverlapSec > 0.1; } }
 
@@ -1727,6 +1733,8 @@ namespace LiteVideoWallpaper
         {
             Interlocked.Increment(ref _loadGeneration);
             _swapState = SwapState.Idle;
+            _backFirstBatchElapsedMs = -1.0;
+            _backFirstBatchRenDelta = -1;
             RestoreDCompOpacity();
             StopLoopTimer();
 
@@ -1853,6 +1861,8 @@ namespace LiteVideoWallpaper
             if (_swapState == SwapState.Idle) return;
 
             _swapState = SwapState.Idle;
+            _backFirstBatchElapsedMs = -1.0;
+            _backFirstBatchRenDelta = -1;
             if (_back != null && _back.Engine != null)
             {
                 try
@@ -2089,6 +2099,8 @@ namespace LiteVideoWallpaper
                 if (_swapState == SwapState.Prestarting || _swapState == SwapState.Crossfading)
                 {
                     _swapState = SwapState.Idle;
+                    _backFirstBatchElapsedMs = -1.0;
+                    _backFirstBatchRenDelta = -1;
                     RestoreDCompOpacity();
                 }
                 StopLoopTimer();
@@ -2144,6 +2156,8 @@ namespace LiteVideoWallpaper
                 {
                     RestoreDCompOpacity();
                     _swapState = SwapState.Idle;
+                    _backFirstBatchElapsedMs = -1.0;
+                    _backFirstBatchRenDelta = -1;
                     UpdateLoopTimerInterval();
                     return;
                 }
@@ -2173,15 +2187,48 @@ namespace LiteVideoWallpaper
                 }
                 // Gate on real swapchain frame submission (Cycle 2+ rearmed engines advance GetCurrentTime()
                 // while swapchain stays frozen on frame 0 until the first ~270ms batch is submitted).
-                // If GetStatistics fails, fall back cleanly to the clock-only gate.
-                bool framesReady = (backRenDelta < 0) || (backRenDelta >= MinRenderedFramesBeforeSwap);
+                // In baked phase-locked mode, also wait PostBatchSettleMinMs + extra frames after the first
+                // batch so DWM has finished presenting live frames before the atomic swap (avoids 1-frame
+                // stale Frame 0 double-flash). If GetStatistics fails, fall back cleanly to the clock-only gate.
+                if (backRenDelta >= MinRenderedFramesBeforeSwap && _backFirstBatchElapsedMs < 0.0)
+                {
+                    _backFirstBatchElapsedMs = elapsedMs;
+                    _backFirstBatchRenDelta = backRenDelta;
+                }
+                bool usePostBatchSettle = IsBakedPhaseLockedMode && _bakedOverlapSec >= 0.75;
+                bool framesReady;
+                if (usePostBatchSettle)
+                {
+                    if (backRenDelta < 0)
+                    {
+                        framesReady = true;
+                    }
+                    else if (_backFirstBatchElapsedMs >= 0.0)
+                    {
+                        double sinceBatchMs = elapsedMs - _backFirstBatchElapsedMs;
+                        framesReady = (sinceBatchMs >= PostBatchSettleMinMs) &&
+                                      ((backRenDelta >= _backFirstBatchRenDelta + PostBatchMinExtraFrames) ||
+                                       (sinceBatchMs >= PostBatchSettleFallbackMs));
+                    }
+                    else
+                    {
+                        framesReady = false;
+                    }
+                }
+                else
+                {
+                    framesReady = (backRenDelta < 0) || (backRenDelta >= MinRenderedFramesBeforeSwap);
+                }
                 bool clockRolling = (backTime >= minBackTime && elapsedMs >= minElapsedMs)
                                     || (backTime >= 0.060 && elapsedMs >= 220.0);
                 bool backRolling = surfaceReady && clockRolling && framesReady;
                 bool inBakedOverlap = (!IsBakedPhaseLockedMode) || (frontRem <= _bakedOverlapSec + 0.015);
-                double warmupCapSec = IsBakedPhaseLockedMode ? BakedWarmupSec : WarmupSec;
+                double warmupCapSec = IsBakedPhaseLockedMode
+                    ? Math.Min(BakedWarmupSec, Math.Max(0.32, _bakedOverlapSec - 0.36))
+                    : WarmupSec;
                 bool warmupTimedOut = (elapsedMs >= (warmupCapSec * 1000.0 - 20.0));
-                bool mustStartNow = frontEnded || (frontRem <= (_activeCrossfadeMs / 1000.0) + TailSafetySec);
+                double tailSafety = usePostBatchSettle ? BakedTailSafetySec : TailSafetySec;
+                bool mustStartNow = frontEnded || (frontRem <= (_activeCrossfadeMs / 1000.0) + tailSafety);
 
                 bool prestartReady = (backRolling && inBakedOverlap) || warmupTimedOut || mustStartNow;
                 if (prestartReady)
@@ -2310,6 +2357,8 @@ namespace LiteVideoWallpaper
                     {
                         _activeCrossfadeMs = (effFadeSec > 0.01) ? (effFadeSec * 1000.0) : 0.0;
                         _back.ArmedAtZero = false;
+                        _backFirstBatchElapsedMs = -1.0;
+                        _backFirstBatchRenDelta = -1;
                         _swapState = SwapState.Prestarting;
                         _swapStopwatch.Restart();
                         SetLoopTimerInterval(10);
