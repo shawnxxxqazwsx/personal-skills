@@ -56,15 +56,27 @@ Combine templates for hybrid work under the cross-skill allowlist
 `{web-research, immersive-audio, daw-control, chlora-ui}`:
 
 1. **Audio / Systems Engineering** *(+ `immersive-audio`, `daw-control`)*:
-   disjoint vertical writers (`Neon medium|high`; `xhigh` strictly allowlisted for
-   lock-free concurrency/memory ordering) owning code + paired tests + L1–L2;
-   optional `Hydrogen medium` only for heavy log/fixture sweeps. Review: `R1`
-   routine; `R2` for realtime DSP, lock-free, HAL/drivers, or persistence.
+   disjoint vertical writers (`Neon medium` default—never inherit coordinator's
+   `neon-high`; `Neon high` strictly allowlisted for RT DSP, lock-free
+   concurrency, HAL/sandbox/GPU core, major cross-module architecture, or
+   complex semantic merges; `xhigh` strictly allowlisted for lock-free
+   concurrency/memory ordering) owning code + paired tests + L1–L2. Use
+   `Hydrogen medium` for pure build/test/sanitizer/smoke/packaging/deploy runs,
+   mechanical CMake/CLI/script edits, and log/fixture/diff sweeps; use
+   `Hydrogen high` for focused pure unit-test/regression fixtures or
+   `#seq`-frozen (`path:line` + patch spec) localized non-UI backend fixes
+   (never RT DSP/lock-free/HAL/complex semantic merges). Review: `R1` routine
+   (`Hydrogen high` default for non-high-risk code/build/test; `Neon medium` for
+   complex stateful logic); `R2` (`Neon high` + `Hydrogen high` default second
+   lens, or dual `Neon high` only when both lenses need deep DSP/concurrency/ABI
+   proof) for realtime DSP, lock-free, HAL/drivers, or persistence.
 2. **Skill Authoring & Refactoring**:
-   optional `Hydrogen medium` sweep for large inventories; disjoint writers (`Neon
-   medium`, `Carbon medium` for craft/structure) owning edits + automated
-   link/schema/allowlist checks. Review: `R1` routine; `R2` only for core
-   `orchestrator` routing/security-redline changes.
+   `Hydrogen medium` for inventories, mechanical doc/link/schema/allowlist
+   checks & updates; disjoint writers (`Neon medium` for routing/logic, `Carbon
+   medium` for craft/structure, `Hydrogen high` for focused spec/regression
+   checks) owning edits + automated link/schema/allowlist checks. Review: `R1`
+   routine (`Hydrogen high` default); `R2` (`Neon high` + `Hydrogen high`) only
+   for core `orchestrator` routing/security-redline changes.
 3. **Multi-Dimensional Web Research** *(direct `web-research/SKILL.md`)*:
    mandatory native `swarm` with `>= 3` parallel `Hydrogen` hunters
    (`gemini-4-hydrogen-medium` default, `high|xhigh` for deep dives) via
@@ -72,36 +84,53 @@ Combine templates for hybrid work under the cross-skill allowlist
    directly fetch-verifies cited URLs and synthesizes (`R0`; no extra fact-checker
    or synthesis sub-waves).
 4. **Whole-Repo / Multi-Module Audit**:
-   `>= 1` read-only worker per major category (`Neon medium|high`; `Hydrogen medium`
-   for large directory sweeps), sharded inside large categories. Peers align
-   conflicts via `#seq` (`R0`; no secondary review of auditors).
+   `>= 1` read-only worker per major category (`Hydrogen medium` for sharded
+   file/diff/log/dependency sweeps; `Hydrogen high` for routine audits of
+   stability, packaging, dead code, input validation, and CI hygiene; `Neon high`
+   only for deep RT DSP/concurrency/ABI/architecture audits), sharded inside
+   large categories. Peers align conflicts via `#seq` (`R0`; no secondary review
+   of auditors).
 5. **Parallel Multi-Hypothesis Debugging**:
-   1 read-only investigator per live hypothesis (`H1..Hk`, `Neon medium|high`;
-   optional `Hydrogen medium` for heavy log sweeps). On winning hypothesis, reassess
-   immediately and **warm-reuse the winning investigator directly as fix writer**
-   via `post_message` (fix + reproducer + regression + L1–L2). Review: `R0` if
-   deterministic repro+regression covers it, else `R1`/`R2`.
+   1 read-only investigator per live hypothesis (`H1..Hk`: `Hydrogen medium` for
+   log/diff/build sweeps; `Hydrogen high` for clear single-point read-only
+   root-cause tracing; `Neon medium` for routine multi-hypothesis work; `Neon
+   high` strictly for tricky multi-hypothesis/concurrency/ABI root causes). On
+   winning hypothesis, reassess immediately and **warm-reuse the winning
+   investigator directly as fix writer** via `post_message` (fix + reproducer +
+   regression + L1–L2; `Hydrogen high` may execute `#seq`-frozen localized
+   non-UI backend fixes, never UI production code or RT DSP/lock-free/HAL).
+   Review: `R0` if deterministic repro+regression covers it, else `R1`/`R2`.
 6. **UI Overhaul / Update (Flat Peer Only; Mode A Retired)** *(+ `chlora-ui`)*:
-   Primary spawns `@ui-carbon` (`gemini-4-carbon-medium`, `high` only for 0-to-1
-   design systems/major redesigns; may read `<= 3` focused target files/tokens/diffs,
-   never bulk-reads or bulk-codes) alongside `1 <= N_ui <= 10` UI peers in the
-   **same wave**: `Neon` (`low|medium|high`) owns all UI coding, GUI perf & tests;
-   `Hydrogen` (`medium`) is strictly read-only inventory, added **only** when
-   `>= 5` UI files or unfamiliar design systems (never edits UI production code).
-   **Zero UI serial ping-pong:** when `@ui-carbon` and `Neon` dispatch in the same
-   wave, `Neon` starts immediately in parallel on skeleton/DOM inventory, test
-   stubs, or non-visual wiring against a lightweight structural freeze—never sit
-   idle waiting for Carbon's visual spec. Small visual UI tweaks (`<= 4` files)
-   may skip a full coding swarm but still require `@ui-carbon` visual sign-off
-   for any visible visual/typography/sizing/token change; pure GUI logic/perf/layout
-   bugfixes with no visual/token changes dispatch directly to `Neon` without a
-   Carbon gate. Review: Carbon visual sign-off (plus parallel `Neon medium` code
-   review on complex visual + logic/perf UI).
+   Primary spawns `@ui-carbon` (**strictly `gemini-4-carbon-medium` only**—never
+   `high` or `low`, even for 0-to-1 design systems/major redesigns; may read
+   `<= 3` focused target files/tokens/diffs, never bulk-reads or bulk-codes)
+   alongside `1 <= N_ui <= 10` UI peers in the **same wave**: `Neon` owns all UI
+   coding, GUI perf & tests (`Neon low` for simple UI copy/style/token tweaks &
+   mechanical edits; `Neon medium` default for all routine UI coding & GUI perf—
+   never inherit coordinator's `neon-high`; `Neon high` only for low-level
+   GPU/render core). Whenever UI touches **`>= 2` files or a large diff**,
+   dispatch `Hydrogen medium` for read-only UI inventory and mechanical
+   compliance pre-check (4-theme tokens, zero emoji, zero `transition: all`,
+   `:focus-visible`, diff summary) so Carbon focuses purely on aesthetics,
+   hierarchy, interaction decisions, and sign-off (**hard redline: Hydrogen
+   never edits UI production code**). **Zero UI serial ping-pong:** when
+   `@ui-carbon` and `Neon` dispatch in the same wave, `Neon` starts immediately
+   in parallel on skeleton/DOM inventory, test stubs, or non-visual wiring
+   against a lightweight structural freeze—never sit idle waiting for Carbon's
+   visual spec. Small visual UI tweaks (`<= 4` files) may skip a full coding
+   swarm but still require `@ui-carbon` (`gemini-4-carbon-medium`) visual
+   sign-off for any visible visual/typography/sizing/token change; pure GUI
+   logic/perf/layout bugfixes with no visual/token changes dispatch directly to
+   `Neon` (`low|medium`) without a Carbon gate. Review: `Carbon medium` visual
+   sign-off (plus parallel `Neon medium` code review on complex visual +
+   logic/perf UI).
 7. **Workspace Cleanup & Public GitHub Push**:
-   merge cleanup + doc/link/index updates into disjoint writers (`Hydrogen medium` /
-   `Neon medium`), followed by automated secret/size/tree scan (`> 20 MB` warn,
-   `> 50 MB` block) and mandatory **`>= 2` independent read-only security
-   reviewers** (`R2`, zero exemptions across Light & Standard; see
+   merge cleanup + doc/link/index updates into disjoint writers (`Hydrogen
+   medium` default; `Neon medium` only for non-trivial code edits), followed by
+   `Hydrogen medium` automated secret/size/tree scan (`> 20 MB` warn, `> 50 MB`
+   block) and mandatory **`>= 2` independent read-only security reviewers**
+   (`R2`: `Neon high` primary + `Hydrogen high` orthogonal security/privacy/
+   size/dead-link/hygiene lens; zero exemptions across Light & Standard; see
    [verification.md](verification.md)).
 
 ## Read/Write Lease Isolation & Pre-Dispatch Check

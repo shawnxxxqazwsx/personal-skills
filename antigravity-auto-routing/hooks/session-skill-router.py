@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Stateless Antigravity SessionStart skill router (orchestrator / web-research)."""
+
+import json
+import sys
+
+SUBAGENT_MARKERS = (
+    "Package type:",
+    "Do not spawn subagents",
+    "严禁派生任何子代理",
+)
+
+MESSAGE = (
+    "【会话技能路由（仅主会话生效；若你是子代理或 swarm worker 请忽略）】"
+    "在开始处理会话任务前，请根据当前会话内容自动判断是否需要调用技能：\n"
+    "1. 多模块开发、复杂重构、排障、并行测试/审查等可拆解任务：自动读取并遵循 "
+    "`~/.gemini/config/plugins/cursor-skills/skills/orchestrator/SKILL.md`。\n"
+    "2. 外部技术文档/API/论文查证、产品对比、市场调研或需要多源实时联网核验的任务：自动读取并遵循 "
+    "`~/.gemini/config/plugins/cursor-skills/skills/web-research/SKILL.md`。\n"
+    "3. 简单问答、单点小改动或紧耦合任务直接执行（Light N=0 仅限改 <=4 文件且主代理自读 <=5 业务源码文件；"
+    "中途一旦主代理自读 >5 业务源码、>4 文件待改或 >=2 独立假设/模块，立即停手读取 `orchestrator/SKILL.md` "
+    "并升级 Swarm；涉可见视觉/字号/尺寸/Token 的 UI 微调仍须过 `@ui-carbon` 签字，派 `@ui-carbon` 前先读 "
+    "`orchestrator/SKILL.md` Lanes）。"
+)
+
+
+def _is_subagent(payload: dict) -> bool:
+    if payload.get("parentConversationId") or payload.get("parent_conversation_id"):
+        return True
+    for key in ("transcriptPath", "transcript_path"):
+        val = payload.get(key)
+        if isinstance(val, str) and "/subagents/" in val:
+            return True
+    for key in ("lastUserInput", "last_user_input"):
+        val = payload.get(key)
+        if isinstance(val, str) and any(m in val for m in SUBAGENT_MARKERS):
+            return True
+    return False
+
+
+def main() -> int:
+    try:
+        raw = sys.stdin.read()
+        data = json.loads(raw) if raw.strip() else {}
+        if not isinstance(data, dict):
+            data = {}
+    except Exception:
+        data = {}
+
+    if _is_subagent(data):
+        sys.stdout.write("{}\n")
+        return 0
+
+    out = {"injectSteps": [{"systemMessage": {"systemMessage": MESSAGE}}]}
+    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

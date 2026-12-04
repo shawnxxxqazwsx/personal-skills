@@ -84,7 +84,9 @@ full-stack/scripts, UI updates, workspace cleanup & GitHub publishing).
   touch a shared target graph); report `blocked`—never `[done]`—only on external/unresolvable
   lock or env contention (retry via one-shot delayed `schedule` or escalate to
   `blocked-technical`). Debug warm-reuses the winning investigator via
-  `post_message(text: "@<name> ...")`. **Warm-reuse cap & atomic 2-step retirement:** never
+  `post_message(text: "@<name> ...")` (if the winner is `Hydrogen` and the fix exceeds its write
+  boundary—e.g. UI production code, RT DSP/lock-free/HAL, or non-local complex backend—hand off
+  via `#seq` to the matching `Neon` writer). **Warm-reuse cap & atomic 2-step retirement:** never
   `kill` healthy `waiting` workers between waves (zero idle cost); workers may tag `[compacted]`
   in receipts to surface compaction. Retire and replace a worker after `>= 3` context compactions
   (`CHECKPOINT`), `>= 4` major waves, or repeated re-reads of the same files post-compaction: (1)
@@ -108,9 +110,9 @@ full-stack/scripts, UI updates, workspace cleanup & GitHub publishing).
 | Lane | Native Dispatch | Owns |
 |---|---|---|
 | **Primary** | Session agent (Pragmatic Pure Dispatcher) | Decomposition, frozen contracts/leases, dispatch, tiny hub closure (`<= 3` files/`<= 30` lines), receipt acceptance, final report; hands-on for Light `N = 0`, `web-research` synthesis, Q&A, DAW/live ops, Rule 1 fallback |
-| **Carbon** | `swarm` `gemini-4-carbon-medium\|high` (default `medium`) or `invoke_subagent` `Model: "pro"` *(read-only visual review only)* | Flat UI Art Lead (visual direction, tokens/skeleton, aesthetic sign-off; may directly read `<= 3` focused files/tokens/diffs); non-author review when visual/architectural lens adds value |
-| **Neon** | `swarm` `gemini-4-neon-low\|medium\|high\|xhigh` (default `medium`; `xhigh` strict allowlist) | All UI coding & GUI perf, backend/DSP/concurrency/IPC/tests, Skill/doc authoring, parallel debug, deep audits, R1/R2 code review & delta re-checks |
-| **Hydrogen** | `swarm` `gemini-4-hydrogen-medium` (`+ tasks: [...]` for `web-research`) or `invoke_subagent` `Model: "flash"` *(single isolated lightweight task only)* | Fast bulk reads/sweeps, read-only UI inventory (`>= 5` files or unfamiliar design system), mechanical non-UI scripts/cleanup, pre-push secret/size scans, `web-research` |
+| **Carbon** | `swarm` `gemini-4-carbon-medium` ONLY (ban `carbon-high`/`carbon-low`); `invoke_subagent` `Model: "pro"` *(single-path read-only visual sign-off only)* | Flat UI Art Lead (visual direction, tokens/skeleton, aesthetic sign-off, incl. 0-to-1/major redesigns; may read `<= 3` focused files/tokens/diffs); non-author visual review |
+| **Neon** | `swarm` `gemini-4-neon-low\|medium\|high\|xhigh` (default `medium`; never inertially inherit Primary `neon-high`; `high`/`xhigh` strict allowlists) | `low`: simple UI copy/style/token/mechanical UI, simple config/rename/format; `medium` (default): routine features, all routine UI coding & GUI perf, complex test algos, Skill authoring/refactor, routine parallel debug, complex UI / complex stateful logic R1 review; `high`: strict allowlist only |
+| **Hydrogen** | `swarm` `gemini-4-hydrogen-medium\|high` (`+ tasks: [...]` for `web-research`; `xhigh` deep `web-research` only) or `invoke_subagent` `Model: "flash"` *(single isolated lightweight task only)* | High-frequency workhorse: `medium` (default) for sharded reads/inventory/diff/log/dep scans, UI read-only inventory & mechanical spec pre-check (`>= 2` files/large diff), pure build/test/sanitizer/smoke/package/deploy runs & log extraction, mechanical non-UI scripts/CMake/CLI/MCP/docs/cleanup, pre-push scans, `>= 3`-way `web-research`; `high` for routine multi-module audits, clear-symptom single-point tracing, scoped pure unit tests/fixtures, `#seq`-frozen local non-UI backend fixes, R1 non-high-risk review, R2 2nd orthogonal lens, fresh `[P1]` delta re-check, long-session lightweight incremental review, deep `web-research` |
 | **Argon / Other** | User-named only | Exact routes in [references/model-routing.md](references/model-routing.md#user-named-overrides-and-exclusions) |
 
 **Hard ban:** Hydrogen NEVER edits UI production code. Effort tiers live in
@@ -119,15 +121,18 @@ full-stack/scripts, UI updates, workspace cleanup & GitHub publishing).
 ## Flat UI Architecture (Zero Nested Spawning)
 
 - **Retire Mode A (no 1-hop helpers):** unify on **Flat Swarm Peers**. Primary spawns
-  `@ui-carbon` (`gemini-4-carbon-medium|high`) alongside `1 <= N_ui <= 10` UI peers in the
-  **same wave**.
+  `@ui-carbon` (`gemini-4-carbon-medium` ONLY—even for 0-to-1 visual systems or major redesigns;
+  never `carbon-high`/`carbon-low`) alongside `1 <= N_ui <= 10` UI peers in the **same wave**.
 - **Role split & no serial ping-pong:** `@ui-carbon` owns visual direction, tokens, and aesthetic
   sign-off, and may directly read `<= 3` focused target files/tokens/diffs (no bulk repo reads or
-  bulk engineering code). **Neon** owns all UI coding & GUI perf; when launched in the same wave
-  as `@ui-carbon`, Neon **immediately** works in parallel on scaffolding, DOM/component inventory,
-  test stubs, or non-visual wiring under a lightweight structural freeze—never idling for the full
-  visual spec. **Hydrogen** is strictly read-only inventory, added only when `>= 5` UI files or an
-  unfamiliar design system is involved.
+  bulk engineering code). When UI touches `>= 2` files or a large diff (or unfamiliar design
+  system), **Hydrogen** (`gemini-4-hydrogen-medium`, strictly read-only) first inventories files
+  and clears mechanical compliance items (4-theme tokens, zero emoji, zero `transition: all`,
+  `:focus-visible`, diff summary) before `@ui-carbon` signs off. **Neon** owns all UI coding &
+  GUI perf (`neon-low` for simple copy/style/token/mechanical UI edits; `neon-medium` default for
+  routine UI coding & GUI perf); when launched in the same wave as `@ui-carbon`, Neon
+  **immediately** works in parallel on scaffolding, DOM/component inventory, test stubs, or
+  non-visual wiring under a lightweight structural freeze—never idling for the full visual spec.
 - **Fast path & zero nesting:** pure GUI logic/perf/layout bugfixes with **no visual/token
   changes** dispatch directly to Neon without a Carbon gate. **ZERO workers (including Carbon)**
   may spawn subagents.
@@ -154,26 +159,32 @@ Decoupled from Light/Standard scale; triggered strictly by risk & determinism:
   reproducer + adjacent regression + build/schema check.
 - **R1 (1 non-author reviewer):** routine multi-module features/refactors, bugfixes lacking full
   automated coverage, routine Skill authoring/refactors (automated link/schema/allowlist checks—
-  no extra verifier wave), routine UI updates. Code/Skill: 1 `Neon medium`. Visual UI: `Carbon
-  medium` sign-off IS the review. Complex UI (visual + logic/perf): `Carbon medium` + `Neon
+  no extra verifier wave), routine UI updates. Routine non-high-risk code/build/test/Skill/doc:
+  1 `Hydrogen high` (complex UI code or complex stateful logic: 1 `Neon medium`). Visual UI:
+  `Carbon medium` sign-off IS the review (preceded by `Hydrogen medium` mechanical pre-check
+  when `>= 2` files or large diff). Complex UI (visual + logic/perf): `Carbon medium` + `Neon
   medium` in parallel (2 orthogonal lenses total). Launch R1 in parallel with L3–L4 once L1–L2
   passes and the diff freezes.
 - **R2 (`>= 2` independent read-only reviewers — strict 4-category allowlist):** (1) ALL public
   GitHub pushes (Light & Standard, zero exemptions), (2) realtime audio DSP / lock-free
   concurrency / drivers-HAL / persistence migrations / auth-security boundaries, (3) core frozen
   shared interfaces or `orchestrator` core routing/security-redline changes, (4) explicit user
-  request.
+  request. Default pairing: `Neon high` (primary high-risk lens) + `Hydrogen high` (2nd
+  orthogonal lens: redlines/privacy/volume/dead links/CMake/input validation/test coverage).
 - **Zero Full Re-Review + Max 1 Delta Re-Check:** after `[P0]`/`[P1]` fixes, never re-run full
   review or wake other reviewers; warm-reuse only the original finding's reviewer in place via
-  `post_message` (never call `swarm(action: "model")` just to downgrade; spawn `Neon medium` only
-  if the original reviewer is unavailable) to check incremental `git diff` + new test/scan output,
-  capped at 1 round (unresolved -> `@coordinator`). Skip LLM re-review if a `[P1]` is directly
-  proved closed by a deterministic test/scan. `[P0]`/`[P1]` block merge; `[P2]` is non-blocking
-  (max 3 bullets, no rework); suppress `[P3]` nitpicks by default.
+  `post_message` (never call `swarm(action: "model")` just to downgrade; only if the original
+  reviewer is unavailable, spawn `Hydrogen high` for routine non-high-risk `[P1]` delta
+  re-checks, `Neon medium` for complex UI code / complex stateful logic, `Carbon medium` for
+  pure visual UI, and retain `R2`/`Neon high` for DSP/high-risk findings—never downgrade
+  high-risk to `Neon medium`) to check incremental `git diff` + new test/scan output, capped at
+  1 round (unresolved -> `@coordinator`). Skip LLM re-review if a `[P1]` is directly proved
+  closed by a deterministic test/scan. `[P0]`/`[P1]` block merge; `[P2]` is non-blocking (max 3
+  bullets, no rework); suppress `[P3]` nitpicks by default.
 - **Iterative delta review (long sessions):** across sustained multi-round iterations (e.g.
   R1–R10), run a lightweight incremental review before cloud/deploy whenever a major
-  architecture/algorithm change lands or at least every `<= 3` substantive code rounds (routine:
-  `Neon medium`; DSP/high-risk keeps R2). Full gate & L1–L5 validation in
+  architecture/algorithm change lands or at least every `<= 3` substantive code rounds (routine
+  non-high-risk: `Hydrogen high`; DSP/high-risk keeps R2). Full gate & L1–L5 validation in
   [references/verification.md](references/verification.md).
 
 ## Public GitHub Push Redline (Permanent, Both Tiers)

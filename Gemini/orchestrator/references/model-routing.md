@@ -12,26 +12,28 @@ All native Gemini models share the single Antigravity `Gemini · 7 days` /
 
 | Model | Native Dispatch & Exact IDs | Primary Role |
 |---|---|---|
-| **Neon** | `swarm` `gemini-4-neon-low\|medium\|high\|xhigh` *(always `swarm`; `invoke_subagent` only exposes `flash`/`pro`/`inherit`)* | Default engineering worker: UI coding & GUI perf, backend/DSP/concurrency/protocols/tests, Skill edits, parallel debug, deep audits, non-author reviews, persona content (`medium\|high`) |
-| **Carbon** | `swarm` `gemini-4-carbon-low\|medium\|high` *(UI `@ui-carbon` uses `medium\|high` only)* or `invoke_subagent(..., Model: "pro")` *(pure read-only single-path visual review only)* | Secondary UI Art Lead (`@ui-carbon`): visual direction, tokens/skeleton, aesthetic sign-off (may read `<= 3` focused target files/tokens/diffs; never bulk-reads or writes bulk code); optional non-author R2 lens |
-| **Hydrogen** | `swarm` `gemini-4-hydrogen-low\|medium\|high\|xhigh` *(`web-research` defaults to `gemini-4-hydrogen-medium` + `tasks: [...]`, optional `high\|xhigh` for deep dives; **never** `invoke_subagent`)* or `invoke_subagent(..., Model: "flash")` *(single isolated lightweight task only)* | Fast 1M-context worker: sharded file reading/inventory, repo/log sweeps, `>= 3`-way `web-research` (`swarm`), mechanical scripts/cleanup, volume/secret pre-scans. **Hard ban:** never edits UI production code |
+| **Neon** | `swarm` `gemini-4-neon-low\|medium\|high\|xhigh` *(always `swarm`; default `medium`, never inertially inherit Primary `neon-high`; `invoke_subagent` only exposes `flash`/`pro`/`inherit`)* | Engineering & UI coding worker: `low` (simple UI copy/style/token/mechanical UI, simple config/rename/format); `medium` (default: routine features, all routine UI coding & GUI perf, complex test algos, Skill authoring/refactor, routine parallel debug, complex UI / complex stateful logic R1 review); `high`/`xhigh` (strict allowlists only) |
+| **Carbon** | `swarm` `gemini-4-carbon-medium` **ONLY** *(strictly forbid `gemini-4-carbon-high` and `gemini-4-carbon-low`)* or `invoke_subagent(..., Model: "pro")` *(single-path read-only visual sign-off only)* | Flat UI Art Lead (`@ui-carbon`): visual direction, tokens/skeleton, aesthetic sign-off (incl. 0-to-1/major redesigns; reads `<= 3` focused files/tokens/diffs; when UI touches `>= 2` files or a large diff, `Hydrogen medium` runs read-only inventory & mechanical compliance pre-check first) |
+| **Hydrogen** | `swarm` `gemini-4-hydrogen-medium\|high\|xhigh` *(default `medium`; `high` open beyond `web-research`; `xhigh` deep `web-research` only; `web-research` uses `+ tasks: [...]`, **never** `invoke_subagent`)* or `invoke_subagent(..., Model: "flash")` *(single isolated lightweight task only)* | High-frequency 1M-context workhorse: sharded reads/inventory/diff/log/dep scans, UI read-only inventory & mechanical spec pre-check (`>= 2` files/large diff), pure build/test/sanitizer/smoke/package/deploy runs, mechanical non-UI scripts/CMake/CLI/MCP/docs/cleanup, pre-push scans, `>= 3`-way `web-research`, routine audits/tracing/unit tests/`#seq`-frozen local non-UI backend fixes, R1/R2-2nd/delta/incremental reviews. **Hard ban:** never edits UI production code |
 | **Argon** | `swarm` `gemini-4-argon-low\|medium\|high` | Default `medium`; **user-named only** (never proactively dispatched) |
 
 ## Reasoning Effort
 
-Default to the lowest effort that cleanly solves the slice; downgrade
-aggressively for routine execution and all delta re-checks:
+Default to the lowest effort that cleanly solves the slice; prefer Hydrogen for
+non-UI mechanical/read/run/routine-review work, never inertially inherit
+Primary's `neon-high`, and strictly enforce Carbon `medium`-only plus Neon
+`high`/`xhigh` allowlists:
 
 | Model | Effort Tier | Allowed Scope |
 |---|---|---|
-| **Neon** | `low` | Mechanical edits, formatting, simple config/copy/rename patches |
-| **Neon** | `medium` *(default)* | Routine implementation, paired unit/focused tests, Skill authoring, GUI perf, **R1 reviews**, and **delta re-checks** (warm-reuse R2 reviewers in place via `post_message`; use `medium` for R1 or any freshly spawned delta checker) |
-| **Neon** | `high` | **R2 reviews**, hard root-cause diagnosis, substantive DSP/realtime/architecture audits |
+| **Neon** | `low` | Explicitly enabled: simple UI copy/style/token tweaks, mechanical UI edits, simple config/rename/formatting |
+| **Neon** | `medium` *(default engineering & UI coding lane)* | Routine feature implementation, all routine UI coding & GUI perf, complex test algorithms, Skill authoring/refactoring, routine parallel debug, complex UI or complex stateful logic R1 review *(never inertially inherit Primary's `neon-high`)* |
+| **Neon** | `high` *(strict allowlist)* | **ONLY**: (1) RT DSP / lock-free concurrency / HAL / sandbox / low-level GPU rendering core implementation; (2) major cross-module architectural refactors & complex semantic merge conflicts; (3) thorny multi-hypothesis / concurrency / ABI root-cause diagnosis & deep RT DSP / concurrency / ABI / architecture read-only audits; (4) R2 high-risk primary review lens |
 | **Neon** | `xhigh` *(strict allowlist)* | **ONLY** lock-free concurrency, memory-ordering, crypto/security-boundary proofs, or deadlocked root causes |
-| **Carbon** | `medium` *(default)* | `@ui-carbon` visual direction, tokens/review/sign-off, routine UI updates, non-author reviews |
-| **Carbon** | `high` | Strictly 0-to-1 visual design systems or major multi-surface redesigns |
-| **Hydrogen** | `medium` *(default)* | Sharded reading/inventory, repo/log sweeps, cleanup, pre-push scans, default `web-research` (`swarm` + `tasks: [...]`) |
-| **Hydrogen** | `high\|xhigh` | Deep-dive `web-research` slices only |
+| **Carbon** | `medium` *(ONLY allowed Carbon tier)* | All `@ui-carbon` visual direction, tokens/skeleton, and aesthetic sign-off—including 0-to-1 visual design systems and major redesigns. **Strictly forbid `gemini-4-carbon-high` and `gemini-4-carbon-low`**. For `>= 2` UI files or large diffs, run `Hydrogen medium` read-only inventory & mechanical compliance pre-check (4-theme tokens, zero emoji, zero `transition: all`, `:focus-visible`, diff summary) first |
+| **Hydrogen** | `medium` *(default)* | Sharded reads/inventory/diff comparison/log & dep scans; UI read-only inventory & mechanical spec pre-check (`>= 2` files or large diff); pure build/test/sanitizer/smoke/package/deploy execution & log extraction; mechanical non-UI scripts/CMake/CLI/MCP/docs/cleanup; public-push scans; default `>= 3`-way `web-research` (`swarm` + `tasks: [...]`) |
+| **Hydrogen** | `high` | Routine multi-module read-only audits (stability/packaging/dead code/input validation/CI hygiene); clear-symptom single-point read-only tracing; well-scoped pure unit test / regression fixture authoring; local non-UI backend fixes with `path:line` & fix frozen in `#seq` (excl. RT DSP/lock-free/HAL/complex semantic merges); R1 routine non-high-risk code/build/test/Skill/doc review; R2 2nd orthogonal review lens (redlines/privacy/volume/dead links/CMake/input validation/test coverage); fresh `[P1]` delta re-check; long-session non-high-risk lightweight incremental review; deep `web-research` |
+| **Hydrogen** | `xhigh` | Deep-dive `web-research` slices **ONLY** |
 
 ## Quota Eligibility
 
@@ -67,8 +69,8 @@ in the current request:
    reusing active or starting a new board; **never** `invoke_subagent`).
 2. **`define_subagent` / `invoke_subagent` (single isolated task ONLY):**
    restricted to one lightweight non-UI task (`Model: "flash"`, defined once
-   per session with `EnableSubagentTools: false`) or pure read-only single-path
-   visual review (`Model: "pro"`). Never use for `web-research` or UI code.
+   per session with `EnableSubagentTools: false`) or single-path read-only
+   visual sign-off (`Model: "pro"`). Never use for `web-research` or UI code.
 3. **Zero nesting across ALL workers:** no worker—including `@ui-carbon`, Neon,
    Hydrogen, or `invoke_subagent` helpers—may ever spawn subagents. Every brief
    carries `严禁派生任何子代理`; `define_subagent` sets `EnableSubagentTools: false`.

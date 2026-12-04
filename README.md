@@ -5,6 +5,19 @@
 ## 目录结构
 
 - `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 15 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
+- `antigravity-auto-routing/`：Antigravity 自动触发与一键部署套件（`plugin.json`、`hooks.json`、`hooks/session-skill-router.py`、`rules/AGENTS.md`、`install.sh` 与中文部署指南 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)）。
+
+## 第二台电脑一键部署
+
+克隆仓库后执行一条命令即可安装全部 `Gemini/` Skills 与自动路由 Hook/常驻规则（或加 `--only-routing` 仅装路由核心）：
+
+```bash
+git clone https://github.com/shawnxxxqazwsx/personal-skills.git
+cd personal-skills
+./antigravity-auto-routing/install.sh
+```
+
+完整部署、手动安装、Windows 说明与验证/卸载步骤见 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)。
 
 ## 同步边界与安全策略
 
@@ -18,7 +31,7 @@
 
 | Skill | 简介 |
 |---|---|
-| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、平级 UI 零嵌套、R0/R1/R2 风险门禁与零全量复审、原生 Gemini 优先及公开发布安全红线）。 |
+| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、Carbon 仅用 `medium`、Hydrogen 高频主力且禁写 UI 生产代码、Neon `low/medium/high` 梯度收紧、平级 UI 零嵌套、R0/R1/R2 风险门禁与零全量复审、公推安全红线）。 |
 | [`web-research`](Gemini/web-research/SKILL.md) | Antigravity 原生 Gemini 4 Hydrogen 多路并行联网调研与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |
