@@ -1,10 +1,13 @@
 # Copy this file to config.txt (or launch LiteVideoWallpaper.exe and configure via tray menu / 多屏壁纸设置)
 video=C:\Path\To\Your\Wallpaper.mp4
+# Optional: original unbaked source video (auto-saved when auto-baking so changing fade duration can re-bake cleanly)
+# source_video=C:\Path\To\Your\Original4K.mp4
 mode=sync
 primary_only=0
 pause_on_reaper=1
 pause_on_maximized=1
-loop_crossfade_ms=1500
+loop_crossfade_ms=3000
+single_engine=1
 
 # Per-monitor settings (optional; auto-generated when configured via UI)
 # monitor.\\.\DISPLAY1.enabled=1

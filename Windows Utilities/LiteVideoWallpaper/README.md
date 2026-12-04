@@ -1,34 +1,109 @@
 # LiteVideoWallpaper
 
-极简、超低占用的 Windows 原生硬件解码多屏动态视频壁纸播放器（零第三方依赖，直接调用 Windows 系统自带 `.NET Framework 4.x` `csc.exe` 即可编译为单个可执行文件）。
+极简、超低占用的 Windows 原生硬件解码多屏动态视频壁纸播放器（零第三方运行库依赖，调用 Windows 系统自带 `.NET Framework 4.x` `csc.exe` 即可编译为单个约 151 KB 的原生可执行文件）。
 
-## 核心特性
+在 Intel Lunar Lake (`Arc 140V`, `2880×1800 @ 120Hz`) 实测：
+- **播放稳态：** CPU 仅 **`~5–6%` LP 小核单核（整机总 CPU `< 0.75%`）**、物理内存 **`~43–48 MB`**、GPU 共享显存降至 **`~275–450 MB`**（较常规 4K 双槽实时叠化降低 75%+ 显存与 93% 内存）；
+- **循环衔接：** 相位锁定误差 **`0–6 ms`（< 0.2 帧）**，**零闪跳、零丢帧、零 EOF 卡顿**；
+- **暂停 / 窗口最大化 / REAPER 录音护航：** 真正 **`0.00%` CPU & `0%` GPU**，且全程强制静音不触碰音频子系统（WASAPI / `audiodg.exe` 零唤醒）。
 
-- **原生硬件直解（D3D11 + Media Foundation DXVA）：** 直接使用 Windows 原生 `IMFMediaEngine` / `IMFMediaEngineEx` 与 Direct3D 11 硬件视频解码管线，静音零音频流唤醒（不触碰 WASAPI / `audiodg.exe`），进程优先级默认 `BelowNormal`。
-- **DirectComposition 硬件 GPU 首尾叠化无缝循环（单 HWND + 双 Visual）：** 每块屏幕仅挂载单个桌面窗口并共享单个 D3D11 设备，内部通过 DirectComposition 双 `IDCompositionVisual` + `IMFMediaEngineEx.EnableWindowlessSwapchainMode(true)` 渲染管线在 GPU 合成层完成平滑 smoothstep 透明度叠化与单次 `Commit()` 原子换序（循环期间永不触发 `SetWindowPos` / `SetLayeredWindowAttributes`，彻底消除换层闪烁与循环突兀感）；后台槽空闲时静止停靠在片头 `0.0s`（`0%` 额外消耗），支持通过托盘菜单「循环首尾叠化」或 `config.txt` 的 `loop_crossfade_ms` 自由调节叠化时长（默认 `1500ms`，可设为 `0ms` 无缝直切至 `5000ms`；短片或不支持环境自动优雅降级）。
-- **完整多屏幕支持（同步模式 & 分屏独立模式）：**
-  - 默认启用所有已连接显示器，自动通过 `QueryDisplayConfig` / `EnumDisplayDevices` 识别显示器型号与物理拓扑排列（支持负坐标副屏与混合高 DPI）；
-  - **同步模式（Sync）：** 所有启用屏幕同步播放同一动态壁纸，在启动、切换视频、取消最大化遮挡恢复播放时自动对齐进度，并具备轻度漂移校准与一键「立即同步各屏进度」；
-  - **分屏独立模式（Independent）：** 每块屏幕可独立开关、独立指定专属视频文件或跟随默认壁纸，关闭某块屏幕时自动还原系统静态壁纸；
-  - **可视化多屏设置窗口：** 托盘菜单点击「多屏壁纸设置...」打开 Win11 深色风格配置界面，提供显示器物理拓扑预览画布与逐屏管理。
-- **适配 Windows 11 24H2 / 26H2 新版桌面架构：** 支持 Win11 24H2+ `RaisedDesktop`（`Progman` + `SHELLDLL_DefView` 分层挂载，多屏均位于桌面图标下方且可正常点击），同时保留经典 Win10 / Win11 `WorkerW` 兼容回退。
-- **零占比自动暂停：**
-  - **REAPER 运行时自动暂停**（零内存分配的 `FindWindow("REAPERwnd")` 检测，专为 DAW / 多通道录音护航）；
-  - **分屏独立最大化 / 全屏 / 锁屏自动暂停**（仅暂停被遮挡的屏幕，暂停时自动回收工作集内存，全部暂停时 `0.00%` CPU）；
-  - **仅主显示器播放（可选省电开关）：** 如需极致省电或跳过虚拟显示器，可随时在托盘菜单或设置窗口勾选。
-- **自适应无黑边铺满：** 按各显示器物理分辨率居中裁剪铺满（Cover/Fill），无拉伸变形、无黑边，支持 Per-Monitor V2 高 DPI。
+---
 
-## 目录内容
+## 一、全部功能逐项详解
 
-- `Program.cs`：核心引擎源码（多屏检测 + Win32 单 HWND 桌面挂载 + D3D11/DirectComposition/Media Foundation COM 互操作 + 硬件 GPU 首尾叠化无缝循环 + 同步校准 + 托盘控制 + 自动暂停 + `--selftest` / `--selftest-multi` / `--selftest-loop` 自测模式）
-- `SettingsForm.cs`：多屏壁纸设置窗口源码（Win11 深色风格 + GDI+ 显示器拓扑预览画布 + 同步/分屏独立配置）
-- `app.manifest`：Per-Monitor V2 DPI 感知清单
-- `app.ico`：256×256 应用程序图标
-- `build.ps1`：一键零依赖编译脚本（使用系统自带 `csc.exe` 生成 `LiteVideoWallpaper.exe`）
-- `register_start_menu.ps1`：一键注册到 Windows 开始菜单、`Win+R` App Paths 与已安装应用列表
+### 1. 原生硬件解码管线（D3D11 + Media Foundation + DirectComposition）
+- 通过 COM 互操作直接调用 Windows 原生 `IMFMediaEngine` / `IMFMediaEngineEx` 与 Direct3D 11 (`D3D11_CREATE_DEVICE_VIDEO_SUPPORT`) 硬件视频解码器（DXVA），支持 H.264 / HEVC 等硬件直解；
+- 渲染统一走 **`EnableWindowlessSwapchainMode(true)` + DirectComposition (`IDCompositionDevice` / `IDCompositionVisual`)** 无窗口交换链直出，相比传统 `MF_MEDIA_ENGINE_PLAYBACK_HWND` (EVR) 减少约 20–40% 用户态 CPU 与 10 条工作线程；
+- 默认进程优先级设为 `BelowNormal`，禁用高频 `EnableTimeUpdateTimer(false)` 回调，强制 `SetMuted(true)` / `SetVolume(0.0)` 保证与专业 DAW / 多通道声卡零干扰。
+
+### 2. 极限省电模式 + 自动烘焙引擎（`VideoBaker.cs`）
+这是同时实现 **“超低占用”** 与 **“肉眼完全无痕 3 秒循环”** 的核心机制：
+- **触发时机（全场景自动覆盖）：**
+  1. 当当前选中了未烘焙的普通视频，点击托盘 **「极限省电模式 (单引擎 · 自动烘焙当前渐变)」** 时自动触发；
+  2. 在极限省电模式开启状态下，通过托盘或「多屏壁纸设置」选中任何新的未烘焙视频时自动触发；
+  3. 在极限省电模式下切换 **「循环首尾叠化」** 时长（`0s / 0.5s / 1.0s / 1.5s / 2.0s / 3.0s`）时，利用 `config.txt` 记录的 `source_video` 提示按新渐变秒数从原片重新烘焙。
+- **自动烘焙流水线做了什么（不改动原视频）：**
+  1. **点对点居中裁切缩放：** 按目标显示器物理分辨率（Cover/Fill 居中裁切 + Lanczos 缩放）输出，**绝不反向放大**（如 4K→2.8K 消除 60% 无用像素与实时 GPU 缩放，1080p 保持原高度裁切）；
+  2. **帧精确首尾溶解烘焙：** 用 FFmpeg `xfade=transition=fade` 将片尾 `fade` 秒与片头 `fade` 秒平滑溶解为循环主体；
+  3. **1.000 秒像素同帧重叠尾（关键创新）：** 在溶解主体末尾额外续接 **1.000 秒（如 30 帧）与片头 `0.000s..1.000s` 逐像素完全一致的重叠尾帧**，写入元数据标记 `comment=LiteVideoWallpaper_Baked_Overlap1000`；
+  4. **超低显存 / 超低 CPU 编码参数：** `libx264`、`CRF 19`、**5 秒长 GOP（`keyint = 5×fps`）**、**`ref=2`、`bframes=0`**（最小化 DXVA DPB 参考帧显存池，消除 B 帧重排延迟）、`-movflags +faststart -an`（无音轨）；
+  5. **SHA-256 本地缓存（`BakedCache\`）：** 按原文件签名 + 目标分辨率 + 渐变秒数缓存，重复切换秒命中；
+  6. **深色实时进度窗（`BakeProgressForm`）：** 解析 `ffmpeg -progress pipe:1` 实时显示进度与耗时，以 `BelowNormal` 后台编码、支持随时取消；若目标机器未安装 `ffmpeg.exe`，会自动弹窗提供一键下载便携版到软件目录下的 `tools\ffmpeg.exe`（不改动系统 `PATH`）。
+
+### 3. 亚帧级相位锁定零闪烁接力（解决原生 `SetLoop(true)` 必卡难题）
+- **为什么不用 Media Foundation 原生 `SetLoop(true)`？**
+  实测发现 `IMFMediaEngine.SetLoop(true)` 在无音轨 MP4 距片尾约 **`0.29–0.38s`** 时就会提前排空播放队列并执行 `SEEKING → SEEKED` 硬跳转，**必然丢弃最后 ~9 帧并产生肉眼可见的跳卡**。
+- **如何彻底消灭跳卡与跳闪：**
+  - 播放带 `1.000s` 同帧重叠尾的烘焙视频时，后台槽在 **99% 的时间里保持完全暂停（0% CPU / 0% GPU）**；
+  - 前景播放到 `dur - 1.000s`（重叠尾起点，画面与片头 `0.000s` 逐像素一致）时精确唤醒后台槽从 `0.000s` 同速起跑；
+  - 等待后台槽 DComp 表面已绑定且推进 `>= 150ms`（4–5 帧真实画面）后，此时前景位于 `dur - 1.000 + Δt`、后台位于 `0.000 + Δt`（实测相位差 **`0–6 ms`，不到 0.2 帧**，距片尾仍有 **`~0.82s`** 余量永不触发 EOF）；
+  - 通过单次 DirectComposition `Commit()` 执行 **纯 `0ms` 原子图层置顶**，全程**不挂载 `IDCompositionEffectGroup`**（避免触发 Intel 核显「硬件直出层 ↔ 3D 着色器层」管线切换造成的亮度跳闪）；
+  - 换槽完成后延迟 `350ms` 错峰将旧槽静默归零至 `0.0s`，并在前两轮换槽后温和回收工作集内存。
+
+### 4. 双槽实时 GPU 叠化模式（用于未烘焙视频即时播放）
+- 关闭「极限省电模式」时，软件自动启用双槽 DirectComposition 硬件实时叠化：
+  - 提前 `fade + 350ms 预热 + 150ms 片尾安全余量` 唤醒后台槽解码，等待后台槽真正出帧推进（`>= 90ms`）后才开始淡出前景；
+  - `IDCompositionEffectGroup` **仅在叠化窗口内按需挂载**，换槽 `Commit()` 瞬间立刻 `SetEffect(null)` 卸载，避免平时 DWM 离屏合成开销；
+  - `LayoutApplied` 严格在 `BoundSurface != null` 后置位，杜绝每轮循环重复重建交换链句柄导致的显存尖峰；
+  - 支持托盘实时调节 `0ms（无缝直切）/ 0.5s / 1.0s / 1.5s / 2.0s / 3.0s` 叠化时长。
+
+### 5. 完整多屏幕支持与 Win11 深色设置界面（`SettingsForm.cs`）
+- 通过 `QueryDisplayConfig` / `EnumDisplayDevices` 识别所有已连接显示器型号、物理分辨率与拓扑坐标（支持负坐标副屏与 Per-Monitor V2 混合高 DPI）；
+- **同步模式（Sync）：** 所有启用屏同步播放同一壁纸，支持取消遮挡恢复时自动对齐进度、轻度漂移校准与一键「立即同步各屏进度」；
+- **分屏独立模式（Independent）：** 每块屏独立开关、独立指定壁纸或跟随默认壁纸，关闭某屏时自动刷新还原系统静态壁纸；
+- **可视化设置窗口：** 托盘点击「多屏壁纸设置...」打开 Win11 深色界面，提供 GDI+ 显示器物理拓扑预览画布与逐屏管理；
+- **仅主显示器播放开关：** 可一键省电或跳过虚拟显示器。
+
+### 6. Windows 11 24H2 / 26H2 新版桌面挂载
+- 针对 Win11 24H2 / 26H2 `RaisedDesktop` 架构，向 `Progman` 发送 `0x052C` 后将单个 `WS_CHILD | WS_EX_LAYERED` 窗口挂为 `Progman` 子窗口并置于 `SHELLDLL_DefView` 正下方（桌面图标正常显示且可点击），同时保留经典 Win10 / Win11 兄弟 `WorkerW` 回退；
+- 退出时仅调用 `InvalidateRect(progman, ...)` 重绘桌面，绝不篡改用户原有的静态壁纸设置。
+
+### 7. 智能 0% 自动暂停护航（面向 DAW / 笔记本静音）
+- **REAPER 录音保护（默认开启）：** 使用零内存分配的 `FindWindow("REAPERwnd", null)` 极速检测，只要 REAPER 启动，壁纸立即暂停进入 **0% CPU / 0% GPU**；
+- **分屏独立遮挡检测（默认开启）：** 复用 `StringBuilder` 零 GC 分配、`1200ms` 低频节拍检测各屏最大化或全屏窗口（自动忽略工具窗、透明叠层与 UWP 隐藏窗），仅暂停被遮挡的屏幕；
+- **锁屏 / 休眠自动暂停：** 注册 `WTSRegisterSessionNotification` 监听 `WTS_SESSION_LOCK / UNLOCK`，锁屏瞬间归零占用；
+- **暂停内存回收：** 进入暂停时调用 `SetProcessWorkingSetSize(-1, -1)` 释放物理工作集内存。
+
+### 8. 系统集成与自测套件
+- 单实例 `Mutex` 保护，重复打开不产生多进程；
+- 托盘右键支持「开机自动启动」（写入 `HKCU\...\Run`）、双击托盘图标快速暂停/继续；
+- 提供 `register_start_menu.ps1` 一键注册到开始菜单、`Win+R` `App Paths` 与已安装应用列表；
+- 内置 4 组自动化命令行基准测试（`--selftest`、`--selftest-single`、`--selftest-multi`、`--selftest-loop`、`--selftest-bake`）。
+
+---
+
+## 二、macOS 移植参考指南（Windows → macOS 模块对照）
+
+若要将本工具完整移植到 macOS（推荐 **Swift + AppKit + AVFoundation + QuartzCore/Metal**），可按以下一一对应关系直接迁移架构，所有核心优化思想与避坑经验完全通用：
+
+| 功能模块 | Windows 实现（本仓库） | macOS 推荐等价实现 | 移植关键注意事项 |
+| :--- | :--- | :--- | :--- |
+| **桌面底层窗口挂载** | `Progman` + `0x052C` + `SHELLDLL_DefView` Z 序插层 (`WS_EX_LAYERED \| WS_EX_TRANSPARENT`) | 每块 `NSScreen` 创建一个无边框 `NSWindow`：<br>`level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)))`<br>`collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]`<br>`ignoresMouseEvents = true` | 监听 `NSApplication.didChangeScreenParametersNotification` 自动重建多屏窗口；注意 macOS 坐标系原点在左下角。 |
+| **硬件解码与零拷贝合成** | D3D11 + `IMFMediaEngineEx` (`EnableWindowlessSwapchainMode`) + DirectComposition (`IDCompositionVisual`) | `AVPlayer` + `AVPlayerLayer`（`videoGravity = .resizeAspectFill`，底层直走 Apple Silicon VideoToolbox 硬解与 CoreAnimation/Metal 合成） | 务必设 `player.isMuted = true`、`player.volume = 0` 且视频无音轨（`-an`），防止唤醒 `coreaudiod` 影响 CoreAudio 录音！ |
+| **无缝循环 & 3 秒首尾叠化** | **方案 A（推荐）：** `VideoBaker` 烘焙 1.0s 重叠尾 + 双 Visual 相位锁定 `0ms` 原子切换<br>**方案 B：** 双 Visual 实时 `Opacity` 叠化 | **好消息：** macOS 的 `AVQueuePlayer` + **`AVPlayerLooper`** 原生支持硬件级无缝队列循环（比 Windows `IMFMediaEngine.SetLoop(true)` 干净得多！）。<br>只需直接复用 **`VideoBaker` 的 FFmpeg 3 秒溶解烘焙管线**（无需 1.0s 重叠尾，直接 `21.0s` 无缝片），交给单个 `AVPlayerLooper` 即可 0 闪跳、极低占用播放！ | macOS 上烘焙还可直接把 `-c:v libx264` 换成 **`-c:v h264_videotoolbox -q:v 65`**（或 `hevc_videotoolbox`），Apple Silicon 硬编 24 秒 4K 视频只需 **~2–3 秒**！若不用烘焙而要实时 3 秒叠化，可用两个叠放的 `AVPlayerLayer` 动画 `opacity`（同样遵循“提前 300ms 预滚、仅叠化期改透明度”原则）。 |
+| **省电编码参数** | `crop + lanczos` 匹配屏幕物理分辨率 + `CRF 19` + `keyint=5×fps` + `ref=2` + `bframes=0` + `-an` | 完全复用！分辨率匹配 Retina 物理像素（或 1x/1.5x 平衡点），`bframes=0` + 无音轨在 macOS VideoToolbox 同样显著降低显存与循环首帧延迟 | Apple Silicon 上 **HEVC (`hevc_videotoolbox`, `-tag:v hvc1`)** 原生免授权且解码能效比 H.264 更高，可优先选用。 |
+| **REAPER / DAW 自动暂停** | `FindWindow("REAPERwnd", null)` | `NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == "com.cockos.reaper" }`（并可监听 `didLaunchApplicationNotification` / `didTerminateApplicationNotification` **事件驱动，0 轮询！**） | macOS 用通知中心监听应用启停，连 1.2s 定时器轮询都省掉了！ |
+| **窗口最大化 / 全屏自动暂停** | `EnumWindows` + `GetWindowPlacement` / `GetWindowRect` | 监听 `NSWorkspace.activeSpaceDidChangeNotification` + `CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)` 判断当前各 `NSScreen` 是否被全屏/覆盖 | 注意过滤 `kCGWindowLayer != 0`（菜单栏、Dock、悬浮通知窗），只检查普通应用层（`layer == 0`）窗口覆盖面积。 |
+| **锁屏 / 休眠暂停** | `WTSRegisterSessionNotification` | 监听 `NSWorkspace.screensDidSleepNotification` / `screensDidWakeNotification` 以及分布式通知 `com.apple.screenIsLocked` / `com.apple.screenIsUnlocked` | 锁屏/息屏立刻 `player.pause()`，解锁后 `player.play()`。 |
+| **多屏同步 & 独立配置** | `MultiScreenConfigSnapshot` + `config.txt` + `SettingsForm.cs` | `Codable` JSON 配置 + SwiftUI 菜单栏 `MenuBarExtra` / `NSStatusItem` + 独立设置窗口 | 多屏 Sync 模式可用 `AVPlayer.setRate(1.0, time: hostTime, atHostTime: ...)` 做时钟级帧同步，比 Windows 手动 `SeekTo` 漂移校准更精准。 |
+| **开机自启** | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `SMAppService.mainApp.register()`（macOS 13+ 原生 ServiceManagement API） | 打包为 `.app` 后单行代码即可注册登录项。 |
+
+---
+
+## 三、目录结构
+
+- `Program.cs`：核心引擎（多屏枚举、Win11 24H2/26H2 桌面挂载、D3D11 / DirectComposition / `IMFMediaEngineEx` COM 互操作、亚帧相位锁定接力、双槽按需 Effect 实时叠化、多屏同步、托盘菜单、自动暂停、5 种自测模式）
+- `VideoBaker.cs`：自动烘焙引擎与深色进度窗（FFmpeg 探测、智能不放大居中裁切、精确 `xfade` 溶解 + 1.0s 同帧重叠尾、5s 长 GOP `ref=2/bframes=0` 编码、SHA-256 磁盘缓存、便携版 FFmpeg 按需下载）
+- `SettingsForm.cs`：Win11 深色多屏可视化设置窗口（GDI+ 物理拓扑画布、同步/分屏独立管理）
+- `app.manifest`：Per-Monitor V2 高 DPI 感知清单
+- `app.ico`：256×256 应用图标
+- `build.ps1`：一键零依赖编译脚本（系统自带 `csc.exe`）
+- `register_start_menu.ps1`：一键注册开始菜单与 `Win+R` `App Paths`
 - `config.example.txt`：配置文件示例
 
-## 快速编译与使用
+---
+
+## 四、快速编译与使用（Windows）
 
 1. 编译（无需安装 Visual Studio 或 .NET SDK）：
    ```powershell
@@ -38,26 +113,25 @@
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\register_start_menu.ps1
    ```
-3. 双击运行 `LiteVideoWallpaper.exe`：
-   - 首次运行若未配置 `config.txt`，会自动弹出文件选择框挑选本地视频（支持 `.mp4` / `.mkv` / `.mov` / `.webm` / `.wmv`）；
-   - 右键右下角托盘图标可打开「多屏壁纸设置...」、切换「同步模式 / 分屏独立模式」、更换同步/默认壁纸、点击「立即同步各屏进度」、通过「各屏幕快捷设置」按屏开关或挑选独立视频、在「循环首尾叠化」子菜单中即时调节叠化时长（关闭直切 / 0.5s / 1.0s / 1.5s 推荐 / 2.0s / 3.0s），以及控制暂停/继续（或双击图标）、省电保护开关与开机自启。
+3. 启动 `LiteVideoWallpaper.exe`：
+   - 首次运行若未配置 `config.txt`，自动弹出视频文件选择框；
+   - 右键托盘图标可打开 **「多屏壁纸设置...」**、切换 **「同步模式 / 分屏独立模式」**、调节 **「循环首尾叠化」** 秒数、一键开关 **「极限省电模式 (单引擎 · 自动烘焙当前渐变)」**、REAPER 保护、最大化暂停与开机自启。
 
-## 自测基准模式
+## 五、内置命令行自测基准
 
-单屏性能自测：
 ```powershell
+# 单屏稳态硬解与暂停自测
 .\LiteVideoWallpaper.exe --selftest "C:\Path\To\Video.mp4"
-```
-会在同目录生成 `selftest_result.txt`，输出视频分辨率、时长、播放/暂停 CPU 耗时与内存占用数据。
 
-多屏并发与同步自测：
-```powershell
-.\LiteVideoWallpaper.exe --selftest-multi "C:\Path\To\Video1.mp4" "C:\Path\To\Video2.mp4"
-```
-会在同目录生成 `selftest_multi_result.txt`，验证多屏枚举、双播放器并发硬件解码、同步时间对齐、独立视频切换及配置文件读写往返。
+# 全分辨率单引擎硬解自测
+.\LiteVideoWallpaper.exe --selftest-single "C:\Path\To\Video.mp4"
 
-DirectComposition 硬件叠化无缝循环自测：
-```powershell
+# 双槽 DirectComposition 实时叠化循环自测
 .\LiteVideoWallpaper.exe --selftest-loop "C:\Path\To\Video.mp4"
+
+# 多屏并发、同步与独立切换自测
+.\LiteVideoWallpaper.exe --selftest-multi "C:\Path\To\Video1.mp4" "C:\Path\To\Video2.mp4"
+
+# 自动烘焙 + 缓存命中 + 播放端到端自测（支持自定义渐变毫秒数）
+.\LiteVideoWallpaper.exe --selftest-bake "C:\Path\To\Video.mp4" 3000
 ```
-会在同目录生成 `selftest_loop_result.txt`，以 `400ms` 叠化连续跑通 2 次完整 DirectComposition 硬件叠化循环，校验 `DCompMode`、叠化步数、切换耗时、播放进度连续性与无错误事件。

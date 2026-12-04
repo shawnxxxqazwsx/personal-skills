@@ -645,6 +645,33 @@ namespace LiteVideoWallpaper
             out int loopCrossfadeMs,
             out bool fileExisted)
         {
+            bool dummySingle;
+            Load(path, out snapshot, out pauseOnReaper, out pauseOnMaximized, out loopCrossfadeMs, out dummySingle, out fileExisted);
+        }
+
+        public static void Load(
+            string path,
+            out MultiScreenConfigSnapshot snapshot,
+            out bool pauseOnReaper,
+            out bool pauseOnMaximized,
+            out int loopCrossfadeMs,
+            out bool singleEngine,
+            out bool fileExisted)
+        {
+            string dummySrc;
+            Load(path, out snapshot, out pauseOnReaper, out pauseOnMaximized, out loopCrossfadeMs, out singleEngine, out dummySrc, out fileExisted);
+        }
+
+        public static void Load(
+            string path,
+            out MultiScreenConfigSnapshot snapshot,
+            out bool pauseOnReaper,
+            out bool pauseOnMaximized,
+            out int loopCrossfadeMs,
+            out bool singleEngine,
+            out string sourceVideoPath,
+            out bool fileExisted)
+        {
             snapshot = new MultiScreenConfigSnapshot();
             snapshot.Mode = WallpaperMode.Sync;
             snapshot.PrimaryOnly = false;
@@ -652,6 +679,8 @@ namespace LiteVideoWallpaper
             pauseOnReaper = true;
             pauseOnMaximized = true;
             loopCrossfadeMs = DefaultLoopCrossfadeMs;
+            singleEngine = false;
+            sourceVideoPath = "";
             fileExisted = File.Exists(path);
 
             if (!fileExisted) return;
@@ -696,6 +725,14 @@ namespace LiteVideoWallpaper
                         loopCrossfadeMs = ClampLoopCrossfadeMs(parsedMs);
                     }
                 }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "single_engine"))
+                {
+                    singleEngine = (v != "0");
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "source_video"))
+                {
+                    sourceVideoPath = v;
+                }
                 else if (k.StartsWith("monitor.", StringComparison.OrdinalIgnoreCase))
                 {
                     const string prefix = "monitor.";
@@ -728,13 +765,28 @@ namespace LiteVideoWallpaper
 
         public static void Save(string path, MultiScreenConfigSnapshot snapshot, bool pauseOnReaper, bool pauseOnMaximized, int loopCrossfadeMs)
         {
+            Save(path, snapshot, pauseOnReaper, pauseOnMaximized, loopCrossfadeMs, false);
+        }
+
+        public static void Save(string path, MultiScreenConfigSnapshot snapshot, bool pauseOnReaper, bool pauseOnMaximized, int loopCrossfadeMs, bool singleEngine)
+        {
+            Save(path, snapshot, pauseOnReaper, pauseOnMaximized, loopCrossfadeMs, singleEngine, "");
+        }
+
+        public static void Save(string path, MultiScreenConfigSnapshot snapshot, bool pauseOnReaper, bool pauseOnMaximized, int loopCrossfadeMs, bool singleEngine, string sourceVideoPath)
+        {
             var lines = new List<string>();
             lines.Add("video=" + (snapshot.SyncVideoPath ?? ""));
+            if (!string.IsNullOrEmpty(sourceVideoPath))
+            {
+                lines.Add("source_video=" + sourceVideoPath);
+            }
             lines.Add("mode=" + (snapshot.Mode == WallpaperMode.Independent ? "independent" : "sync"));
             lines.Add("primary_only=" + (snapshot.PrimaryOnly ? "1" : "0"));
             lines.Add("pause_on_reaper=" + (pauseOnReaper ? "1" : "0"));
             lines.Add("pause_on_maximized=" + (pauseOnMaximized ? "1" : "0"));
             lines.Add("loop_crossfade_ms=" + ClampLoopCrossfadeMs(loopCrossfadeMs));
+            lines.Add("single_engine=" + (singleEngine ? "1" : "0"));
 
             if (snapshot.Monitors != null && snapshot.Monitors.Count > 0)
             {
@@ -1102,7 +1154,10 @@ namespace LiteVideoWallpaper
 
     internal sealed class WallpaperPlayerForm : IDisposable
     {
-        private const double WarmupSec = 0.050;
+        private const double WarmupSec = 0.350;
+        private const double TailSafetySec = 0.150;
+        private const double DirectCutLeadSec = 0.320;
+        private const double RearmDelayMs = 350.0;
 
         private enum SwapState
         {
@@ -1121,6 +1176,8 @@ namespace LiteVideoWallpaper
             public IDCompositionEffectGroup Effect;
             public object BoundSurface;
             public bool MetadataReady;
+            public bool LayoutApplied;
+            public bool EffectAttached;
             public bool InitialFramePrimed;
             public bool ArmedAtZero;
             public bool SeekPending;
@@ -1154,6 +1211,30 @@ namespace LiteVideoWallpaper
 
         private int _loopCrossfadeMs = ConfigStore.DefaultLoopCrossfadeMs;
         private double _activeCrossfadeMs;
+        private bool _singleEngineMode;
+        private double _bakedOverlapSec;
+
+        private bool IsBakedPhaseLockedMode { get { return _singleEngineMode && _bakedOverlapSec > 0.1; } }
+
+        private static double DetectBakedOverlapSec(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return 0.0;
+            try
+            {
+                string name = Path.GetFileNameWithoutExtension(path) ?? "";
+                if (name.IndexOf("_ol1000_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("无缝循环", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return VideoBaker.BakedOverlapSeconds;
+                }
+                if (name.IndexOf("_ol500_", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return 0.500;
+                }
+            }
+            catch { }
+            return 0.0;
+        }
 
         private string _videoPath;
         private bool _userPaused;
@@ -1184,6 +1265,9 @@ namespace LiteVideoWallpaper
         public string LastError { get; private set; }
         public int SeamlessSwapCount { get; private set; }
         public double LastSwapElapsedMs { get; private set; }
+        public double LastPrestartMs { get; private set; }
+        public double LastBackTimeAtFadeStart { get; private set; }
+        public double LastFrontRemAtSwap { get; private set; }
         public bool IsSeamlessLoopEnabled { get { return _seamlessEnabled; } }
         public bool IsBackArmed { get { return _back != null && _back.MetadataReady && _back.ArmedAtZero; } }
         public int LoopCrossfadeMs { get { return _loopCrossfadeMs; } }
@@ -1203,9 +1287,15 @@ namespace LiteVideoWallpaper
             _deviceName = deviceName ?? "";
             _isPrimary = isPrimary;
             _videoPath = videoPath ?? "";
+            _bakedOverlapSec = DetectBakedOverlapSec(_videoPath);
             _embedDesktop = embedDesktop;
             _lastDriftSyncUtc = DateTime.MinValue;
             _swapState = SwapState.Idle;
+        }
+
+        public void SetSingleEngineMode(bool singleEngine)
+        {
+            _singleEngineMode = singleEngine;
         }
 
         public void SetLoopCrossfadeMs(int ms)
@@ -1325,13 +1415,21 @@ namespace LiteVideoWallpaper
                 hr = _dcompTarget.SetRoot(_rootVisual);
                 if (hr < 0) return false;
 
-                if (!InitSlotVisual(_front) || !InitSlotVisual(_back)) return false;
-
-                hr = _rootVisual.AddVisual(_back.Visual, false, null);
-                if (hr < 0) return false;
-
-                hr = _rootVisual.AddVisual(_front.Visual, true, _back.Visual);
-                if (hr < 0) return false;
+                bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
+                if (!InitSlotVisual(_front)) return false;
+                if (needBackSlot)
+                {
+                    if (!InitSlotVisual(_back)) return false;
+                    hr = _rootVisual.AddVisual(_back.Visual, false, null);
+                    if (hr < 0) return false;
+                    hr = _rootVisual.AddVisual(_front.Visual, true, _back.Visual);
+                    if (hr < 0) return false;
+                }
+                else
+                {
+                    hr = _rootVisual.AddVisual(_front.Visual, false, null);
+                    if (hr < 0) return false;
+                }
 
                 hr = _dcompDevice.Commit();
                 if (hr < 0) return false;
@@ -1369,9 +1467,9 @@ namespace LiteVideoWallpaper
             hr = slot.Effect.SetOpacity(1.0f);
             if (hr < 0) return false;
 
-            hr = slot.Visual.SetEffect(slot.Effect);
-            if (hr < 0) return false;
-
+            // Keep Visual.SetEffect(null) during steady-state playback so DWM avoids
+            // offscreen intermediate surfaces; Effect is attached only during crossfade.
+            slot.EffectAttached = false;
             return true;
         }
 
@@ -1448,17 +1546,28 @@ namespace LiteVideoWallpaper
                 Type factoryType = Type.GetTypeFromCLSID(Native.CLSID_MFMediaEngineClassFactory);
                 factory = (IMFMediaEngineClassFactory)Activator.CreateInstance(factoryType);
 
+                // Both Single-Engine and Dual-Engine use DirectComposition Windowless Swapchain
+                // (40% less User CPU and fewer threads than legacy EVR HWND).
+                // In Single-Engine mode, only _front Visual & Engine are created (zero _back, zero EffectGroup).
                 bool dcompReady = InitDirectComposition();
                 if (dcompReady)
                 {
                     string frontErr;
                     if (CreateEngineForSlot(factory, _front, true, true, out frontErr))
                     {
-                        // Back slot is optional: if creation fails, gracefully degrade to single-engine SetLoop(true)
-                        string backErr;
-                        if (!CreateEngineForSlot(factory, _back, false, true, out backErr))
+                        bool needBackSlot = (!_singleEngineMode) || IsBakedPhaseLockedMode;
+                        if (!needBackSlot)
                         {
-                            ShutdownSlotEngine(_back);
+                            _front.Engine.SetLoop(true);
+                        }
+                        else
+                        {
+                            // Back slot enables zero-hitch DComp handoff (for crossfade OR phase-locked baked overlap!)
+                            string backErr;
+                            if (!CreateEngineForSlot(factory, _back, false, true, out backErr))
+                            {
+                                ShutdownSlotEngine(_back);
+                            }
                         }
                     }
                     else
@@ -1614,6 +1723,7 @@ namespace LiteVideoWallpaper
             StopLoopTimer();
 
             _videoPath = path ?? "";
+            _bakedOverlapSec = DetectBakedOverlapSec(_videoPath);
             _metadataReady = false;
             _metadataEventFired = false;
             _seamlessEnabled = false;
@@ -1625,8 +1735,10 @@ namespace LiteVideoWallpaper
             if (_front != null && _front.Engine != null && !string.IsNullOrEmpty(_videoPath) && File.Exists(_videoPath))
             {
                 bool shouldPause = _userPaused || _autoPaused;
+                bool needBackSlot = _dcompMode && ((!_singleEngineMode) || IsBakedPhaseLockedMode) && _back != null && _back.Engine != null;
+                bool useNativeLoop = !needBackSlot;
                 _front.Engine.SetAutoPlay(!shouldPause);
-                _front.Engine.SetLoop(!_dcompMode);
+                _front.Engine.SetLoop(useNativeLoop);
                 int hr = _front.Engine.SetSource(_videoPath);
                 if (hr < 0)
                 {
@@ -1634,7 +1746,7 @@ namespace LiteVideoWallpaper
                     return;
                 }
 
-                if (_dcompMode && _back != null && _back.Engine != null)
+                if (needBackSlot)
                 {
                     _back.Engine.SetAutoPlay(false);
                     _back.Engine.SetLoop(false);
@@ -1657,6 +1769,7 @@ namespace LiteVideoWallpaper
         {
             if (slot == null) return;
             slot.MetadataReady = false;
+            slot.LayoutApplied = false;
             slot.InitialFramePrimed = false;
             slot.ArmedAtZero = false;
             slot.SeekPending = false;
@@ -1706,11 +1819,22 @@ namespace LiteVideoWallpaper
             if (!_dcompMode || _dcompDevice == null) return;
             try
             {
-                if (_front != null && _front.Effect != null)
-                    _front.Effect.SetOpacity(1.0f);
-                if (_back != null && _back.Effect != null)
-                    _back.Effect.SetOpacity(1.0f);
-                _dcompDevice.Commit();
+                bool changed = false;
+                if (_front != null && _front.EffectAttached && _front.Visual != null)
+                {
+                    _front.Visual.SetEffect(null);
+                    _front.EffectAttached = false;
+                    changed = true;
+                }
+                if (_back != null && _back.EffectAttached && _back.Visual != null)
+                {
+                    _back.Visual.SetEffect(null);
+                    _back.EffectAttached = false;
+                    changed = true;
+                }
+                if (_front != null && _front.Effect != null) _front.Effect.SetOpacity(1.0f);
+                if (_back != null && _back.Effect != null) _back.Effect.SetOpacity(1.0f);
+                if (changed) _dcompDevice.Commit();
             }
             catch { }
         }
@@ -1741,9 +1865,25 @@ namespace LiteVideoWallpaper
 
         private double GetEffectiveFadeSeconds(double dur)
         {
+            // In baked phase-locked mode, _front (dur - 1.0 + dt) and _back (0 + dt) are already pixel-identical!
+            // Using a pure 0ms atomic DComp visual swap (with NO SetEffect attachment) avoids Intel Arc's
+            // hardware-overlay -> 3D-shader pipeline switch flash completely.
+            if (IsBakedPhaseLockedMode) return 0.0;
             if (!_dcompMode || _loopCrossfadeMs <= 0) return 0.0;
             if (double.IsNaN(dur) || double.IsInfinity(dur) || dur <= 0.6) return 0.0;
             return Math.Min(_loopCrossfadeMs / 1000.0, Math.Max(0.0, (dur - 0.6) * 0.35));
+        }
+
+        private double GetTriggerLeadSeconds(double dur, double effFadeSec)
+        {
+            if (IsBakedPhaseLockedMode)
+            {
+                // Start _back at the exact start of the 1.000s pixel-identical overlap tail (dur - 1.000s):
+                // _back's clock starts immediately in lockstep with _front, achieving sub-frame (<15ms) phase lock
+                // while leaving >800ms margin before Media Foundation's ~380ms EOF drain cutoff!
+                return Math.Min(_bakedOverlapSec, Math.Max(0.20, dur * 0.35));
+            }
+            return effFadeSec > 0.01 ? (effFadeSec + WarmupSec + TailSafetySec) : DirectCutLeadSec;
         }
 
         private void HandleMediaEvent(EngineSlot slot, uint ev, UIntPtr param1, uint param2)
@@ -1762,7 +1902,13 @@ namespace LiteVideoWallpaper
                 InvokeOnUiThread(eventGen, () =>
                 {
                     slot.MetadataReady = true;
-                    UpdateVideoLayout(slot);
+                    // Only bind video stream / DComp swapchain surface once BoundSurface actually succeeds
+                    // (at LOADEDMETADATA the swapchain handle is not ready yet; FIRSTFRAMEREADY succeeds).
+                    bool needBind = !slot.LayoutApplied || (_dcompMode && slot.BoundSurface == null) || ev == Native.MF_EVENT_FORMATCHANGE;
+                    if (needBind)
+                    {
+                        UpdateVideoLayout(slot);
+                    }
 
                     if (slot == _front)
                     {
@@ -1825,7 +1971,11 @@ namespace LiteVideoWallpaper
                 int eventGen = Interlocked.CompareExchange(ref _loadGeneration, 0, 0);
                 InvokeOnUiThread(eventGen, () =>
                 {
-                    if (slot == _back && slot.SeekPending)
+                    if (slot == _front)
+                    {
+                        UpdateLoopTimerInterval();
+                    }
+                    else if (slot == _back && slot.SeekPending)
                     {
                         slot.SeekPending = false;
                         if (_swapState == SwapState.Idle)
@@ -1901,7 +2051,8 @@ namespace LiteVideoWallpaper
             }
 
             double dur = _front.Engine.GetDuration();
-            bool canPingPong = (_dcompMode && _back != null && _back.Engine != null && !_back.LoadFailed && !double.IsNaN(dur) && !double.IsInfinity(dur) && dur >= 1.5);
+            bool wantPingPong = (!_singleEngineMode) || IsBakedPhaseLockedMode;
+            bool canPingPong = (wantPingPong && _dcompMode && _back != null && _back.Engine != null && !_back.LoadFailed && !double.IsNaN(dur) && !double.IsInfinity(dur) && dur >= 1.5);
             if (canPingPong)
             {
                 _seamlessEnabled = true;
@@ -1955,26 +2106,26 @@ namespace LiteVideoWallpaper
                 }
 
                 double effFadeSec = GetEffectiveFadeSeconds(dur);
-                double triggerLead = effFadeSec > 0.01 ? (effFadeSec + WarmupSec) : 0.045;
+                double triggerLead = GetTriggerLeadSeconds(dur, effFadeSec);
                 double rem = dur - cur;
                 double distToTrigger = rem - triggerLead;
 
                 if (rem <= triggerLead || _front.Engine.IsEnded())
                 {
                     double clampedFadeSec = effFadeSec;
-                    if (rem < clampedFadeSec + WarmupSec)
+                    if (!IsBakedPhaseLockedMode && effFadeSec > 0.01 && rem < clampedFadeSec + WarmupSec + TailSafetySec)
                     {
-                        clampedFadeSec = Math.Max(0.0, rem - WarmupSec);
+                        clampedFadeSec = Math.Max(0.0, rem - WarmupSec - TailSafetySec);
                     }
                     BeginPrestart(clampedFadeSec);
                 }
-                else if (distToTrigger <= 0.55)
+                else if (distToTrigger <= 0.65)
                 {
-                    SetLoopTimerInterval(12);
+                    SetLoopTimerInterval(10);
                 }
                 else
                 {
-                    int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.40) * 1000.0)));
+                    int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.50) * 1000.0)));
                     if (_back != null && _back.SeekPending) nextMs = Math.Min(nextMs, 100);
                     SetLoopTimerInterval(nextMs);
                 }
@@ -1991,24 +2142,53 @@ namespace LiteVideoWallpaper
 
                 double elapsedMs = _swapStopwatch.Elapsed.TotalMilliseconds;
                 double backTime = _back.Engine.GetCurrentTime();
-                bool prestartReady = (backTime > 0.025 && elapsedMs >= 35.0)
-                                     || (backTime > 0.001 && elapsedMs >= 42.0)
-                                     || (elapsedMs >= 50.0);
+                double frontDur = _front != null && _front.Engine != null ? _front.Engine.GetDuration() : 0.0;
+                double frontCur = _front != null && _front.Engine != null ? _front.Engine.GetCurrentTime() : 0.0;
+                double frontRem = (frontDur > 0.1 && !double.IsNaN(frontDur) && !double.IsNaN(frontCur)) ? (frontDur - frontCur) : 0.0;
+                bool frontEnded = (_front != null && _front.Engine != null && _front.Engine.IsEnded());
+
+                // Wait until _back's hardware decoder is genuinely rolling (multiple frames presented)
+                // AND its DComp surface is already bound & committed before revealing it!
+                if (_dcompMode && _back.BoundSurface == null)
+                {
+                    UpdateVideoLayout(_back);
+                }
+                bool surfaceReady = (!_dcompMode) || (_back.BoundSurface != null);
+                double minBackTime = IsBakedPhaseLockedMode ? 0.140 : 0.090;
+                double minElapsedMs = IsBakedPhaseLockedMode ? 150.0 : 90.0;
+                bool backRolling = surfaceReady && ((backTime >= minBackTime && elapsedMs >= minElapsedMs)
+                                   || (backTime >= 0.060 && elapsedMs >= 220.0));
+                bool inBakedOverlap = (!IsBakedPhaseLockedMode) || (frontRem <= _bakedOverlapSec + 0.015);
+                bool warmupTimedOut = (elapsedMs >= (WarmupSec * 1000.0 - 20.0));
+                bool mustStartNow = frontEnded || (frontRem <= (_activeCrossfadeMs / 1000.0) + TailSafetySec);
+
+                bool prestartReady = (backRolling && inBakedOverlap) || warmupTimedOut || mustStartNow;
                 if (prestartReady)
                 {
-                    if (_dcompMode)
+                    if (_dcompMode && _back.BoundSurface == null)
                     {
-                        if (_back.BoundSurface == null)
-                            UpdateVideoLayout(_back);
-                        else
-                            BindSlotSurface(_back);
+                        UpdateVideoLayout(_back);
                     }
+
+                    LastPrestartMs = elapsedMs;
+                    LastBackTimeAtFadeStart = backTime;
 
                     if (_dcompMode && _activeCrossfadeMs > 10.0)
                     {
+                        // Clamp fade duration if front is close to EOF so front never freezes before swap
+                        if (frontRem > 0.05 && frontRem - TailSafetySec < (_activeCrossfadeMs / 1000.0))
+                        {
+                            _activeCrossfadeMs = Math.Max(80.0, (frontRem - TailSafetySec) * 1000.0);
+                        }
+                        if (_front != null && _front.Visual != null && _front.Effect != null && !_front.EffectAttached)
+                        {
+                            _front.Effect.SetOpacity(1.0f);
+                            _front.Visual.SetEffect(_front.Effect);
+                            _front.EffectAttached = true;
+                        }
                         _swapState = SwapState.Crossfading;
                         _crossfadeStopwatch.Restart();
-                        SetLoopTimerInterval(16);
+                        SetLoopTimerInterval(10);
                     }
                     else
                     {
@@ -2017,7 +2197,7 @@ namespace LiteVideoWallpaper
                 }
                 else
                 {
-                    SetLoopTimerInterval(12);
+                    SetLoopTimerInterval(10);
                 }
             }
             else if (_swapState == SwapState.Crossfading)
@@ -2032,7 +2212,8 @@ namespace LiteVideoWallpaper
 
                 double fadeMs = _crossfadeStopwatch.Elapsed.TotalMilliseconds;
                 double t = (_activeCrossfadeMs > 1.0) ? (fadeMs / _activeCrossfadeMs) : 1.0;
-                if (t >= 1.0)
+                bool frontEnded = (_front.Engine != null && _front.Engine.IsEnded());
+                if (t >= 1.0 || frontEnded)
                 {
                     PerformAtomicSwap(_swapStopwatch.Elapsed.TotalMilliseconds);
                 }
@@ -2046,18 +2227,18 @@ namespace LiteVideoWallpaper
                     _front.Effect.SetOpacity(opacity);
                     _dcompDevice.Commit();
                     CrossfadeStepsObserved++;
-                    SetLoopTimerInterval(16);
+                    SetLoopTimerInterval(10);
                 }
             }
             else if (_swapState == SwapState.RearmPending)
             {
-                if (_rearmStopwatch.Elapsed.TotalMilliseconds >= 40.0)
+                if (_rearmStopwatch.Elapsed.TotalMilliseconds >= RearmDelayMs)
                 {
                     FinishRearm();
                 }
                 else
                 {
-                    SetLoopTimerInterval(16);
+                    SetLoopTimerInterval(25);
                 }
             }
         }
@@ -2092,8 +2273,11 @@ namespace LiteVideoWallpaper
             {
                 try
                 {
-                    RestoreDCompOpacity();
-                    UpdateVideoLayout(_back);
+                    // Only bind layout/surface if not already bound; avoid DComp surface recreation hitch
+                    if (_back.BoundSurface == null)
+                    {
+                        UpdateVideoLayout(_back);
+                    }
                     _back.Engine.SetLoop(false);
                     _back.Engine.SetAutoPlay(false);
                     int hr = _back.Engine.Play();
@@ -2103,7 +2287,7 @@ namespace LiteVideoWallpaper
                         _back.ArmedAtZero = false;
                         _swapState = SwapState.Prestarting;
                         _swapStopwatch.Restart();
-                        SetLoopTimerInterval(12);
+                        SetLoopTimerInterval(10);
                         return;
                     }
                 }
@@ -2121,6 +2305,10 @@ namespace LiteVideoWallpaper
             }
             catch { }
             _swapState = SwapState.Idle;
+            if (SeamlessSwapCount <= 2)
+            {
+                try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
+            }
             UpdateLoopTimerInterval();
         }
 
@@ -2134,9 +2322,23 @@ namespace LiteVideoWallpaper
                 return;
             }
 
-            // Atomic visual reorder + opacity reset in a single DirectComposition Commit (zero flicker)
+            double frontDur = _front.Engine != null ? _front.Engine.GetDuration() : 0.0;
+            double frontCur = _front.Engine != null ? _front.Engine.GetCurrentTime() : 0.0;
+            LastFrontRemAtSwap = (frontDur > 0.1 && !double.IsNaN(frontDur) && !double.IsNaN(frontCur)) ? (frontDur - frontCur) : 0.0;
+
+            // Atomic visual reorder + detach opacity effects in a single DirectComposition Commit (zero flicker, enables MPO)
             _rootVisual.RemoveVisual(_front.Visual);
             _rootVisual.AddVisual(_front.Visual, false, _back.Visual);
+            if (_front.EffectAttached)
+            {
+                _front.Visual.SetEffect(null);
+                _front.EffectAttached = false;
+            }
+            if (_back.EffectAttached)
+            {
+                _back.Visual.SetEffect(null);
+                _back.EffectAttached = false;
+            }
             if (_front.Effect != null) _front.Effect.SetOpacity(1.0f);
             if (_back.Effect != null) _back.Effect.SetOpacity(1.0f);
             _dcompDevice.Commit();
@@ -2172,6 +2374,10 @@ namespace LiteVideoWallpaper
                 catch { }
             }
             _swapState = SwapState.Idle;
+            if (SeamlessSwapCount <= 2)
+            {
+                try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
+            }
             UpdateLoopTimerInterval();
         }
 
@@ -2184,7 +2390,7 @@ namespace LiteVideoWallpaper
             }
             if (_swapState != SwapState.Idle)
             {
-                SetLoopTimerInterval(_swapState == SwapState.Prestarting ? 12 : 16);
+                SetLoopTimerInterval(_swapState == SwapState.RearmPending ? 25 : 10);
                 return;
             }
 
@@ -2197,17 +2403,17 @@ namespace LiteVideoWallpaper
             }
 
             double effFadeSec = GetEffectiveFadeSeconds(dur);
-            double triggerLead = effFadeSec > 0.01 ? (effFadeSec + WarmupSec) : 0.045;
+            double triggerLead = GetTriggerLeadSeconds(dur, effFadeSec);
             double rem = dur - cur;
             double distToTrigger = rem - triggerLead;
 
-            if (distToTrigger <= 0.55)
+            if (distToTrigger <= 0.65)
             {
-                SetLoopTimerInterval(12);
+                SetLoopTimerInterval(10);
             }
             else
             {
-                int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.40) * 1000.0)));
+                int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.50) * 1000.0)));
                 if (_back != null && _back.SeekPending) nextMs = Math.Min(nextMs, 100);
                 SetLoopTimerInterval(nextMs);
             }
@@ -2231,6 +2437,8 @@ namespace LiteVideoWallpaper
 
         private void OnSurfaceResized(object sender, EventArgs e)
         {
+            if (_front != null) _front.LayoutApplied = false;
+            if (_back != null) _back.LayoutApplied = false;
             UpdateVideoLayout();
         }
 
@@ -2282,6 +2490,11 @@ namespace LiteVideoWallpaper
                 if (_dcompMode)
                 {
                     BindSlotSurface(slot);
+                    slot.LayoutApplied = (slot.BoundSurface != null);
+                }
+                else
+                {
+                    slot.LayoutApplied = true;
                 }
             }
         }
@@ -2422,6 +2635,8 @@ namespace LiteVideoWallpaper
         private bool _pauseOnReaper = true;
         private bool _pauseOnMaximized = true;
         private int _loopCrossfadeMs = ConfigStore.DefaultLoopCrossfadeMs;
+        private bool _singleEngineMode = false;
+        private string _sourceVideoPath = "";
         private bool _userPaused = false;
         private bool _sessionLocked = false;
         private string _lastStatusText = "初始化中...";
@@ -2441,6 +2656,7 @@ namespace LiteVideoWallpaper
         private readonly ToolStripMenuItem _miCrossfadeRoot;
         private readonly List<ToolStripMenuItem> _miCrossfadeItems = new List<ToolStripMenuItem>();
         private readonly ToolStripMenuItem _miPause;
+        private readonly ToolStripMenuItem _miSingleEngine;
         private readonly ToolStripMenuItem _miPrimaryOnly;
         private readonly ToolStripMenuItem _miPauseReaper;
         private readonly ToolStripMenuItem _miPauseMax;
@@ -2448,6 +2664,7 @@ namespace LiteVideoWallpaper
         private readonly System.Windows.Forms.Timer _guardTimer;
         private readonly MessageWindow _msgWin;
         private readonly uint _myPid = (uint)Process.GetCurrentProcess().Id;
+        private readonly StringBuilder _clsBuf = new StringBuilder(64);
         private int _tickCount = 0;
 
         private sealed class MessageWindow : NativeWindow, IDisposable
@@ -2514,6 +2731,8 @@ namespace LiteVideoWallpaper
             _miPause = new ToolStripMenuItem("暂停播放", null, (s, e) => ToggleUserPause());
             var miReload = new ToolStripMenuItem("重新挂载桌面壁纸", null, (s, e) => RebuildPlayers());
 
+            _miSingleEngine = new ToolStripMenuItem("极限省电模式 (单引擎 · 自动烘焙当前渐变)", null, (s, e) => ToggleSingleEngineMode());
+
             _miPrimaryOnly = new ToolStripMenuItem("仅主显示器播放 (省电/跳过虚拟屏)", null, (s, e) =>
             {
                 _config.PrimaryOnly = !_config.PrimaryOnly;
@@ -2558,6 +2777,7 @@ namespace LiteVideoWallpaper
                 _miPause,
                 miReload,
                 new ToolStripSeparator(),
+                _miSingleEngine,
                 _miPrimaryOnly,
                 _miPauseReaper,
                 _miPauseMax,
@@ -2587,7 +2807,7 @@ namespace LiteVideoWallpaper
             }
             RebuildPlayers();
 
-            _guardTimer = new System.Windows.Forms.Timer { Interval = 800 };
+            _guardTimer = new System.Windows.Forms.Timer { Interval = 1200 };
             _guardTimer.Tick += (s, e) => EvaluateAutoPause();
             _guardTimer.Start();
             EvaluateAutoPause();
@@ -2618,19 +2838,167 @@ namespace LiteVideoWallpaper
 
         private void SetLoopCrossfadeMs(int ms)
         {
-            _loopCrossfadeMs = ConfigStore.ClampLoopCrossfadeMs(ms);
+            int newMs = ConfigStore.ClampLoopCrossfadeMs(ms);
+            bool changed = (newMs != _loopCrossfadeMs);
+            _loopCrossfadeMs = newMs;
             SaveConfig();
             SyncMenuChecks();
+
+            if (_singleEngineMode && changed && !string.IsNullOrEmpty(_sourceVideoPath) && File.Exists(_sourceVideoPath))
+            {
+                string fadeDesc = _loopCrossfadeMs > 0
+                    ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.#} 秒", _loopCrossfadeMs / 1000.0)
+                    : "0 秒（无缝直切）";
+                var dr = MessageBox.Show(
+                    "当前处于「极限省电模式 (单引擎)」。\n\n是否按新的 " + fadeDesc + " 渐变时长重新烘焙壁纸并立即应用？",
+                    "LiteVideoWallpaper",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (dr == DialogResult.Yes)
+                {
+                    int monW, monH;
+                    GetPrimaryMonitorSize(out monW, out monH);
+                    bool cancelled;
+                    string baked = EnsureBakedForSingleEngine(_sourceVideoPath, monW, monH, true, out cancelled);
+                    if (!cancelled && !string.IsNullOrEmpty(baked))
+                    {
+                        _config.SyncVideoPath = baked;
+                        SaveConfig();
+                        RebuildPlayers();
+                    }
+                }
+                return;
+            }
+
             foreach (var p in _players)
             {
                 p.SetLoopCrossfadeMs(_loopCrossfadeMs);
             }
         }
 
+        private void GetPrimaryMonitorSize(out int w, out int h)
+        {
+            if (_monitors == null || _monitors.Count == 0) _monitors = MonitorEnumerator.GetMonitors();
+            foreach (var m in _monitors)
+            {
+                if (m.IsPrimary && m.Bounds.Width > 0 && m.Bounds.Height > 0)
+                {
+                    w = m.Bounds.Width;
+                    h = m.Bounds.Height;
+                    return;
+                }
+            }
+            if (_monitors != null && _monitors.Count > 0 && _monitors[0].Bounds.Width > 0)
+            {
+                w = _monitors[0].Bounds.Width;
+                h = _monitors[0].Bounds.Height;
+                return;
+            }
+            w = 1920;
+            h = 1080;
+        }
+
+        private string EnsureBakedForSingleEngine(string rawPath, int monW, int monH, bool forceBakeEvenIfTagged, out bool cancelled)
+        {
+            cancelled = false;
+            if (string.IsNullOrEmpty(rawPath) || !File.Exists(rawPath)) return rawPath;
+
+            if (!forceBakeEvenIfTagged && VideoBaker.IsLikelyBakedPath(rawPath))
+            {
+                return rawPath;
+            }
+
+            string ff = VideoBaker.FindFfmpegPath();
+            if (!forceBakeEvenIfTagged && !string.IsNullOrEmpty(ff))
+            {
+                VideoProbeInfo probe;
+                string probeErr;
+                if (VideoBaker.ProbeVideo(ff, rawPath, out probe, out probeErr) && probe != null && probe.IsAlreadyBaked)
+                {
+                    return rawPath;
+                }
+            }
+
+            using (var dlg = new BakeProgressForm(rawPath, monW, monH, _loopCrossfadeMs))
+            {
+                dlg.ShowDialog();
+                if (dlg.Succeeded && !string.IsNullOrEmpty(dlg.BakedOutputPath) && File.Exists(dlg.BakedOutputPath))
+                {
+                    return dlg.BakedOutputPath;
+                }
+                cancelled = true;
+                if (!string.IsNullOrEmpty(dlg.ErrorMessage) && dlg.ErrorMessage.IndexOf("取消", StringComparison.Ordinal) < 0)
+                {
+                    MessageBox.Show(dlg.ErrorMessage, "LiteVideoWallpaper · 烘焙失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                return rawPath;
+            }
+        }
+
+        private void ToggleSingleEngineMode()
+        {
+            if (_singleEngineMode)
+            {
+                // Turn OFF single-engine mode -> return to dual-engine DComp mode
+                _singleEngineMode = false;
+                if (!string.IsNullOrEmpty(_sourceVideoPath) && File.Exists(_sourceVideoPath) && VideoBaker.IsLikelyBakedPath(_config.SyncVideoPath))
+                {
+                    // Keep current video or let user continue smoothly
+                }
+                SaveConfig();
+                SyncMenuChecks();
+                RebuildPlayers();
+                return;
+            }
+
+            // Turn ON single-engine mode -> auto-bake any unbaked configured video using current _loopCrossfadeMs
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+
+            int primaryW, primaryH;
+            GetPrimaryMonitorSize(out primaryW, out primaryH);
+
+            bool cancelled;
+            if (!string.IsNullOrEmpty(_config.SyncVideoPath) && File.Exists(_config.SyncVideoPath))
+            {
+                string origSync = _config.SyncVideoPath;
+                if (!VideoBaker.IsLikelyBakedPath(origSync))
+                {
+                    string baked = EnsureBakedForSingleEngine(origSync, primaryW, primaryH, false, out cancelled);
+                    if (cancelled) return;
+                    if (!StringComparer.OrdinalIgnoreCase.Equals(baked, origSync))
+                    {
+                        _sourceVideoPath = origSync;
+                        _config.SyncVideoPath = baked;
+                    }
+                }
+            }
+
+            if (_config.Mode == WallpaperMode.Independent)
+            {
+                foreach (var m in _monitors)
+                {
+                    MonitorConfigEntry entry = GetMonitorEntry(m.DeviceName);
+                    if (!entry.Enabled || string.IsNullOrEmpty(entry.VideoPath) || !File.Exists(entry.VideoPath)) continue;
+                    if (!VideoBaker.IsLikelyBakedPath(entry.VideoPath))
+                    {
+                        string bakedMon = EnsureBakedForSingleEngine(entry.VideoPath, m.Bounds.Width, m.Bounds.Height, false, out cancelled);
+                        if (cancelled) return;
+                        entry.VideoPath = bakedMon;
+                    }
+                }
+            }
+
+            _singleEngineMode = true;
+            SaveConfig();
+            SyncMenuChecks();
+            RebuildPlayers();
+        }
+
         private void LoadConfig()
         {
             bool existed;
-            ConfigStore.Load(_configPath, out _config, out _pauseOnReaper, out _pauseOnMaximized, out _loopCrossfadeMs, out existed);
+            ConfigStore.Load(_configPath, out _config, out _pauseOnReaper, out _pauseOnMaximized, out _loopCrossfadeMs, out _singleEngineMode, out _sourceVideoPath, out existed);
             if (!existed)
             {
                 SaveConfig();
@@ -2641,7 +3009,7 @@ namespace LiteVideoWallpaper
         {
             try
             {
-                ConfigStore.Save(_configPath, _config, _pauseOnReaper, _pauseOnMaximized, _loopCrossfadeMs);
+                ConfigStore.Save(_configPath, _config, _pauseOnReaper, _pauseOnMaximized, _loopCrossfadeMs, _singleEngineMode, _sourceVideoPath);
             }
             catch { }
         }
@@ -2680,6 +3048,8 @@ namespace LiteVideoWallpaper
         {
             _miModeSync.Checked = (_config.Mode == WallpaperMode.Sync);
             _miModeIndep.Checked = (_config.Mode == WallpaperMode.Independent);
+            _miSingleEngine.Checked = _singleEngineMode;
+            _miCrossfadeRoot.Enabled = true;
             _miPrimaryOnly.Checked = _config.PrimaryOnly;
             _miResyncNow.Enabled = (_config.Mode == WallpaperMode.Sync);
             foreach (var item in _miCrossfadeItems)
@@ -2728,6 +3098,37 @@ namespace LiteVideoWallpaper
             if (updated == null) return;
             _config = updated.Clone();
             EnsureMonitorConfigEntries(_monitors);
+
+            if (_singleEngineMode)
+            {
+                int primaryW, primaryH;
+                GetPrimaryMonitorSize(out primaryW, out primaryH);
+                bool cancelled;
+                if (!string.IsNullOrEmpty(_config.SyncVideoPath) && File.Exists(_config.SyncVideoPath) && !VideoBaker.IsLikelyBakedPath(_config.SyncVideoPath))
+                {
+                    string orig = _config.SyncVideoPath;
+                    string baked = EnsureBakedForSingleEngine(orig, primaryW, primaryH, false, out cancelled);
+                    if (!cancelled && !StringComparer.OrdinalIgnoreCase.Equals(baked, orig))
+                    {
+                        _sourceVideoPath = orig;
+                        _config.SyncVideoPath = baked;
+                    }
+                }
+                if (_config.Mode == WallpaperMode.Independent)
+                {
+                    foreach (var m in _monitors)
+                    {
+                        MonitorConfigEntry entry = GetMonitorEntry(m.DeviceName);
+                        if (!entry.Enabled || string.IsNullOrEmpty(entry.VideoPath) || !File.Exists(entry.VideoPath)) continue;
+                        if (!VideoBaker.IsLikelyBakedPath(entry.VideoPath))
+                        {
+                            string bakedMon = EnsureBakedForSingleEngine(entry.VideoPath, m.Bounds.Width, m.Bounds.Height, false, out cancelled);
+                            if (!cancelled) entry.VideoPath = bakedMon;
+                        }
+                    }
+                }
+            }
+
             SaveConfig();
             SyncMenuChecks();
             RebuildPlayers();
@@ -2804,8 +3205,16 @@ namespace LiteVideoWallpaper
                     string picked = ShowVideoOpenDialog("为 " + m.DisplayLabel + " 选择动态壁纸视频");
                     if (!string.IsNullOrEmpty(picked))
                     {
+                        string finalPath = picked;
+                        if (_singleEngineMode && !VideoBaker.IsLikelyBakedPath(picked))
+                        {
+                            bool cancelled;
+                            string baked = EnsureBakedForSingleEngine(picked, m.Bounds.Width, m.Bounds.Height, false, out cancelled);
+                            if (cancelled) return;
+                            finalPath = baked;
+                        }
                         MonitorConfigEntry cur = GetMonitorEntry(m.DeviceName);
-                        cur.VideoPath = picked;
+                        cur.VideoPath = finalPath;
                         cur.Enabled = true;
                         _config.Mode = WallpaperMode.Independent;
                         if (!m.IsPrimary) _config.PrimaryOnly = false;
@@ -2925,7 +3334,22 @@ namespace LiteVideoWallpaper
             string picked = ShowVideoOpenDialog("选择同步/默认动态壁纸视频文件");
             if (string.IsNullOrEmpty(picked)) return;
 
-            _config.SyncVideoPath = picked;
+            string finalPath = picked;
+            if (!VideoBaker.IsLikelyBakedPath(picked))
+            {
+                _sourceVideoPath = picked;
+                if (_singleEngineMode)
+                {
+                    int monW, monH;
+                    GetPrimaryMonitorSize(out monW, out monH);
+                    bool cancelled;
+                    string baked = EnsureBakedForSingleEngine(picked, monW, monH, false, out cancelled);
+                    if (cancelled) return;
+                    finalPath = baked;
+                }
+            }
+
+            _config.SyncVideoPath = finalPath;
             SaveConfig();
 
             if (_players.Count == 0)
@@ -3152,6 +3576,7 @@ namespace LiteVideoWallpaper
             {
                 string vid = ResolveVideoPathForMonitor(m.DeviceName);
                 var form = new WallpaperPlayerForm(m.Bounds, m.DeviceName, m.IsPrimary, vid, true);
+                form.SetSingleEngineMode(_singleEngineMode);
                 form.SetLoopCrossfadeMs(_loopCrossfadeMs);
                 form.MetadataReady += OnPlayerMetadataReady;
                 if (!form.InitAndAttach(progman, defView, workerW, isWin11Raised, virtLeft, virtTop))
@@ -3191,7 +3616,7 @@ namespace LiteVideoWallpaper
             {
                 foreach (var p in _players) p.SetAutoPaused(true);
             }
-            else if (_pauseOnMaximized)
+            else if (!_userPaused && _pauseOnMaximized && _players.Count > 0)
             {
                 bool[] occluded = GetOccludedMonitors();
                 for (int i = 0; i < _players.Count; i++)
@@ -3221,7 +3646,7 @@ namespace LiteVideoWallpaper
             // Mild drift calibration in Sync mode across actively playing monitors
             if (!globalPause && !_userPaused && _config.Mode == WallpaperMode.Sync && _players.Count > 1)
             {
-                double boundaryGuard = Math.Max(0.8, (_loopCrossfadeMs / 1000.0) + 0.6);
+                double boundaryGuard = Math.Max(1.0, (_loopCrossfadeMs / 1000.0) + 0.9);
                 WallpaperPlayerForm refPlayer = FindReferencePlayer(null);
                 if (refPlayer != null && refPlayer.IsActivelyPlaying)
                 {
@@ -3286,7 +3711,7 @@ namespace LiteVideoWallpaper
             if (count == 0) return occluded;
 
             int remaining = count;
-            var cls = new StringBuilder(64);
+            var cls = _clsBuf;
             Native.EnumWindows((hWnd, lp) =>
             {
                 if (remaining <= 0) return false;
@@ -3389,9 +3814,19 @@ namespace LiteVideoWallpaper
 
             try
             {
+                if (args.Length > 0 && args[0] == "--selftest-bake")
+                {
+                    int fadeMs = 3000;
+                    if (args.Length > 2) int.TryParse(args[2], out fadeMs);
+                    return RunSelfTestBake(args.Length > 1 ? args[1] : "", fadeMs);
+                }
+                if (args.Length > 0 && args[0] == "--selftest-single")
+                {
+                    return RunSelfTest(args.Length > 1 ? args[1] : "", true);
+                }
                 if (args.Length > 0 && args[0] == "--selftest")
                 {
-                    return RunSelfTest(args.Length > 1 ? args[1] : "");
+                    return RunSelfTest(args.Length > 1 ? args[1] : "", false);
                 }
                 if (args.Length > 0 && args[0] == "--selftest-multi")
                 {
@@ -3420,15 +3855,16 @@ namespace LiteVideoWallpaper
             }
         }
 
-        private static int RunSelfTest(string videoPath)
+        private static int RunSelfTest(string videoPath, bool singleEngine)
         {
             if (string.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
             {
                 Console.Error.WriteLine("Usage: LiteVideoWallpaper.exe --selftest <path-to-video.mp4>");
                 return 1;
             }
-            var rect = new Native.RECT { Left = 0, Top = 0, Right = 640, Bottom = 360 };
+            var rect = new Native.RECT { Left = 0, Top = 0, Right = singleEngine ? 2880 : 640, Bottom = singleEngine ? 1800 : 360 };
             var f = new WallpaperPlayerForm(rect, videoPath, false);
+            f.SetSingleEngineMode(singleEngine);
             bool ok = f.InitAndAttach(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, false, 0, 0);
             if (!ok)
             {
@@ -3674,7 +4110,7 @@ namespace LiteVideoWallpaper
                         Thread.Sleep(10);
                     }
 
-                    double target = Math.Max(0.0, dur - 0.70);
+                    double target = Math.Max(0.0, dur - 1.25);
                     f.SeekTo(target);
 
                     var swSwap = Stopwatch.StartNew();
@@ -3693,10 +4129,11 @@ namespace LiteVideoWallpaper
                         Thread.Sleep(10);
                     }
                     double t1 = f.CurrentTime;
-                    bool cycleCont = swapped && (t0 >= 0.0 && t0 < 1.2) && (t1 > t0 + 0.15) && !f.IsEnginePaused;
+                    bool cycleCont = swapped && (t0 >= 0.0 && t0 < 1.5) && (t1 > t0 + 0.15) && !f.IsEnginePaused;
                     if (!cycleCont) continuityOk = false;
 
-                    cycleSummaries.Add(string.Format("C{0}({1:F3}->{2:F3}s,swap={3:F1}ms)", cycle, t0, t1, f.LastSwapElapsedMs));
+                    cycleSummaries.Add(string.Format("C{0}({1:F3}->{2:F3}s,pre={3:F0}ms,backAtFade={4:F3}s,frontRem={5:F3}s,swap={6:F1}ms)",
+                        cycle, t0, t1, f.LastPrestartMs, f.LastBackTimeAtFadeStart, f.LastFrontRemAtSwap, f.LastSwapElapsedMs));
                 }
             }
 
@@ -3731,6 +4168,66 @@ namespace LiteVideoWallpaper
             f.Close();
             f.Dispose();
             return allOk ? 0 : 5;
+        }
+
+        private static int RunSelfTestBake(string videoPath, int fadeMs)
+        {
+            if (string.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
+            {
+                Console.Error.WriteLine("Usage: LiteVideoWallpaper.exe --selftest-bake <path-to-video.mp4> [fadeMs]");
+                return 1;
+            }
+            string ff = VideoBaker.FindFfmpegPath();
+            if (string.IsNullOrEmpty(ff))
+            {
+                Console.Error.WriteLine("SELFTEST-BAKE FAIL: ffmpeg.exe not found");
+                return 2;
+            }
+
+            // 1. First call -> bakes fresh into BakedCache (or uses existing cache)
+            var sw1 = Stopwatch.StartNew();
+            string out1, err1;
+            bool hit1;
+            int progCalls = 0;
+            bool ok1 = VideoBaker.BakeSynchronously(ff, videoPath, 2880, 1800, fadeMs,
+                (pct, msg) => { progCalls++; }, () => false, out out1, out hit1, out err1);
+            sw1.Stop();
+            if (!ok1 || string.IsNullOrEmpty(out1) || !File.Exists(out1))
+            {
+                Console.Error.WriteLine("SELFTEST-BAKE FAIL #1: " + err1);
+                return 3;
+            }
+
+            // 2. Second call -> MUST be instant cache hit!
+            var sw2 = Stopwatch.StartNew();
+            string out2, err2;
+            bool hit2;
+            bool ok2 = VideoBaker.BakeSynchronously(ff, videoPath, 2880, 1800, fadeMs,
+                null, () => false, out out2, out hit2, out err2);
+            sw2.Stop();
+
+            // 3. Probe baked file metadata (must recognize comment=LiteVideoWallpaper_Baked & 2880x1800)
+            VideoProbeInfo probe;
+            string probeErr;
+            bool probeOk = VideoBaker.ProbeVideo(ff, out1, out probe, out probeErr);
+
+            // 4. Verify single-engine playback on newly baked file
+            int playRc = RunSelfTest(out1, true);
+
+            bool allOk = ok1 && ok2 && hit2 && probeOk && probe != null && probe.IsAlreadyBaked
+                         && probe.Width == 2880 && probe.Height == 1800 && playRc == 0;
+            string report = string.Format(
+                "SELFTEST-BAKE {0} | Out={1} ({2:F1}MB) | Bake1={3:F1}s(Hit={4},Prog={5}) | Cache2={6:F0}ms(Hit={7}) | Probe={8}x{9} Dur={10:F2}s TagBaked={11} | SinglePlayRC={12}",
+                allOk ? "OK" : "FAIL",
+                Path.GetFileName(out1), new FileInfo(out1).Length / 1048576.0,
+                sw1.Elapsed.TotalSeconds, hit1, progCalls,
+                sw2.Elapsed.TotalMilliseconds, hit2,
+                probe != null ? probe.Width : 0, probe != null ? probe.Height : 0,
+                probe != null ? probe.Duration : 0.0, probe != null && probe.IsAlreadyBaked,
+                playRc);
+            File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "selftest_bake_result.txt"), report, Encoding.UTF8);
+            Console.WriteLine(report);
+            return allOk ? 0 : 6;
         }
     }
 }

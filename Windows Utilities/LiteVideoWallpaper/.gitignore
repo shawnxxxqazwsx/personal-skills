@@ -1,5 +1,8 @@
 LiteVideoWallpaper.exe
-*.test.exe
 config.txt
 selftest_result.txt
-selftest_*_result.txt
+selftest_multi_result.txt
+selftest_loop_result.txt
+selftest_bake_result.txt
+tools/
+BakedCache/
