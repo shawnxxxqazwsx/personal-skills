@@ -16,7 +16,7 @@ if (Test-Path (Join-Path $dir "app.ico")) {
     @iconArgs `
     /out:"$out" `
     /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
-    "$dir\Program.cs"
+    "$dir\Program.cs" "$dir\SettingsForm.cs"
 
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Output "Built: $out ($([Math]::Round((Get-Item $out).Length / 1KB, 1)) KB)"

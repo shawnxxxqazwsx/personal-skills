@@ -1,3 +1,5 @@
 LiteVideoWallpaper.exe
+*.test.exe
 config.txt
 selftest_result.txt
+selftest_*_result.txt

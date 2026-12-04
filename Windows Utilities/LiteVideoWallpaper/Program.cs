@@ -11,6 +11,73 @@ using Microsoft.Win32;
 
 namespace LiteVideoWallpaper
 {
+    internal enum WallpaperMode
+    {
+        Sync = 0,
+        Independent = 1
+    }
+
+    internal sealed class MonitorInfoItem
+    {
+        public string DeviceName;
+        public string FriendlyName;
+        public string DisplayLabel;
+        public int DisplayNumber;
+        public string PositionTag;
+        public bool IsPrimary;
+        public Native.RECT Bounds;
+        public Native.RECT WorkArea;
+    }
+
+    internal sealed class MonitorConfigEntry
+    {
+        public string DeviceName;
+        public bool Enabled;
+        public string VideoPath;
+    }
+
+    internal sealed class MultiScreenConfigSnapshot
+    {
+        public WallpaperMode Mode;
+        public bool PrimaryOnly;
+        public string SyncVideoPath;
+        public Dictionary<string, MonitorConfigEntry> Monitors;
+
+        public MultiScreenConfigSnapshot()
+        {
+            Mode = WallpaperMode.Sync;
+            PrimaryOnly = false;
+            SyncVideoPath = "";
+            Monitors = new Dictionary<string, MonitorConfigEntry>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public MultiScreenConfigSnapshot Clone()
+        {
+            var copy = new MultiScreenConfigSnapshot();
+            copy.Mode = Mode;
+            copy.PrimaryOnly = PrimaryOnly;
+            copy.SyncVideoPath = SyncVideoPath ?? "";
+            copy.Monitors = new Dictionary<string, MonitorConfigEntry>(StringComparer.OrdinalIgnoreCase);
+            if (Monitors != null)
+            {
+                foreach (var kv in Monitors)
+                {
+                    var entry = kv.Value;
+                    if (entry == null) continue;
+                    string key = !string.IsNullOrEmpty(entry.DeviceName) ? entry.DeviceName : kv.Key;
+                    if (string.IsNullOrEmpty(key)) continue;
+                    copy.Monitors[key] = new MonitorConfigEntry
+                    {
+                        DeviceName = key,
+                        Enabled = entry.Enabled,
+                        VideoPath = entry.VideoPath ?? ""
+                    };
+                }
+            }
+            return copy;
+        }
+    }
+
     internal static class Native
     {
         public const int WS_CHILD = 0x40000000;
@@ -63,6 +130,8 @@ namespace LiteVideoWallpaper
         public const uint MF_EVENT_PLAYING = 13;
         public const uint MF_EVENT_CANPLAY = 14;
         public const uint MF_EVENT_CANPLAYTHROUGH = 15;
+        public const uint MF_EVENT_SEEKING = 16;
+        public const uint MF_EVENT_SEEKED = 17;
         public const uint MF_EVENT_ENDED = 19;
         public const uint MF_EVENT_FORMATCHANGE = 1000;
         public const uint MF_EVENT_FIRSTFRAMEREADY = 1009;
@@ -73,8 +142,16 @@ namespace LiteVideoWallpaper
         public static readonly Guid MF_MEDIA_ENGINE_VIDEO_OUTPUT_FORMAT = new Guid("5066893C-8CF9-42BC-8B8A-472212E52726");
         public static readonly Guid MF_MEDIA_ENGINE_PLAYBACK_HWND = new Guid("D988879B-67C9-4D92-BAA7-6EADD446039D");
         public static readonly Guid IID_ID3D10Multithread = new Guid("9B7E4E00-342C-4106-A19F-4F2704F689F0");
+        public static readonly Guid IID_IDXGIDevice = new Guid("54EC77FA-1377-44E6-8C32-88FD5F44C84C");
+        public static readonly Guid IID_IDCompositionDevice = new Guid("C37EA93A-E7AA-450D-B16F-9746CB0407F3");
 
         public const uint MONITORINFOF_PRIMARY = 0x00000001;
+        public const uint QDC_ONLY_ACTIVE_PATHS = 0x00000002;
+        public const uint DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME = 1;
+        public const uint DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME = 2;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct POINT { public int X, Y; }
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT { public int Left, Top, Right, Bottom; public int Width { get { return Right - Left; } } public int Height { get { return Bottom - Top; } } }
@@ -86,6 +163,125 @@ namespace LiteVideoWallpaper
             public RECT rcMonitor;
             public RECT rcWork;
             public uint dwFlags;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct MONITORINFOEX
+        {
+            public int cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string szDevice;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct DISPLAY_DEVICE
+        {
+            public int cb;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string DeviceName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceString;
+            public uint StateFlags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceID;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceKey;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct LUID
+        {
+            public uint LowPart;
+            public int HighPart;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_RATIONAL
+        {
+            public uint Numerator;
+            public uint Denominator;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_PATH_SOURCE_INFO
+        {
+            public LUID adapterId;
+            public uint id;
+            public uint modeInfoIdx;
+            public uint statusFlags;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_PATH_TARGET_INFO
+        {
+            public LUID adapterId;
+            public uint id;
+            public uint modeInfoIdx;
+            public uint outputTechnology;
+            public uint rotation;
+            public uint scaling;
+            public DISPLAYCONFIG_RATIONAL refreshRate;
+            public uint scanLineOrdering;
+            [MarshalAs(UnmanagedType.Bool)]
+            public bool targetAvailable;
+            public uint statusFlags;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_PATH_INFO
+        {
+            public DISPLAYCONFIG_PATH_SOURCE_INFO sourceInfo;
+            public DISPLAYCONFIG_PATH_TARGET_INFO targetInfo;
+            public uint flags;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_MODE_INFO
+        {
+            public uint infoType;
+            public uint id;
+            public LUID adapterId;
+            public ulong pad0;
+            public ulong pad1;
+            public ulong pad2;
+            public ulong pad3;
+            public ulong pad4;
+            public ulong pad5;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DISPLAYCONFIG_DEVICE_INFO_HEADER
+        {
+            public uint type;
+            public uint size;
+            public LUID adapterId;
+            public uint id;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct DISPLAYCONFIG_SOURCE_DEVICE_NAME
+        {
+            public DISPLAYCONFIG_DEVICE_INFO_HEADER header;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string viewGdiDeviceName;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct DISPLAYCONFIG_TARGET_DEVICE_NAME
+        {
+            public DISPLAYCONFIG_DEVICE_INFO_HEADER header;
+            public uint flags;
+            public uint outputTechnology;
+            public ushort edidManufactureId;
+            public ushort edidProductCodeId;
+            public uint connectorInstance;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+            public string monitorFriendlyDeviceName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string monitorDevicePath;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -126,6 +322,9 @@ namespace LiteVideoWallpaper
         [DllImport("user32.dll")]
         public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
+        [DllImport("user32.dll")]
+        public static extern bool ScreenToClient(IntPtr hWnd, ref POINT lpPoint);
+
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr")]
         public static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
 
@@ -159,6 +358,30 @@ namespace LiteVideoWallpaper
         [DllImport("user32.dll")]
         public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetMonitorInfoW")]
+        public static extern bool GetMonitorInfoEx(IntPtr hMonitor, ref MONITORINFOEX lpmi);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern bool EnumDisplayDevices(string lpDevice, uint iDevNum, ref DISPLAY_DEVICE lpDisplayDevice, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        public static extern int GetDisplayConfigBufferSizes(uint flags, out uint numPathArrayElements, out uint numModeInfoArrayElements);
+
+        [DllImport("user32.dll")]
+        public static extern int QueryDisplayConfig(
+            uint flags,
+            ref uint numPathArrayElements,
+            [Out] DISPLAYCONFIG_PATH_INFO[] pathArray,
+            ref uint numModeInfoArrayElements,
+            [Out] DISPLAYCONFIG_MODE_INFO[] modeInfoArray,
+            IntPtr currentTopologyId);
+
+        [DllImport("user32.dll")]
+        public static extern int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_SOURCE_DEVICE_NAME requestPacket);
+
+        [DllImport("user32.dll")]
+        public static extern int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_TARGET_DEVICE_NAME requestPacket);
+
         [DllImport("user32.dll")]
         public static extern bool InvalidateRect(IntPtr hWnd, IntPtr lpRect, bool bErase);
 
@@ -189,8 +412,366 @@ namespace LiteVideoWallpaper
         [DllImport("mfplat.dll")]
         public static extern int MFCreateDXGIDeviceManager(out uint resetToken, out IMFDXGIDeviceManager ppDeviceManager);
 
+        [DllImport("dcomp.dll")]
+        public static extern int DCompositionCreateDevice(IntPtr dxgiDevice, ref Guid iid, out IDCompositionDevice dcompositionDevice);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool CloseHandle(IntPtr hObject);
+
         [DllImport("kernel32.dll")]
         public static extern bool SetProcessWorkingSetSize(IntPtr hProcess, IntPtr dwMinimumWorkingSetSize, IntPtr dwMaximumWorkingSetSize);
+    }
+
+    internal static class MonitorEnumerator
+    {
+        public static List<MonitorInfoItem> GetMonitors()
+        {
+            var friendlyMap = QueryFriendlyMonitorNames();
+            var list = new List<MonitorInfoItem>();
+
+            Native.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr hdc, ref Native.RECT rc, IntPtr data) =>
+            {
+                var mi = new Native.MONITORINFOEX();
+                mi.cbSize = Marshal.SizeOf(typeof(Native.MONITORINFOEX));
+                if (Native.GetMonitorInfoEx(hMon, ref mi))
+                {
+                    string dev = (mi.szDevice ?? "").Trim();
+                    string friendly = ResolveFriendlyName(dev, friendlyMap);
+                    list.Add(new MonitorInfoItem
+                    {
+                        DeviceName = dev,
+                        FriendlyName = friendly,
+                        IsPrimary = (mi.dwFlags & Native.MONITORINFOF_PRIMARY) != 0,
+                        Bounds = mi.rcMonitor,
+                        WorkArea = mi.rcWork
+                    });
+                }
+                else
+                {
+                    var miBasic = new Native.MONITORINFO { cbSize = Marshal.SizeOf(typeof(Native.MONITORINFO)) };
+                    bool primary = Native.GetMonitorInfo(hMon, ref miBasic) && ((miBasic.dwFlags & Native.MONITORINFOF_PRIMARY) != 0);
+                    string fallbackDev = @"\\.\DISPLAY" + (list.Count + 1);
+                    list.Add(new MonitorInfoItem
+                    {
+                        DeviceName = fallbackDev,
+                        FriendlyName = "显示器 " + (list.Count + 1),
+                        IsPrimary = primary,
+                        Bounds = rc,
+                        WorkArea = miBasic.rcWork.Width > 0 ? miBasic.rcWork : rc
+                    });
+                }
+                return true;
+            }, IntPtr.Zero);
+
+            list.Sort((a, b) =>
+            {
+                int cmp = a.Bounds.Left.CompareTo(b.Bounds.Left);
+                if (cmp != 0) return cmp;
+                cmp = a.Bounds.Top.CompareTo(b.Bounds.Top);
+                if (cmp != 0) return cmp;
+                return StringComparer.OrdinalIgnoreCase.Compare(a.DeviceName, b.DeviceName);
+            });
+
+            AssignLabels(list);
+            return list;
+        }
+
+        private static Dictionary<string, string> QueryFriendlyMonitorNames()
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                uint pathCount, modeCount;
+                int status = Native.GetDisplayConfigBufferSizes(Native.QDC_ONLY_ACTIVE_PATHS, out pathCount, out modeCount);
+                if (status != 0 || pathCount == 0) return result;
+
+                var paths = new Native.DISPLAYCONFIG_PATH_INFO[pathCount];
+                var modes = new Native.DISPLAYCONFIG_MODE_INFO[modeCount];
+                status = Native.QueryDisplayConfig(Native.QDC_ONLY_ACTIVE_PATHS, ref pathCount, paths, ref modeCount, modes, IntPtr.Zero);
+                if (status != 0) return result;
+
+                for (int i = 0; i < pathCount; i++)
+                {
+                    var srcName = new Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME();
+                    srcName.header.type = Native.DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
+                    srcName.header.size = (uint)Marshal.SizeOf(typeof(Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME));
+                    srcName.header.adapterId = paths[i].sourceInfo.adapterId;
+                    srcName.header.id = paths[i].sourceInfo.id;
+
+                    if (Native.DisplayConfigGetDeviceInfo(ref srcName) != 0) continue;
+                    string gdiName = (srcName.viewGdiDeviceName ?? "").Trim();
+                    if (string.IsNullOrEmpty(gdiName)) continue;
+
+                    var targetName = new Native.DISPLAYCONFIG_TARGET_DEVICE_NAME();
+                    targetName.header.type = Native.DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME;
+                    targetName.header.size = (uint)Marshal.SizeOf(typeof(Native.DISPLAYCONFIG_TARGET_DEVICE_NAME));
+                    targetName.header.adapterId = paths[i].targetInfo.adapterId;
+                    targetName.header.id = paths[i].targetInfo.id;
+
+                    if (Native.DisplayConfigGetDeviceInfo(ref targetName) == 0)
+                    {
+                        string friendly = (targetName.monitorFriendlyDeviceName ?? "").Trim();
+                        if (!string.IsNullOrEmpty(friendly) && !result.ContainsKey(gdiName))
+                        {
+                            result[gdiName] = friendly;
+                        }
+                    }
+                }
+            }
+            catch { }
+            return result;
+        }
+
+        private static string ResolveFriendlyName(string deviceName, Dictionary<string, string> qdcMap)
+        {
+            if (!string.IsNullOrEmpty(deviceName))
+            {
+                string qdcName;
+                if (qdcMap != null && qdcMap.TryGetValue(deviceName, out qdcName) && !string.IsNullOrEmpty(qdcName))
+                {
+                    return qdcName;
+                }
+
+                try
+                {
+                    var dd = new Native.DISPLAY_DEVICE();
+                    dd.cb = Marshal.SizeOf(typeof(Native.DISPLAY_DEVICE));
+                    if (Native.EnumDisplayDevices(deviceName, 0, ref dd, 0))
+                    {
+                        string monStr = (dd.DeviceString ?? "").Trim();
+                        if (!string.IsNullOrEmpty(monStr)) return monStr;
+                    }
+
+                    // Fallback: query adapter name
+                    for (uint idx = 0; idx < 16; idx++)
+                    {
+                        var adapter = new Native.DISPLAY_DEVICE();
+                        adapter.cb = Marshal.SizeOf(typeof(Native.DISPLAY_DEVICE));
+                        if (!Native.EnumDisplayDevices(null, idx, ref adapter, 0)) break;
+                        if (StringComparer.OrdinalIgnoreCase.Equals((adapter.DeviceName ?? "").Trim(), deviceName))
+                        {
+                            string adapterStr = (adapter.DeviceString ?? "").Trim();
+                            if (!string.IsNullOrEmpty(adapterStr)) return adapterStr;
+                            break;
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            return !string.IsNullOrEmpty(deviceName) ? deviceName : "未知显示器";
+        }
+
+        private static void AssignLabels(List<MonitorInfoItem> list)
+        {
+            int count = list.Count;
+            if (count == 0) return;
+
+            bool isVertical = false;
+            if (count >= 2)
+            {
+                int minL = int.MaxValue, maxL = int.MinValue, minT = int.MaxValue, maxT = int.MinValue;
+                foreach (var m in list)
+                {
+                    if (m.Bounds.Left < minL) minL = m.Bounds.Left;
+                    if (m.Bounds.Left > maxL) maxL = m.Bounds.Left;
+                    if (m.Bounds.Top < minT) minT = m.Bounds.Top;
+                    if (m.Bounds.Top > maxT) maxT = m.Bounds.Top;
+                }
+                if ((maxT - minT) > (maxL - minL)) isVertical = true;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                var m = list[i];
+                m.DisplayNumber = i + 1;
+
+                string pos;
+                if (count == 1)
+                {
+                    pos = m.IsPrimary ? "主屏" : "屏幕 1";
+                }
+                else if (count == 2)
+                {
+                    if (isVertical) pos = (i == 0) ? "上方" : "下方";
+                    else pos = (i == 0) ? "左侧" : "右侧";
+                }
+                else if (count == 3)
+                {
+                    if (isVertical) pos = (i == 0) ? "上方" : ((i == 1) ? "居中" : "下方");
+                    else pos = (i == 0) ? "左侧" : ((i == 1) ? "居中" : "右侧");
+                }
+                else
+                {
+                    if (i == 0) pos = isVertical ? "顶部" : "最左";
+                    else if (i == count - 1) pos = isVertical ? "底部" : "最右";
+                    else pos = "位置 " + (i + 1);
+                }
+
+                m.PositionTag = pos;
+
+                string roleText;
+                if (count == 1)
+                {
+                    roleText = m.IsPrimary ? "主屏" : pos;
+                }
+                else
+                {
+                    roleText = m.IsPrimary ? ("主屏·" + pos) : pos;
+                }
+
+                m.DisplayLabel = string.Format("显示器 {0} ({1}) · {2}×{3}",
+                    m.DisplayNumber, roleText, m.Bounds.Width, m.Bounds.Height);
+            }
+        }
+    }
+
+    internal static class ConfigStore
+    {
+        public const int DefaultLoopCrossfadeMs = 1500;
+
+        public static int ClampLoopCrossfadeMs(int ms)
+        {
+            if (ms < 0) return 0;
+            if (ms > 5000) return 5000;
+            return ms;
+        }
+
+        public static void Load(
+            string path,
+            out MultiScreenConfigSnapshot snapshot,
+            out bool pauseOnReaper,
+            out bool pauseOnMaximized,
+            out int loopCrossfadeMs,
+            out bool fileExisted)
+        {
+            snapshot = new MultiScreenConfigSnapshot();
+            snapshot.Mode = WallpaperMode.Sync;
+            snapshot.PrimaryOnly = false;
+            snapshot.SyncVideoPath = "";
+            pauseOnReaper = true;
+            pauseOnMaximized = true;
+            loopCrossfadeMs = DefaultLoopCrossfadeMs;
+            fileExisted = File.Exists(path);
+
+            if (!fileExisted) return;
+
+            foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = line.Substring(0, eq).Trim();
+                string v = line.Substring(eq + 1).Trim();
+
+                if (StringComparer.OrdinalIgnoreCase.Equals(k, "video"))
+                {
+                    snapshot.SyncVideoPath = v;
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "mode"))
+                {
+                    if (StringComparer.OrdinalIgnoreCase.Equals(v, "independent"))
+                        snapshot.Mode = WallpaperMode.Independent;
+                    else
+                        snapshot.Mode = WallpaperMode.Sync;
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "primary_only"))
+                {
+                    snapshot.PrimaryOnly = (v != "0");
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "pause_on_reaper"))
+                {
+                    pauseOnReaper = (v != "0");
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "pause_on_maximized"))
+                {
+                    pauseOnMaximized = (v != "0");
+                }
+                else if (StringComparer.OrdinalIgnoreCase.Equals(k, "loop_crossfade_ms"))
+                {
+                    int parsedMs;
+                    if (int.TryParse(v, out parsedMs))
+                    {
+                        loopCrossfadeMs = ClampLoopCrossfadeMs(parsedMs);
+                    }
+                }
+                else if (k.StartsWith("monitor.", StringComparison.OrdinalIgnoreCase))
+                {
+                    const string prefix = "monitor.";
+                    const string enabledSuffix = ".enabled";
+                    const string videoSuffix = ".video";
+
+                    if (k.EndsWith(enabledSuffix, StringComparison.OrdinalIgnoreCase) &&
+                        k.Length > prefix.Length + enabledSuffix.Length)
+                    {
+                        string dev = k.Substring(prefix.Length, k.Length - prefix.Length - enabledSuffix.Length).Trim();
+                        if (!string.IsNullOrEmpty(dev))
+                        {
+                            MonitorConfigEntry entry = GetOrCreateEntry(snapshot, dev);
+                            entry.Enabled = (v != "0");
+                        }
+                    }
+                    else if (k.EndsWith(videoSuffix, StringComparison.OrdinalIgnoreCase) &&
+                             k.Length > prefix.Length + videoSuffix.Length)
+                    {
+                        string dev = k.Substring(prefix.Length, k.Length - prefix.Length - videoSuffix.Length).Trim();
+                        if (!string.IsNullOrEmpty(dev))
+                        {
+                            MonitorConfigEntry entry = GetOrCreateEntry(snapshot, dev);
+                            entry.VideoPath = v;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static void Save(string path, MultiScreenConfigSnapshot snapshot, bool pauseOnReaper, bool pauseOnMaximized, int loopCrossfadeMs)
+        {
+            var lines = new List<string>();
+            lines.Add("video=" + (snapshot.SyncVideoPath ?? ""));
+            lines.Add("mode=" + (snapshot.Mode == WallpaperMode.Independent ? "independent" : "sync"));
+            lines.Add("primary_only=" + (snapshot.PrimaryOnly ? "1" : "0"));
+            lines.Add("pause_on_reaper=" + (pauseOnReaper ? "1" : "0"));
+            lines.Add("pause_on_maximized=" + (pauseOnMaximized ? "1" : "0"));
+            lines.Add("loop_crossfade_ms=" + ClampLoopCrossfadeMs(loopCrossfadeMs));
+
+            if (snapshot.Monitors != null && snapshot.Monitors.Count > 0)
+            {
+                var keys = new List<string>(snapshot.Monitors.Keys);
+                keys.Sort(StringComparer.OrdinalIgnoreCase);
+                foreach (var key in keys)
+                {
+                    MonitorConfigEntry entry = snapshot.Monitors[key];
+                    if (entry == null) continue;
+                    string dev = !string.IsNullOrEmpty(entry.DeviceName) ? entry.DeviceName : key;
+                    if (string.IsNullOrEmpty(dev)) continue;
+                    lines.Add("monitor." + dev + ".enabled=" + (entry.Enabled ? "1" : "0"));
+                    if (!string.IsNullOrEmpty(entry.VideoPath))
+                    {
+                        lines.Add("monitor." + dev + ".video=" + entry.VideoPath);
+                    }
+                }
+            }
+
+            File.WriteAllLines(path, lines.ToArray(), Encoding.UTF8);
+        }
+
+        private static MonitorConfigEntry GetOrCreateEntry(MultiScreenConfigSnapshot snapshot, string dev)
+        {
+            MonitorConfigEntry entry;
+            if (!snapshot.Monitors.TryGetValue(dev, out entry) || entry == null)
+            {
+                entry = new MonitorConfigEntry
+                {
+                    DeviceName = dev,
+                    Enabled = true,
+                    VideoPath = ""
+                };
+                snapshot.Monitors[dev] = entry;
+            }
+            return entry;
+        }
     }
 
     // Minimal COM interfaces for Windows Media Foundation IMFMediaEngine (Hardware DXVA + D3D11)
@@ -399,6 +980,72 @@ namespace LiteVideoWallpaper
         [PreserveSig] int EnableTimeUpdateTimer([MarshalAs(UnmanagedType.Bool)] bool fEnableTimer);
     }
 
+    // Minimal COM interfaces for Windows DirectComposition (dcomp.h vtable order)
+    [ComImport, Guid("C37EA93A-E7AA-450D-B16F-9746CB0407F3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IDCompositionDevice
+    {
+        [PreserveSig] int Commit();
+        [PreserveSig] int WaitForCommitCompletion();
+        [PreserveSig] int GetFrameStatistics(IntPtr statistics);
+        [PreserveSig] int CreateTargetForHwnd(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool topmost, out IDCompositionTarget target);
+        [PreserveSig] int CreateVisual(out IDCompositionVisual visual);
+        [PreserveSig] int CreateSurface(uint width, uint height, uint pixelFormat, uint alphaMode, out IntPtr surface);
+        [PreserveSig] int CreateVirtualSurface(uint initialWidth, uint initialHeight, uint pixelFormat, uint alphaMode, out IntPtr virtualSurface);
+        [PreserveSig] int CreateSurfaceFromHandle(IntPtr handle, [MarshalAs(UnmanagedType.IUnknown)] out object surface);
+        [PreserveSig] int CreateSurfaceFromHwnd(IntPtr hwnd, [MarshalAs(UnmanagedType.IUnknown)] out object surface);
+        [PreserveSig] int CreateTranslateTransform(out IntPtr translateTransform);
+        [PreserveSig] int CreateScaleTransform(out IntPtr scaleTransform);
+        [PreserveSig] int CreateRotateTransform(out IntPtr rotateTransform);
+        [PreserveSig] int CreateSkewTransform(out IntPtr skewTransform);
+        [PreserveSig] int CreateMatrixTransform(out IntPtr matrixTransform);
+        [PreserveSig] int CreateTransformGroup(IntPtr transforms, uint elements, out IntPtr transformGroup);
+        [PreserveSig] int CreateTranslateTransform3D(out IntPtr translateTransform3D);
+        [PreserveSig] int CreateScaleTransform3D(out IntPtr scaleTransform3D);
+        [PreserveSig] int CreateRotateTransform3D(out IntPtr rotateTransform3D);
+        [PreserveSig] int CreateMatrixTransform3D(out IntPtr matrixTransform3D);
+        [PreserveSig] int CreateTransform3DGroup(IntPtr transforms3D, uint elements, out IntPtr transform3DGroup);
+        [PreserveSig] int CreateEffectGroup(out IDCompositionEffectGroup effectGroup);
+        [PreserveSig] int CreateRectangleClip(out IntPtr clip);
+        [PreserveSig] int CreateAnimation(out IntPtr animation);
+        [PreserveSig] int CheckDeviceState([MarshalAs(UnmanagedType.Bool)] out bool pfValid);
+    }
+
+    [ComImport, Guid("EACDD04C-117E-4E17-88F4-D1B12B0E3D89"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IDCompositionTarget
+    {
+        [PreserveSig] int SetRoot(IDCompositionVisual visual);
+    }
+
+    [ComImport, Guid("4D93059D-097B-4651-9A60-F0F25116E2F3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IDCompositionVisual
+    {
+        [PreserveSig] int SetOffsetXAnim(IntPtr animation);
+        [PreserveSig] int SetOffsetX(float offsetX);
+        [PreserveSig] int SetOffsetYAnim(IntPtr animation);
+        [PreserveSig] int SetOffsetY(float offsetY);
+        [PreserveSig] int SetTransformObj(IntPtr transform);
+        [PreserveSig] int SetTransformMatrix(IntPtr matrix);
+        [PreserveSig] int SetTransformParent(IDCompositionVisual visual);
+        [PreserveSig] int SetEffect([MarshalAs(UnmanagedType.IUnknown)] object effect);
+        [PreserveSig] int SetBitmapInterpolationMode(int interpolationMode);
+        [PreserveSig] int SetBorderMode(int borderMode);
+        [PreserveSig] int SetClipObj(IntPtr clip);
+        [PreserveSig] int SetClipRect(IntPtr rect);
+        [PreserveSig] int SetContent([MarshalAs(UnmanagedType.IUnknown)] object content);
+        [PreserveSig] int AddVisual(IDCompositionVisual visual, [MarshalAs(UnmanagedType.Bool)] bool insertAbove, IDCompositionVisual referenceVisual);
+        [PreserveSig] int RemoveVisual(IDCompositionVisual visual);
+        [PreserveSig] int RemoveAllVisuals();
+        [PreserveSig] int SetCompositeMode(int compositeMode);
+    }
+
+    [ComImport, Guid("A7929A74-E6B2-4BD6-8B95-4040119CA34D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IDCompositionEffectGroup
+    {
+        [PreserveSig] int SetOpacityAnim(IntPtr animation);
+        [PreserveSig] int SetOpacity(float opacity);
+        [PreserveSig] int SetTransform3D(IntPtr transform3D);
+    }
+
     internal class MediaNotifyCallback : IMFMediaEngineNotify
     {
         public event Action<uint, UIntPtr, uint> OnEvent;
@@ -410,36 +1057,15 @@ namespace LiteVideoWallpaper
         }
     }
 
-    internal sealed class WallpaperPlayerForm : Form
+    internal sealed class WallpaperSurfaceForm : Form
     {
-        private readonly Native.RECT _monitorRect;
         private readonly bool _embedDesktop;
-        private IntPtr _d3dDevicePtr;
-        private IntPtr _d3dCtxPtr;
-        private IMFDXGIDeviceManager _dxgiMgr;
-        private IMFMediaEngine _engine;
-        private IMFMediaEngineEx _engineEx;
-        private MediaNotifyCallback _notify;
-        private string _videoPath;
-        private bool _userPaused;
-        private bool _autoPaused;
-        private bool _metadataReady;
-        public uint VideoWidth { get; private set; }
-        public uint VideoHeight { get; private set; }
-        public double Duration { get { return _engine != null ? _engine.GetDuration() : 0; } }
-        public double CurrentTime { get { return _engine != null ? _engine.GetCurrentTime() : 0; } }
-        public bool IsEnginePaused { get { return _engine == null || _engine.IsPaused(); } }
-        public bool HasAudioTrack { get { return _engine != null && _engine.HasAudio(); } }
-        public Native.RECT MonitorRect { get { return _monitorRect; } }
-        public string LastError { get; private set; }
-        public readonly List<uint> EventLog = new List<uint>();
+        public event EventHandler SurfaceResized;
 
-        public WallpaperPlayerForm(Native.RECT monitorRect, string videoPath, bool embedDesktop)
+        public WallpaperSurfaceForm(Native.RECT monitorRect, bool embedDesktop)
         {
-            _monitorRect = monitorRect;
-            _videoPath = videoPath;
             _embedDesktop = embedDesktop;
-
+            AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
@@ -461,56 +1087,330 @@ namespace LiteVideoWallpaper
 
         protected override bool ShowWithoutActivation { get { return true; } }
 
+        public void EnsureHandleCreated()
+        {
+            if (!IsHandleCreated) CreateHandle();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            var h = SurfaceResized;
+            if (h != null) h(this, e);
+        }
+    }
+
+    internal sealed class WallpaperPlayerForm : IDisposable
+    {
+        private const double WarmupSec = 0.050;
+
+        private enum SwapState
+        {
+            Idle = 0,
+            Prestarting = 1,
+            Crossfading = 2,
+            RearmPending = 3
+        }
+
+        private sealed class EngineSlot
+        {
+            public IMFMediaEngine Engine;
+            public IMFMediaEngineEx EngineEx;
+            public MediaNotifyCallback Notify;
+            public IDCompositionVisual Visual;
+            public IDCompositionEffectGroup Effect;
+            public object BoundSurface;
+            public bool MetadataReady;
+            public bool InitialFramePrimed;
+            public bool ArmedAtZero;
+            public bool SeekPending;
+            public bool LoadFailed;
+            public long SeekStartTicks;
+        }
+
+        private readonly Native.RECT _monitorRect;
+        private readonly string _deviceName;
+        private readonly bool _isPrimary;
+        private readonly bool _embedDesktop;
+
+        private WallpaperSurfaceForm _surfaceForm;
+
+        private IntPtr _d3dDevicePtr;
+        private IntPtr _d3dCtxPtr;
+        private IMFDXGIDeviceManager _dxgiMgr;
+
+        private IDCompositionDevice _dcompDevice;
+        private IDCompositionTarget _dcompTarget;
+        private IDCompositionVisual _rootVisual;
+        private bool _dcompMode;
+
+        private EngineSlot _front;
+        private EngineSlot _back;
+        private System.Windows.Forms.Timer _loopTimer;
+        private SwapState _swapState;
+        private readonly Stopwatch _swapStopwatch = new Stopwatch();
+        private readonly Stopwatch _crossfadeStopwatch = new Stopwatch();
+        private readonly Stopwatch _rearmStopwatch = new Stopwatch();
+
+        private int _loopCrossfadeMs = ConfigStore.DefaultLoopCrossfadeMs;
+        private double _activeCrossfadeMs;
+
+        private string _videoPath;
+        private bool _userPaused;
+        private bool _autoPaused;
+        private bool _metadataReady;
+        private bool _metadataEventFired;
+        private bool _seamlessEnabled;
+        private bool _disposed;
+        private int _loadGeneration;
+        private DateTime _lastDriftSyncUtc;
+
+        public event Action<WallpaperPlayerForm> MetadataReady;
+
+        public uint VideoWidth { get; private set; }
+        public uint VideoHeight { get; private set; }
+        public double Duration { get { return (_front != null && _front.Engine != null) ? _front.Engine.GetDuration() : 0; } }
+        public double CurrentTime { get { return (_front != null && _front.Engine != null) ? _front.Engine.GetCurrentTime() : 0; } }
+        public bool IsEnginePaused { get { return _front == null || _front.Engine == null || _front.Engine.IsPaused(); } }
+        public bool IsMetadataReady { get { return _metadataReady; } }
+        public bool IsAutoPaused { get { return _autoPaused; } }
+        public bool IsActivelyPlaying { get { return _front != null && _front.Engine != null && _metadataReady && !_userPaused && !_autoPaused && !_front.Engine.IsPaused(); } }
+        public bool HasAudioTrack { get { return _front != null && _front.Engine != null && _front.Engine.HasAudio(); } }
+        public Native.RECT MonitorRect { get { return _monitorRect; } }
+        public string DeviceName { get { return _deviceName; } }
+        public bool IsPrimaryMonitor { get { return _isPrimary; } }
+        public string VideoPath { get { return _videoPath; } }
+        public DateTime LastDriftSyncUtc { get { return _lastDriftSyncUtc; } set { _lastDriftSyncUtc = value; } }
+        public string LastError { get; private set; }
+        public int SeamlessSwapCount { get; private set; }
+        public double LastSwapElapsedMs { get; private set; }
+        public bool IsSeamlessLoopEnabled { get { return _seamlessEnabled; } }
+        public bool IsBackArmed { get { return _back != null && _back.MetadataReady && _back.ArmedAtZero; } }
+        public int LoopCrossfadeMs { get { return _loopCrossfadeMs; } }
+        public bool IsDCompMode { get { return _dcompMode; } }
+        public int CrossfadeStepsObserved { get; private set; }
+        public readonly List<uint> EventLog = new List<uint>();
+        public readonly List<double> SwapDurationsMs = new List<double>();
+
+        public WallpaperPlayerForm(Native.RECT monitorRect, string videoPath, bool embedDesktop)
+            : this(monitorRect, "", false, videoPath, embedDesktop)
+        {
+        }
+
+        public WallpaperPlayerForm(Native.RECT monitorRect, string deviceName, bool isPrimary, string videoPath, bool embedDesktop)
+        {
+            _monitorRect = monitorRect;
+            _deviceName = deviceName ?? "";
+            _isPrimary = isPrimary;
+            _videoPath = videoPath ?? "";
+            _embedDesktop = embedDesktop;
+            _lastDriftSyncUtc = DateTime.MinValue;
+            _swapState = SwapState.Idle;
+        }
+
+        public void SetLoopCrossfadeMs(int ms)
+        {
+            int clamped = ConfigStore.ClampLoopCrossfadeMs(ms);
+            if (_loopCrossfadeMs == clamped) return;
+            _loopCrossfadeMs = clamped;
+            CancelPendingSwapAndRearmBack(true);
+            UpdateLoopTimerInterval();
+        }
+
         public bool InitAndAttach(IntPtr progman, IntPtr defView, IntPtr workerW, bool isWin11Raised, int virtLeft, int virtTop)
         {
-            CreateHandle();
+            _surfaceForm = new WallpaperSurfaceForm(_monitorRect, _embedDesktop);
+            _surfaceForm.SurfaceResized += OnSurfaceResized;
+            _surfaceForm.EnsureHandleCreated();
+
+            _front = new EngineSlot();
+            _back = new EngineSlot();
 
             if (_embedDesktop)
             {
-                int relX = _monitorRect.Left - virtLeft;
-                int relY = _monitorRect.Top - virtTop;
-
                 if (isWin11Raised && progman != IntPtr.Zero && defView != IntPtr.Zero)
                 {
-                    // Windows 11 24H2 / 26H2 RaisedDesktop: layered child of Progman sandwiched directly under SHELLDLL_DefView
-                    IntPtr style = Native.GetWindowLongPtr(Handle, Native.GWL_STYLE);
-                    long newStyle = (style.ToInt64() & ~(long)(Native.WS_POPUP | Native.WS_CAPTION | Native.WS_THICKFRAME))
-                                    | Native.WS_CHILD | Native.WS_VISIBLE | Native.WS_CLIPSIBLINGS | Native.WS_CLIPCHILDREN;
-                    Native.SetWindowLongPtr(Handle, Native.GWL_STYLE, new IntPtr(newStyle));
+                    int relX = _monitorRect.Left - virtLeft;
+                    int relY = _monitorRect.Top - virtTop;
+                    var pt = new Native.POINT { X = _monitorRect.Left, Y = _monitorRect.Top };
+                    if (Native.ScreenToClient(progman, ref pt))
+                    {
+                        relX = pt.X;
+                        relY = pt.Y;
+                    }
 
-                    IntPtr exStyle = Native.GetWindowLongPtr(Handle, Native.GWL_EXSTYLE);
-                    long newEx = exStyle.ToInt64() | Native.WS_EX_LAYERED | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TRANSPARENT;
-                    Native.SetWindowLongPtr(Handle, Native.GWL_EXSTYLE, new IntPtr(newEx));
-                    Native.SetLayeredWindowAttributes(Handle, 0, 255, Native.LWA_ALPHA);
-
-                    Native.SetParent(Handle, progman);
-                    Native.SetWindowPos(Handle, defView, relX, relY, _monitorRect.Width, _monitorRect.Height,
-                        Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW | Native.SWP_FRAMECHANGED);
+                    // Windows 11 24H2 / 26H2 RaisedDesktop: single layered child of Progman directly under SHELLDLL_DefView
+                    AttachWin11RaisedSurface(_surfaceForm.Handle, progman, defView, relX, relY);
                 }
                 else if (workerW != IntPtr.Zero)
                 {
-                    // Classic Win10 / Win11 pre-24H2 WorkerW child
-                    IntPtr style = Native.GetWindowLongPtr(Handle, Native.GWL_STYLE);
-                    long newStyle = (style.ToInt64() & ~(long)(Native.WS_POPUP | Native.WS_CAPTION)) | Native.WS_CHILD | Native.WS_VISIBLE;
-                    Native.SetWindowLongPtr(Handle, Native.GWL_STYLE, new IntPtr(newStyle));
-                    Native.SetParent(Handle, workerW);
-                    Native.SetWindowPos(Handle, IntPtr.Zero, relX, relY, _monitorRect.Width, _monitorRect.Height,
-                        Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW | Native.SWP_FRAMECHANGED);
+                    int relX = _monitorRect.Left - virtLeft;
+                    int relY = _monitorRect.Top - virtTop;
+                    var pt = new Native.POINT { X = _monitorRect.Left, Y = _monitorRect.Top };
+                    if (Native.ScreenToClient(workerW, ref pt))
+                    {
+                        relX = pt.X;
+                        relY = pt.Y;
+                    }
+
+                    // Classic Win10 / Win11 pre-24H2 WorkerW child (remove WS_EX_LAYERED so non-layered child renders visibly)
+                    AttachClassicWorkerWSurface(_surfaceForm.Handle, workerW, IntPtr.Zero, relX, relY);
+                }
+                else
+                {
+                    LastError = "Desktop wallpaper host window not found";
+                    return false;
                 }
             }
             else
             {
-                Show();
+                _surfaceForm.Show();
             }
 
-            return InitMediaEngine();
+            return InitMediaEngines();
         }
 
-        private bool InitMediaEngine()
+        private void AttachWin11RaisedSurface(IntPtr hwnd, IntPtr progman, IntPtr insertAfter, int relX, int relY)
         {
+            IntPtr style = Native.GetWindowLongPtr(hwnd, Native.GWL_STYLE);
+            long newStyle = (style.ToInt64() & ~(long)(Native.WS_POPUP | Native.WS_CAPTION | Native.WS_THICKFRAME))
+                            | Native.WS_CHILD | Native.WS_VISIBLE | Native.WS_CLIPSIBLINGS | Native.WS_CLIPCHILDREN;
+            Native.SetWindowLongPtr(hwnd, Native.GWL_STYLE, new IntPtr(newStyle));
+
+            IntPtr exStyle = Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE);
+            long newEx = exStyle.ToInt64() | Native.WS_EX_LAYERED | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TRANSPARENT;
+            Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, new IntPtr(newEx));
+            Native.SetLayeredWindowAttributes(hwnd, 0, 255, Native.LWA_ALPHA);
+
+            Native.SetParent(hwnd, progman);
+            Native.SetWindowPos(hwnd, insertAfter, relX, relY, _monitorRect.Width, _monitorRect.Height,
+                Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW | Native.SWP_FRAMECHANGED);
+        }
+
+        private void AttachClassicWorkerWSurface(IntPtr hwnd, IntPtr workerW, IntPtr insertAfter, int relX, int relY)
+        {
+            IntPtr style = Native.GetWindowLongPtr(hwnd, Native.GWL_STYLE);
+            long newStyle = (style.ToInt64() & ~(long)(Native.WS_POPUP | Native.WS_CAPTION)) | Native.WS_CHILD | Native.WS_VISIBLE;
+            Native.SetWindowLongPtr(hwnd, Native.GWL_STYLE, new IntPtr(newStyle));
+
+            IntPtr exStyle = Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE);
+            long newEx = (exStyle.ToInt64() & ~(long)Native.WS_EX_LAYERED) | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TRANSPARENT;
+            Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, new IntPtr(newEx));
+
+            Native.SetParent(hwnd, workerW);
+            Native.SetWindowPos(hwnd, insertAfter, relX, relY, _monitorRect.Width, _monitorRect.Height,
+                Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW | Native.SWP_FRAMECHANGED);
+        }
+
+        private bool InitDirectComposition()
+        {
+            IntPtr dxgiDevPtr = IntPtr.Zero;
+            bool ok = false;
             try
             {
-                // 1. Hardware D3D11 device with Video Support (Intel Lunar Lake Media Engine DXVA)
+                Guid iidDxgi = Native.IID_IDXGIDevice;
+                int hr = Marshal.QueryInterface(_d3dDevicePtr, ref iidDxgi, out dxgiDevPtr);
+                if (hr < 0 || dxgiDevPtr == IntPtr.Zero) return false;
+
+                Guid iidDComp = Native.IID_IDCompositionDevice;
+                hr = Native.DCompositionCreateDevice(dxgiDevPtr, ref iidDComp, out _dcompDevice);
+                if (hr < 0 || _dcompDevice == null) return false;
+
+                hr = _dcompDevice.CreateTargetForHwnd(_surfaceForm.Handle, true, out _dcompTarget);
+                if (hr < 0 || _dcompTarget == null) return false;
+
+                hr = _dcompDevice.CreateVisual(out _rootVisual);
+                if (hr < 0 || _rootVisual == null) return false;
+
+                hr = _dcompTarget.SetRoot(_rootVisual);
+                if (hr < 0) return false;
+
+                if (!InitSlotVisual(_front) || !InitSlotVisual(_back)) return false;
+
+                hr = _rootVisual.AddVisual(_back.Visual, false, null);
+                if (hr < 0) return false;
+
+                hr = _rootVisual.AddVisual(_front.Visual, true, _back.Visual);
+                if (hr < 0) return false;
+
+                hr = _dcompDevice.Commit();
+                if (hr < 0) return false;
+
+                _dcompMode = true;
+                ok = true;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (!ok)
+                {
+                    ReleaseDirectComposition();
+                }
+                if (dxgiDevPtr != IntPtr.Zero)
+                {
+                    try { Marshal.Release(dxgiDevPtr); } catch { }
+                }
+            }
+        }
+
+        private bool InitSlotVisual(EngineSlot slot)
+        {
+            if (slot == null || _dcompDevice == null) return false;
+            int hr = _dcompDevice.CreateVisual(out slot.Visual);
+            if (hr < 0 || slot.Visual == null) return false;
+
+            hr = _dcompDevice.CreateEffectGroup(out slot.Effect);
+            if (hr < 0 || slot.Effect == null) return false;
+
+            hr = slot.Effect.SetOpacity(1.0f);
+            if (hr < 0) return false;
+
+            hr = slot.Visual.SetEffect(slot.Effect);
+            if (hr < 0) return false;
+
+            return true;
+        }
+
+        private void ReleaseSlotDirectComposition(EngineSlot slot)
+        {
+            if (slot == null) return;
+            try
+            {
+                if (slot.Visual != null)
+                {
+                    try { slot.Visual.SetContent(null); } catch { }
+                    try { slot.Visual.SetEffect(null); } catch { }
+                }
+            }
+            catch { }
+            try { if (slot.BoundSurface != null) { Marshal.ReleaseComObject(slot.BoundSurface); slot.BoundSurface = null; } } catch { slot.BoundSurface = null; }
+            try { if (slot.Effect != null) { Marshal.ReleaseComObject(slot.Effect); slot.Effect = null; } } catch { slot.Effect = null; }
+            try { if (slot.Visual != null) { Marshal.ReleaseComObject(slot.Visual); slot.Visual = null; } } catch { slot.Visual = null; }
+        }
+
+        private void ReleaseDirectComposition()
+        {
+            _dcompMode = false;
+            try { if (_rootVisual != null) _rootVisual.RemoveAllVisuals(); } catch { }
+            ReleaseSlotDirectComposition(_front);
+            ReleaseSlotDirectComposition(_back);
+            try { if (_dcompTarget != null) _dcompTarget.SetRoot(null); } catch { }
+            try { if (_dcompDevice != null) _dcompDevice.Commit(); } catch { }
+            try { if (_rootVisual != null) { Marshal.ReleaseComObject(_rootVisual); _rootVisual = null; } } catch { _rootVisual = null; }
+            try { if (_dcompTarget != null) { Marshal.ReleaseComObject(_dcompTarget); _dcompTarget = null; } } catch { _dcompTarget = null; }
+            try { if (_dcompDevice != null) { Marshal.ReleaseComObject(_dcompDevice); _dcompDevice = null; } } catch { _dcompDevice = null; }
+        }
+
+        private bool InitMediaEngines()
+        {
+            IMFMediaEngineClassFactory factory = null;
+            try
+            {
+                // 1. Shared Hardware D3D11 device with Video Support (DXVA)
                 int[] levels = { 0xb100, 0xb000, 0xa100, 0xa000 }; // 11_1, 11_0, 10_1, 10_0
                 int gotLevel;
                 int hr = Native.D3D11CreateDevice(
@@ -520,7 +1420,6 @@ namespace LiteVideoWallpaper
                     out _d3dDevicePtr, out gotLevel, out _d3dCtxPtr);
                 if (hr < 0)
                 {
-                    // Fallback without VIDEO_SUPPORT flag if driver rejects it
                     hr = Native.D3D11CreateDevice(
                         IntPtr.Zero, Native.D3D_DRIVER_TYPE_HARDWARE, IntPtr.Zero,
                         Native.D3D11_CREATE_DEVICE_BGRA_SUPPORT,
@@ -529,47 +1428,62 @@ namespace LiteVideoWallpaper
                 }
                 if (hr < 0) { LastError = "D3D11CreateDevice failed: 0x" + hr.ToString("X8"); return false; }
 
-                // Enable multithread protection on D3D11 device
                 object d3dObj = Marshal.GetObjectForIUnknown(_d3dDevicePtr);
-                var mt = d3dObj as ID3D10Multithread;
-                if (mt != null) mt.SetMultithreadProtected(true);
+                try
+                {
+                    var mt = d3dObj as ID3D10Multithread;
+                    if (mt != null) mt.SetMultithreadProtected(true);
 
-                uint resetToken;
-                hr = Native.MFCreateDXGIDeviceManager(out resetToken, out _dxgiMgr);
-                if (hr < 0) { LastError = "MFCreateDXGIDeviceManager failed: 0x" + hr.ToString("X8"); return false; }
-                hr = _dxgiMgr.ResetDevice(d3dObj, resetToken);
-                if (hr < 0) { LastError = "ResetDevice failed: 0x" + hr.ToString("X8"); return false; }
-
-                IMFAttributes attrs;
-                hr = Native.MFCreateAttributes(out attrs, 4);
-                if (hr < 0) { LastError = "MFCreateAttributes failed: 0x" + hr.ToString("X8"); return false; }
-
-                _notify = new MediaNotifyCallback();
-                _notify.OnEvent += HandleMediaEvent;
-
-                Guid kCb = Native.MF_MEDIA_ENGINE_CALLBACK;
-                Guid kDxgi = Native.MF_MEDIA_ENGINE_DXGI_MANAGER;
-                Guid kHwnd = Native.MF_MEDIA_ENGINE_PLAYBACK_HWND;
-
-                attrs.SetUnknown(ref kCb, _notify);
-                attrs.SetUnknown(ref kDxgi, _dxgiMgr);
-                attrs.SetUINT64(ref kHwnd, (ulong)Handle.ToInt64());
+                    uint resetToken;
+                    hr = Native.MFCreateDXGIDeviceManager(out resetToken, out _dxgiMgr);
+                    if (hr < 0) { LastError = "MFCreateDXGIDeviceManager failed: 0x" + hr.ToString("X8"); return false; }
+                    hr = _dxgiMgr.ResetDevice(d3dObj, resetToken);
+                    if (hr < 0) { LastError = "ResetDevice failed: 0x" + hr.ToString("X8"); return false; }
+                }
+                finally
+                {
+                    try { Marshal.ReleaseComObject(d3dObj); } catch { }
+                }
 
                 Type factoryType = Type.GetTypeFromCLSID(Native.CLSID_MFMediaEngineClassFactory);
-                var factory = (IMFMediaEngineClassFactory)Activator.CreateInstance(factoryType);
-                hr = factory.CreateInstance(0, attrs, out _engine);
-                Marshal.ReleaseComObject(attrs);
-                Marshal.ReleaseComObject(factory);
-                if (hr < 0) { LastError = "MediaEngine CreateInstance failed: 0x" + hr.ToString("X8"); return false; }
+                factory = (IMFMediaEngineClassFactory)Activator.CreateInstance(factoryType);
 
-                _engineEx = _engine as IMFMediaEngineEx;
-                _engine.SetMuted(true);
-                _engine.SetVolume(0.0);
-                _engine.SetLoop(true);
-                _engine.SetAutoPlay(true);
+                bool dcompReady = InitDirectComposition();
+                if (dcompReady)
+                {
+                    string frontErr;
+                    if (CreateEngineForSlot(factory, _front, true, true, out frontErr))
+                    {
+                        // Back slot is optional: if creation fails, gracefully degrade to single-engine SetLoop(true)
+                        string backErr;
+                        if (!CreateEngineForSlot(factory, _back, false, true, out backErr))
+                        {
+                            ShutdownSlotEngine(_back);
+                        }
+                    }
+                    else
+                    {
+                        // Windowless swapchain mode failed -> release DComp and degrade cleanly to single-engine HWND mode
+                        ShutdownSlotEngine(_front);
+                        ReleaseDirectComposition();
+                        dcompReady = false;
+                    }
+                }
 
-                // Disable unnecessary time-update timer callbacks to save CPU wakeups!
-                if (_engineEx != null) _engineEx.EnableTimeUpdateTimer(false);
+                if (!dcompReady)
+                {
+                    ReleaseDirectComposition();
+                    string fallbackErr;
+                    if (!CreateEngineForSlot(factory, _front, true, false, out fallbackErr))
+                    {
+                        LastError = fallbackErr;
+                        return false;
+                    }
+                    _front.Engine.SetLoop(true);
+                }
+
+                _loopTimer = new System.Windows.Forms.Timer { Interval = 250 };
+                _loopTimer.Tick += OnLoopTimerTick;
 
                 LoadVideo(_videoPath);
                 return true;
@@ -579,73 +1493,767 @@ namespace LiteVideoWallpaper
                 LastError = ex.ToString();
                 return false;
             }
+            finally
+            {
+                if (factory != null)
+                {
+                    try { Marshal.ReleaseComObject(factory); } catch { }
+                }
+            }
+        }
+
+        private bool CreateEngineForSlot(IMFMediaEngineClassFactory factory, EngineSlot slot, bool autoPlay, bool windowlessSwapchain, out string err)
+        {
+            err = null;
+            IMFAttributes attrs = null;
+            try
+            {
+                int hr = Native.MFCreateAttributes(out attrs, 4);
+                if (hr < 0) { err = "MFCreateAttributes failed: 0x" + hr.ToString("X8"); return false; }
+
+                slot.Notify = new MediaNotifyCallback();
+                EngineSlot capturedSlot = slot;
+                slot.Notify.OnEvent += (ev, p1, p2) => HandleMediaEvent(capturedSlot, ev, p1, p2);
+
+                Guid kCb = Native.MF_MEDIA_ENGINE_CALLBACK;
+                Guid kDxgi = Native.MF_MEDIA_ENGINE_DXGI_MANAGER;
+
+                attrs.SetUnknown(ref kCb, slot.Notify);
+                attrs.SetUnknown(ref kDxgi, _dxgiMgr);
+
+                if (!windowlessSwapchain)
+                {
+                    Guid kHwnd = Native.MF_MEDIA_ENGINE_PLAYBACK_HWND;
+                    attrs.SetUINT64(ref kHwnd, (ulong)_surfaceForm.Handle.ToInt64());
+                }
+
+                hr = factory.CreateInstance(0, attrs, out slot.Engine);
+                if (hr < 0) { err = "MediaEngine CreateInstance failed: 0x" + hr.ToString("X8"); return false; }
+
+                slot.EngineEx = slot.Engine as IMFMediaEngineEx;
+                if (windowlessSwapchain)
+                {
+                    if (slot.EngineEx == null)
+                    {
+                        err = "IMFMediaEngineEx not available";
+                        return false;
+                    }
+                    hr = slot.EngineEx.EnableWindowlessSwapchainMode(true);
+                    if (hr < 0)
+                    {
+                        err = "EnableWindowlessSwapchainMode failed: 0x" + hr.ToString("X8");
+                        return false;
+                    }
+                }
+
+                slot.Engine.SetMuted(true);
+                slot.Engine.SetVolume(0.0);
+                slot.Engine.SetLoop(!windowlessSwapchain);
+                slot.Engine.SetAutoPlay(autoPlay);
+
+                // Disable unnecessary time-update timer callbacks to save CPU wakeups
+                if (slot.EngineEx != null) slot.EngineEx.EnableTimeUpdateTimer(false);
+                return true;
+            }
+            finally
+            {
+                if (attrs != null)
+                {
+                    try { Marshal.ReleaseComObject(attrs); } catch { }
+                }
+            }
+        }
+
+        private void BindSlotSurface(EngineSlot slot)
+        {
+            if (!_dcompMode || _dcompDevice == null || slot == null || slot.EngineEx == null || slot.Visual == null)
+                return;
+
+            IntPtr hSwap = IntPtr.Zero;
+            object surf = null;
+            try
+            {
+                int hr = slot.EngineEx.GetVideoSwapchainHandle(out hSwap);
+                if (hr != 0 || hSwap == IntPtr.Zero) return;
+
+                int chr = _dcompDevice.CreateSurfaceFromHandle(hSwap, out surf);
+                if (chr >= 0 && surf != null)
+                {
+                    int shr = slot.Visual.SetContent(surf);
+                    if (shr >= 0)
+                    {
+                        if (slot.BoundSurface != null)
+                        {
+                            try { Marshal.ReleaseComObject(slot.BoundSurface); } catch { }
+                        }
+                        slot.BoundSurface = surf;
+                        surf = null;
+                        _dcompDevice.Commit();
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                if (hSwap != IntPtr.Zero)
+                {
+                    Native.CloseHandle(hSwap);
+                }
+                if (surf != null)
+                {
+                    try { Marshal.ReleaseComObject(surf); } catch { }
+                }
+            }
         }
 
         public void LoadVideo(string path)
         {
-            _videoPath = path;
+            Interlocked.Increment(ref _loadGeneration);
+            _swapState = SwapState.Idle;
+            RestoreDCompOpacity();
+            StopLoopTimer();
+
+            _videoPath = path ?? "";
             _metadataReady = false;
-            if (_engine != null && File.Exists(path))
+            _metadataEventFired = false;
+            _seamlessEnabled = false;
+            _lastDriftSyncUtc = DateTime.MinValue;
+
+            ResetSlotForLoad(_front);
+            ResetSlotForLoad(_back);
+
+            if (_front != null && _front.Engine != null && !string.IsNullOrEmpty(_videoPath) && File.Exists(_videoPath))
             {
-                int hr = _engine.SetSource(path);
+                bool shouldPause = _userPaused || _autoPaused;
+                _front.Engine.SetAutoPlay(!shouldPause);
+                _front.Engine.SetLoop(!_dcompMode);
+                int hr = _front.Engine.SetSource(_videoPath);
                 if (hr < 0)
                 {
                     LastError = "SetSource failed: 0x" + hr.ToString("X8");
                     return;
                 }
+
+                if (_dcompMode && _back != null && _back.Engine != null)
+                {
+                    _back.Engine.SetAutoPlay(false);
+                    _back.Engine.SetLoop(false);
+                    int bhr = _back.Engine.SetSource(_videoPath);
+                    if (bhr < 0)
+                    {
+                        _back.LoadFailed = true;
+                        _back.MetadataReady = false;
+                        _back.ArmedAtZero = false;
+                    }
+                }
             }
-            else if (!File.Exists(path))
+            else if (string.IsNullOrEmpty(_videoPath) || !File.Exists(_videoPath))
             {
-                LastError = "File not found: " + path;
+                LastError = "File not found: " + _videoPath;
             }
         }
 
-        private void HandleMediaEvent(uint ev, UIntPtr param1, uint param2)
+        private static void ResetSlotForLoad(EngineSlot slot)
         {
-            lock (EventLog)
+            if (slot == null) return;
+            slot.MetadataReady = false;
+            slot.InitialFramePrimed = false;
+            slot.ArmedAtZero = false;
+            slot.SeekPending = false;
+            slot.LoadFailed = false;
+            slot.SeekStartTicks = 0;
+            if (slot.Engine != null)
             {
-                if (EventLog.Count < 32) EventLog.Add(ev);
+                try { slot.Engine.Pause(); } catch { }
+            }
+        }
+
+        public void SeekTo(double seconds)
+        {
+            if (_front == null || _front.Engine == null || !_metadataReady) return;
+            if (double.IsNaN(seconds) || double.IsInfinity(seconds)) return;
+
+            CancelPendingSwapAndRearmBack(true);
+
+            double dur = Duration;
+            double target = seconds;
+            if (dur > 0.1 && !double.IsNaN(dur) && !double.IsInfinity(dur))
+            {
+                target = target % dur;
+                if (target < 0) target += dur;
+                if (target >= dur - 0.05) target = 0.0;
+            }
+            else if (target < 0)
+            {
+                target = 0.0;
             }
 
-            if (ev == Native.MF_EVENT_LOADEDMETADATA || ev == Native.MF_EVENT_CANPLAY || ev == Native.MF_EVENT_FIRSTFRAMEREADY || ev == Native.MF_EVENT_FORMATCHANGE)
+            try
+            {
+                _front.Engine.SetCurrentTime(target);
+                if (!_userPaused && !_autoPaused && _front.Engine.IsPaused())
+                {
+                    _front.Engine.Play();
+                }
+            }
+            catch { }
+
+            UpdateLoopTimerInterval();
+        }
+
+        private void RestoreDCompOpacity()
+        {
+            if (!_dcompMode || _dcompDevice == null) return;
+            try
+            {
+                if (_front != null && _front.Effect != null)
+                    _front.Effect.SetOpacity(1.0f);
+                if (_back != null && _back.Effect != null)
+                    _back.Effect.SetOpacity(1.0f);
+                _dcompDevice.Commit();
+            }
+            catch { }
+        }
+
+        private void CancelPendingSwapAndRearmBack(bool rearmAtZero)
+        {
+            RestoreDCompOpacity();
+            if (_swapState == SwapState.Idle) return;
+
+            _swapState = SwapState.Idle;
+            if (_back != null && _back.Engine != null)
             {
                 try
                 {
-                    if (IsHandleCreated && !IsDisposed)
+                    if (!_back.Engine.IsPaused())
+                        _back.Engine.Pause();
+                    if (rearmAtZero && _back.MetadataReady)
                     {
-                        BeginInvoke((Action)(() =>
-                        {
-                            _metadataReady = true;
-                            UpdateVideoLayout();
-                            ApplyPlaybackState();
-                        }));
+                        _back.ArmedAtZero = false;
+                        _back.SeekPending = true;
+                        _back.SeekStartTicks = Stopwatch.GetTimestamp();
+                        _back.Engine.SetCurrentTime(0.0);
                     }
                 }
                 catch { }
             }
+        }
+
+        private double GetEffectiveFadeSeconds(double dur)
+        {
+            if (!_dcompMode || _loopCrossfadeMs <= 0) return 0.0;
+            if (double.IsNaN(dur) || double.IsInfinity(dur) || dur <= 0.6) return 0.0;
+            return Math.Min(_loopCrossfadeMs / 1000.0, Math.Max(0.0, (dur - 0.6) * 0.35));
+        }
+
+        private void HandleMediaEvent(EngineSlot slot, uint ev, UIntPtr param1, uint param2)
+        {
+            if (slot == _front || ev == Native.MF_EVENT_ERROR)
+            {
+                lock (EventLog)
+                {
+                    if (EventLog.Count < 32) EventLog.Add(ev);
+                }
+            }
+
+            if (ev == Native.MF_EVENT_LOADEDMETADATA || ev == Native.MF_EVENT_CANPLAY || ev == Native.MF_EVENT_FIRSTFRAMEREADY || ev == Native.MF_EVENT_FORMATCHANGE)
+            {
+                int eventGen = Interlocked.CompareExchange(ref _loadGeneration, 0, 0);
+                InvokeOnUiThread(eventGen, () =>
+                {
+                    slot.MetadataReady = true;
+                    UpdateVideoLayout(slot);
+
+                    if (slot == _front)
+                    {
+                        slot.InitialFramePrimed = true;
+                        _metadataReady = true;
+                        UpdateSeamlessMode();
+                        ApplyPlaybackState();
+                        if (!_metadataEventFired)
+                        {
+                            _metadataEventFired = true;
+                            var handler = MetadataReady;
+                            if (handler != null) handler(this);
+                        }
+                    }
+                    else if (slot == _back)
+                    {
+                        if (_swapState != SwapState.Prestarting && _swapState != SwapState.Crossfading)
+                        {
+                            try
+                            {
+                                if (slot.Engine != null && !slot.Engine.IsPaused())
+                                    slot.Engine.Pause();
+                            }
+                            catch { }
+
+                            // Force Media Foundation to submit frame 0 to swapchain once on initial load
+                            if (!slot.InitialFramePrimed && (ev == Native.MF_EVENT_LOADEDMETADATA || ev == Native.MF_EVENT_CANPLAY))
+                            {
+                                slot.InitialFramePrimed = true;
+                                if (slot.Engine != null && !slot.SeekPending)
+                                {
+                                    try
+                                    {
+                                        slot.ArmedAtZero = false;
+                                        slot.SeekPending = true;
+                                        slot.SeekStartTicks = Stopwatch.GetTimestamp();
+                                        slot.Engine.SetCurrentTime(0.0);
+                                    }
+                                    catch
+                                    {
+                                        slot.SeekPending = false;
+                                        slot.ArmedAtZero = true;
+                                    }
+                                }
+                            }
+                            else if (!slot.SeekPending)
+                            {
+                                slot.ArmedAtZero = true;
+                            }
+                        }
+                        if (_metadataReady)
+                        {
+                            UpdateSeamlessMode();
+                        }
+                    }
+                });
+            }
+            else if (ev == Native.MF_EVENT_SEEKED)
+            {
+                int eventGen = Interlocked.CompareExchange(ref _loadGeneration, 0, 0);
+                InvokeOnUiThread(eventGen, () =>
+                {
+                    if (slot == _back && slot.SeekPending)
+                    {
+                        slot.SeekPending = false;
+                        if (_swapState == SwapState.Idle)
+                        {
+                            try
+                            {
+                                if (slot.Engine != null && !slot.Engine.IsPaused())
+                                    slot.Engine.Pause();
+                            }
+                            catch { }
+                            slot.ArmedAtZero = true;
+                        }
+                    }
+                });
+            }
+            else if (ev == Native.MF_EVENT_ENDED)
+            {
+                int eventGen = Interlocked.CompareExchange(ref _loadGeneration, 0, 0);
+                InvokeOnUiThread(eventGen, () =>
+                {
+                    if (slot == _front && _seamlessEnabled && !_userPaused && !_autoPaused && _swapState == SwapState.Idle)
+                    {
+                        BeginPrestart(0.0);
+                    }
+                });
+            }
             else if (ev == Native.MF_EVENT_ERROR)
             {
                 LastError = "MediaEngine error event param1=" + param1 + " param2=0x" + param2.ToString("X8");
+                int eventGen = Interlocked.CompareExchange(ref _loadGeneration, 0, 0);
+                InvokeOnUiThread(eventGen, () =>
+                {
+                    if (slot != null)
+                    {
+                        slot.LoadFailed = true;
+                        slot.ArmedAtZero = false;
+                        if (slot == _back)
+                        {
+                            UpdateSeamlessMode();
+                        }
+                    }
+                });
             }
         }
 
-        protected override void OnResize(EventArgs e)
+        private void InvokeOnUiThread(int eventGen, Action action)
         {
-            base.OnResize(e);
+            WallpaperSurfaceForm host = _surfaceForm;
+            if (host == null) return;
+            try
+            {
+                if (host.IsHandleCreated && !host.IsDisposed)
+                {
+                    host.BeginInvoke((Action)(() =>
+                    {
+                        if (_disposed || host.IsDisposed) return;
+                        if (eventGen != Interlocked.CompareExchange(ref _loadGeneration, 0, 0)) return;
+                        action();
+                    }));
+                }
+            }
+            catch { }
+        }
+
+        private void UpdateSeamlessMode()
+        {
+            if (_front == null || _front.Engine == null || !_metadataReady)
+            {
+                CancelPendingSwapAndRearmBack(false);
+                _seamlessEnabled = false;
+                StopLoopTimer();
+                return;
+            }
+
+            double dur = _front.Engine.GetDuration();
+            bool canPingPong = (_dcompMode && _back != null && _back.Engine != null && !_back.LoadFailed && !double.IsNaN(dur) && !double.IsInfinity(dur) && dur >= 1.5);
+            if (canPingPong)
+            {
+                _seamlessEnabled = true;
+                try { _front.Engine.SetLoop(false); } catch { }
+                try { _back.Engine.SetLoop(false); } catch { }
+                UpdateLoopTimerInterval();
+            }
+            else
+            {
+                CancelPendingSwapAndRearmBack(false);
+                _seamlessEnabled = false;
+                try { _front.Engine.SetLoop(true); } catch { }
+                StopLoopTimer();
+            }
+        }
+
+        private void OnLoopTimerTick(object sender, EventArgs e)
+        {
+            if (_disposed || _front == null || _front.Engine == null)
+            {
+                StopLoopTimer();
+                return;
+            }
+            if (_userPaused || _autoPaused || !_seamlessEnabled || !_metadataReady)
+            {
+                if (_swapState == SwapState.Prestarting || _swapState == SwapState.Crossfading)
+                {
+                    _swapState = SwapState.Idle;
+                    RestoreDCompOpacity();
+                }
+                StopLoopTimer();
+                return;
+            }
+
+            CheckBackSeekFallback();
+
+            if (_swapState == SwapState.Idle)
+            {
+                if (_front.Engine.IsSeeking())
+                {
+                    SetLoopTimerInterval(12);
+                    return;
+                }
+
+                double dur = _front.Engine.GetDuration();
+                double cur = _front.Engine.GetCurrentTime();
+                if (double.IsNaN(dur) || double.IsInfinity(dur) || dur < 1.5 || double.IsNaN(cur) || double.IsInfinity(cur))
+                {
+                    SetLoopTimerInterval(250);
+                    return;
+                }
+
+                double effFadeSec = GetEffectiveFadeSeconds(dur);
+                double triggerLead = effFadeSec > 0.01 ? (effFadeSec + WarmupSec) : 0.045;
+                double rem = dur - cur;
+                double distToTrigger = rem - triggerLead;
+
+                if (rem <= triggerLead || _front.Engine.IsEnded())
+                {
+                    double clampedFadeSec = effFadeSec;
+                    if (rem < clampedFadeSec + WarmupSec)
+                    {
+                        clampedFadeSec = Math.Max(0.0, rem - WarmupSec);
+                    }
+                    BeginPrestart(clampedFadeSec);
+                }
+                else if (distToTrigger <= 0.55)
+                {
+                    SetLoopTimerInterval(12);
+                }
+                else
+                {
+                    int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.40) * 1000.0)));
+                    if (_back != null && _back.SeekPending) nextMs = Math.Min(nextMs, 100);
+                    SetLoopTimerInterval(nextMs);
+                }
+            }
+            else if (_swapState == SwapState.Prestarting)
+            {
+                if (_back == null || _back.Engine == null)
+                {
+                    RestoreDCompOpacity();
+                    _swapState = SwapState.Idle;
+                    UpdateLoopTimerInterval();
+                    return;
+                }
+
+                double elapsedMs = _swapStopwatch.Elapsed.TotalMilliseconds;
+                double backTime = _back.Engine.GetCurrentTime();
+                bool prestartReady = (backTime > 0.025 && elapsedMs >= 35.0)
+                                     || (backTime > 0.001 && elapsedMs >= 42.0)
+                                     || (elapsedMs >= 50.0);
+                if (prestartReady)
+                {
+                    if (_dcompMode)
+                    {
+                        if (_back.BoundSurface == null)
+                            UpdateVideoLayout(_back);
+                        else
+                            BindSlotSurface(_back);
+                    }
+
+                    if (_dcompMode && _activeCrossfadeMs > 10.0)
+                    {
+                        _swapState = SwapState.Crossfading;
+                        _crossfadeStopwatch.Restart();
+                        SetLoopTimerInterval(16);
+                    }
+                    else
+                    {
+                        PerformAtomicSwap(elapsedMs);
+                    }
+                }
+                else
+                {
+                    SetLoopTimerInterval(12);
+                }
+            }
+            else if (_swapState == SwapState.Crossfading)
+            {
+                if (!_dcompMode || _dcompDevice == null || _front == null || _back == null || _front.Effect == null || _back.Effect == null)
+                {
+                    RestoreDCompOpacity();
+                    _swapState = SwapState.Idle;
+                    UpdateLoopTimerInterval();
+                    return;
+                }
+
+                double fadeMs = _crossfadeStopwatch.Elapsed.TotalMilliseconds;
+                double t = (_activeCrossfadeMs > 1.0) ? (fadeMs / _activeCrossfadeMs) : 1.0;
+                if (t >= 1.0)
+                {
+                    PerformAtomicSwap(_swapStopwatch.Elapsed.TotalMilliseconds);
+                }
+                else
+                {
+                    double clamped = t < 0.0 ? 0.0 : t;
+                    float u = (float)(clamped * clamped * (3.0 - 2.0 * clamped));
+                    float opacity = 1.0f - u;
+                    if (opacity < 0.0f) opacity = 0.0f;
+                    if (opacity > 1.0f) opacity = 1.0f;
+                    _front.Effect.SetOpacity(opacity);
+                    _dcompDevice.Commit();
+                    CrossfadeStepsObserved++;
+                    SetLoopTimerInterval(16);
+                }
+            }
+            else if (_swapState == SwapState.RearmPending)
+            {
+                if (_rearmStopwatch.Elapsed.TotalMilliseconds >= 40.0)
+                {
+                    FinishRearm();
+                }
+                else
+                {
+                    SetLoopTimerInterval(16);
+                }
+            }
+        }
+
+        private void CheckBackSeekFallback()
+        {
+            if (_back != null && _back.SeekPending)
+            {
+                double elapsedMs = (Stopwatch.GetTimestamp() - _back.SeekStartTicks) * 1000.0 / Stopwatch.Frequency;
+                if (elapsedMs >= 400.0)
+                {
+                    _back.SeekPending = false;
+                    if (_swapState == SwapState.Idle)
+                    {
+                        try
+                        {
+                            if (_back.Engine != null && !_back.Engine.IsPaused())
+                                _back.Engine.Pause();
+                        }
+                        catch { }
+                        _back.ArmedAtZero = true;
+                    }
+                }
+            }
+        }
+
+        private void BeginPrestart(double effFadeSec)
+        {
+            CheckBackSeekFallback();
+
+            if (_back != null && _back.Engine != null && _back.MetadataReady && _back.ArmedAtZero)
+            {
+                try
+                {
+                    RestoreDCompOpacity();
+                    UpdateVideoLayout(_back);
+                    _back.Engine.SetLoop(false);
+                    _back.Engine.SetAutoPlay(false);
+                    int hr = _back.Engine.Play();
+                    if (hr >= 0)
+                    {
+                        _activeCrossfadeMs = (effFadeSec > 0.01) ? (effFadeSec * 1000.0) : 0.0;
+                        _back.ArmedAtZero = false;
+                        _swapState = SwapState.Prestarting;
+                        _swapStopwatch.Restart();
+                        SetLoopTimerInterval(12);
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            // Safe fallback if back engine is not ready yet
+            try
+            {
+                if (_front != null && _front.Engine != null)
+                {
+                    _front.Engine.SetCurrentTime(0.0);
+                    _front.Engine.Play();
+                }
+            }
+            catch { }
+            _swapState = SwapState.Idle;
+            UpdateLoopTimerInterval();
+        }
+
+        private void PerformAtomicSwap(double elapsedMs)
+        {
+            if (!_dcompMode || _dcompDevice == null || _rootVisual == null || _front == null || _back == null || _front.Visual == null || _back.Visual == null)
+            {
+                RestoreDCompOpacity();
+                _swapState = SwapState.Idle;
+                UpdateLoopTimerInterval();
+                return;
+            }
+
+            // Atomic visual reorder + opacity reset in a single DirectComposition Commit (zero flicker)
+            _rootVisual.RemoveVisual(_front.Visual);
+            _rootVisual.AddVisual(_front.Visual, false, _back.Visual);
+            if (_front.Effect != null) _front.Effect.SetOpacity(1.0f);
+            if (_back.Effect != null) _back.Effect.SetOpacity(1.0f);
+            _dcompDevice.Commit();
+
+            EngineSlot oldFront = _front;
+            _front = _back;
+            _back = oldFront;
+
+            SeamlessSwapCount++;
+            LastSwapElapsedMs = elapsedMs;
+            lock (SwapDurationsMs)
+            {
+                if (SwapDurationsMs.Count < 64) SwapDurationsMs.Add(elapsedMs);
+            }
+
+            _swapState = SwapState.RearmPending;
+            _rearmStopwatch.Restart();
+            SetLoopTimerInterval(16);
+        }
+
+        private void FinishRearm()
+        {
+            if (_back != null && _back.Engine != null)
+            {
+                try
+                {
+                    _back.Engine.Pause();
+                    _back.ArmedAtZero = false;
+                    _back.SeekPending = true;
+                    _back.SeekStartTicks = Stopwatch.GetTimestamp();
+                    _back.Engine.SetCurrentTime(0.0);
+                }
+                catch { }
+            }
+            _swapState = SwapState.Idle;
+            UpdateLoopTimerInterval();
+        }
+
+        private void UpdateLoopTimerInterval()
+        {
+            if (_disposed || _front == null || _front.Engine == null || _userPaused || _autoPaused || !_seamlessEnabled || !_metadataReady)
+            {
+                StopLoopTimer();
+                return;
+            }
+            if (_swapState != SwapState.Idle)
+            {
+                SetLoopTimerInterval(_swapState == SwapState.Prestarting ? 12 : 16);
+                return;
+            }
+
+            double dur = _front.Engine.GetDuration();
+            double cur = _front.Engine.GetCurrentTime();
+            if (double.IsNaN(dur) || double.IsInfinity(dur) || dur < 1.5 || double.IsNaN(cur) || double.IsInfinity(cur))
+            {
+                SetLoopTimerInterval(250);
+                return;
+            }
+
+            double effFadeSec = GetEffectiveFadeSeconds(dur);
+            double triggerLead = effFadeSec > 0.01 ? (effFadeSec + WarmupSec) : 0.045;
+            double rem = dur - cur;
+            double distToTrigger = rem - triggerLead;
+
+            if (distToTrigger <= 0.55)
+            {
+                SetLoopTimerInterval(12);
+            }
+            else
+            {
+                int nextMs = Math.Min(1000, Math.Max(120, (int)((distToTrigger - 0.40) * 1000.0)));
+                if (_back != null && _back.SeekPending) nextMs = Math.Min(nextMs, 100);
+                SetLoopTimerInterval(nextMs);
+            }
+        }
+
+        private void SetLoopTimerInterval(int ms)
+        {
+            if (_loopTimer == null || _disposed) return;
+            if (ms < 1) ms = 1;
+            if (_loopTimer.Interval != ms)
+                _loopTimer.Interval = ms;
+            if (!_loopTimer.Enabled)
+                _loopTimer.Start();
+        }
+
+        private void StopLoopTimer()
+        {
+            if (_loopTimer != null && _loopTimer.Enabled)
+                _loopTimer.Stop();
+        }
+
+        private void OnSurfaceResized(object sender, EventArgs e)
+        {
             UpdateVideoLayout();
         }
 
         public void UpdateVideoLayout()
         {
-            if (_engine == null || _engineEx == null || !_metadataReady) return;
-            uint vw, vh;
-            if (_engine.GetNativeVideoSize(out vw, out vh) == 0 && vw > 0 && vh > 0)
-            {
-                VideoWidth = vw;
-                VideoHeight = vh;
+            UpdateVideoLayout(_front);
+            UpdateVideoLayout(_back);
+        }
 
-                int w = Math.Max(1, ClientSize.Width > 0 ? ClientSize.Width : _monitorRect.Width);
-                int h = Math.Max(1, ClientSize.Height > 0 ? ClientSize.Height : _monitorRect.Height);
+        private void UpdateVideoLayout(EngineSlot slot)
+        {
+            if (slot == null || slot.Engine == null || slot.EngineEx == null || _surfaceForm == null || !slot.MetadataReady) return;
+            uint vw, vh;
+            if (slot.Engine.GetNativeVideoSize(out vw, out vh) == 0 && vw > 0 && vh > 0)
+            {
+                if (slot == _front || VideoWidth == 0 || VideoHeight == 0)
+                {
+                    VideoWidth = vw;
+                    VideoHeight = vh;
+                }
+
+                int w = Math.Max(1, _surfaceForm.ClientSize.Width > 0 ? _surfaceForm.ClientSize.Width : _monitorRect.Width);
+                int h = Math.Max(1, _surfaceForm.ClientSize.Height > 0 ? _surfaceForm.ClientSize.Height : _monitorRect.Height);
 
                 // Cover / Fill crop (center-cropped, zero distortion, zero black bars)
                 double monAspect = (double)w / h;
@@ -669,13 +2277,19 @@ namespace LiteVideoWallpaper
 
                 var dst = new Native.RECT { Left = 0, Top = 0, Right = w, Bottom = h };
                 var border = new Native.MFARGB { rgbRed = 0, rgbGreen = 0, rgbBlue = 0, rgbAlpha = 255 };
-                _engineEx.UpdateVideoStream(ref src, ref dst, ref border);
+                slot.EngineEx.UpdateVideoStream(ref src, ref dst, ref border);
+
+                if (_dcompMode)
+                {
+                    BindSlotSurface(slot);
+                }
             }
         }
 
         public void SetUserPaused(bool paused)
         {
             _userPaused = paused;
+            if (paused) RestoreDCompOpacity();
             ApplyPlaybackState();
         }
 
@@ -683,50 +2297,116 @@ namespace LiteVideoWallpaper
         {
             if (_autoPaused == paused) return;
             _autoPaused = paused;
+            if (paused) RestoreDCompOpacity();
             ApplyPlaybackState();
         }
 
         private void ApplyPlaybackState()
         {
-            if (_engine == null) return;
+            if (_front == null || _front.Engine == null) return;
             bool shouldPause = _userPaused || _autoPaused;
             if (shouldPause)
             {
-                if (!_engine.IsPaused())
+                CancelPendingSwapAndRearmBack(true);
+                StopLoopTimer();
+                bool anyWasPlaying = false;
+                if (!_front.Engine.IsPaused())
                 {
-                    _engine.Pause();
+                    _front.Engine.Pause();
+                    anyWasPlaying = true;
+                }
+                if (_back != null && _back.Engine != null && !_back.Engine.IsPaused())
+                {
+                    _back.Engine.Pause();
+                    anyWasPlaying = true;
+                }
+                if (anyWasPlaying)
+                {
                     try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
                 }
             }
             else
             {
-                if (_engine.IsPaused()) _engine.Play();
+                if (_front.Engine.IsPaused()) _front.Engine.Play();
+                if (_back != null && _back.Engine != null && _swapState == SwapState.Idle && !_back.Engine.IsPaused())
+                {
+                    _back.Engine.Pause();
+                }
+                UpdateLoopTimerInterval();
             }
+        }
+
+        private static void ShutdownSlotEngine(EngineSlot slot)
+        {
+            if (slot == null) return;
+            try
+            {
+                if (slot.Engine != null)
+                {
+                    slot.Engine.Pause();
+                    slot.Engine.Shutdown();
+                    Marshal.ReleaseComObject(slot.Engine);
+                    slot.Engine = null;
+                    slot.EngineEx = null;
+                }
+            }
+            catch { }
+            slot.Notify = null;
+            slot.MetadataReady = false;
+            slot.InitialFramePrimed = false;
+            slot.ArmedAtZero = false;
+            slot.SeekPending = false;
+            slot.LoadFailed = false;
         }
 
         public void ShutdownMedia()
         {
+            _swapState = SwapState.Idle;
+            RestoreDCompOpacity();
+            _seamlessEnabled = false;
             try
             {
-                if (_engine != null)
+                if (_loopTimer != null)
                 {
-                    _engine.Pause();
-                    _engine.Shutdown();
-                    Marshal.ReleaseComObject(_engine);
-                    _engine = null;
-                    _engineEx = null;
+                    _loopTimer.Stop();
+                    _loopTimer.Tick -= OnLoopTimerTick;
+                    _loopTimer.Dispose();
+                    _loopTimer = null;
                 }
             }
             catch { }
+            ShutdownSlotEngine(_front);
+            ShutdownSlotEngine(_back);
+            ReleaseDirectComposition();
             try { if (_dxgiMgr != null) { Marshal.ReleaseComObject(_dxgiMgr); _dxgiMgr = null; } } catch { }
             try { if (_d3dCtxPtr != IntPtr.Zero) { Marshal.Release(_d3dCtxPtr); _d3dCtxPtr = IntPtr.Zero; } } catch { }
             try { if (_d3dDevicePtr != IntPtr.Zero) { Marshal.Release(_d3dDevicePtr); _d3dDevicePtr = IntPtr.Zero; } } catch { }
         }
 
-        protected override void Dispose(bool disposing)
+        public void Close()
         {
             ShutdownMedia();
-            base.Dispose(disposing);
+            if (_surfaceForm != null)
+            {
+                try
+                {
+                    _surfaceForm.SurfaceResized -= OnSurfaceResized;
+                    if (!_surfaceForm.IsDisposed)
+                    {
+                        _surfaceForm.Close();
+                        _surfaceForm.Dispose();
+                    }
+                }
+                catch { }
+                _surfaceForm = null;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Close();
         }
     }
 
@@ -734,20 +2414,32 @@ namespace LiteVideoWallpaper
     {
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string AppName = "LiteVideoWallpaper";
-        private const string DefaultVideo = "";
+        private const double DriftThresholdSeconds = 0.35;
+        private const double DriftCooldownSeconds = 5.0;
 
         private readonly string _configPath;
-        private string _videoPath;
+        private MultiScreenConfigSnapshot _config;
         private bool _pauseOnReaper = true;
         private bool _pauseOnMaximized = true;
-        private bool _primaryOnly = true;
+        private int _loopCrossfadeMs = ConfigStore.DefaultLoopCrossfadeMs;
         private bool _userPaused = false;
         private bool _sessionLocked = false;
         private string _lastStatusText = "初始化中...";
 
+        private List<MonitorInfoItem> _monitors = new List<MonitorInfoItem>();
         private readonly List<WallpaperPlayerForm> _players = new List<WallpaperPlayerForm>();
+        private MultiScreenSettingsForm _settingsForm;
+
         private readonly NotifyIcon _tray;
         private readonly ToolStripMenuItem _miStatus;
+        private readonly ToolStripMenuItem _miSettings;
+        private readonly ToolStripMenuItem _miModeSync;
+        private readonly ToolStripMenuItem _miModeIndep;
+        private readonly ToolStripMenuItem _miPickDefault;
+        private readonly ToolStripMenuItem _miResyncNow;
+        private readonly ToolStripMenuItem _miPerScreenRoot;
+        private readonly ToolStripMenuItem _miCrossfadeRoot;
+        private readonly List<ToolStripMenuItem> _miCrossfadeItems = new List<ToolStripMenuItem>();
         private readonly ToolStripMenuItem _miPause;
         private readonly ToolStripMenuItem _miPrimaryOnly;
         private readonly ToolStripMenuItem _miPauseReaper;
@@ -797,16 +2489,38 @@ namespace LiteVideoWallpaper
             LoadConfig();
 
             _miStatus = new ToolStripMenuItem("状态: 启动中...") { Enabled = false };
+            _miSettings = new ToolStripMenuItem("多屏壁纸设置...", null, (s, e) => OpenSettingsDialog());
+            try
+            {
+                _miSettings.Font = new Font(_miSettings.Font, FontStyle.Bold);
+            }
+            catch { }
+
+            _miModeSync = new ToolStripMenuItem("同步模式 (所有启用屏同步播放)", null, (s, e) => SwitchMode(WallpaperMode.Sync));
+            _miModeIndep = new ToolStripMenuItem("分屏独立模式 (每屏自定义壁纸)", null, (s, e) => SwitchMode(WallpaperMode.Independent));
+            _miPickDefault = new ToolStripMenuItem("更换同步/默认壁纸...", null, (s, e) => PickDefaultVideo());
+            _miResyncNow = new ToolStripMenuItem("立即同步各屏进度", null, (s, e) => ResyncAllPlayers());
+            _miPerScreenRoot = new ToolStripMenuItem("各屏幕快捷设置");
+            _miPerScreenRoot.DropDownOpening += (s, e) => PopulatePerScreenSubmenu();
+
+            _miCrossfadeRoot = new ToolStripMenuItem("循环首尾叠化");
+            AddCrossfadeMenuOption("关闭 (无缝直切)", 0);
+            AddCrossfadeMenuOption("快速 (0.5 秒)", 500);
+            AddCrossfadeMenuOption("柔和 (1.0 秒)", 1000);
+            AddCrossfadeMenuOption("自然 (1.5 秒 · 推荐)", 1500);
+            AddCrossfadeMenuOption("舒缓 (2.0 秒)", 2000);
+            AddCrossfadeMenuOption("极缓 (3.0 秒)", 3000);
+
             _miPause = new ToolStripMenuItem("暂停播放", null, (s, e) => ToggleUserPause());
-            var miPick = new ToolStripMenuItem("更换视频文件...", null, (s, e) => PickVideo());
             var miReload = new ToolStripMenuItem("重新挂载桌面壁纸", null, (s, e) => RebuildPlayers());
+
             _miPrimaryOnly = new ToolStripMenuItem("仅主显示器播放 (省电/跳过虚拟屏)", null, (s, e) =>
             {
-                _primaryOnly = !_primaryOnly;
-                _miPrimaryOnly.Checked = _primaryOnly;
+                _config.PrimaryOnly = !_config.PrimaryOnly;
                 SaveConfig();
+                SyncMenuChecks();
                 RebuildPlayers();
-            }) { Checked = _primaryOnly };
+            });
 
             _miPauseReaper = new ToolStripMenuItem("REAPER 运行时自动暂停 (护航录音)", null, (s, e) =>
             {
@@ -832,8 +2546,16 @@ namespace LiteVideoWallpaper
             {
                 _miStatus,
                 new ToolStripSeparator(),
+                _miSettings,
+                new ToolStripSeparator(),
+                _miModeSync,
+                _miModeIndep,
+                _miPickDefault,
+                _miResyncNow,
+                _miPerScreenRoot,
+                _miCrossfadeRoot,
+                new ToolStripSeparator(),
                 _miPause,
-                miPick,
                 miReload,
                 new ToolStripSeparator(),
                 _miPrimaryOnly,
@@ -844,19 +2566,24 @@ namespace LiteVideoWallpaper
                 miExit
             });
 
+            SyncMenuChecks();
+
             _tray = new NotifyIcon
             {
                 Icon = CreateTrayIcon(),
-                Text = "LiteVideoWallpaper (低占用硬件视频壁纸)",
+                Text = "LiteVideoWallpaper (低占用多屏硬件视频壁纸)",
                 ContextMenuStrip = menu,
                 Visible = true
             };
             _tray.DoubleClick += (s, e) => ToggleUserPause();
 
             _msgWin = new MessageWindow(this);
-            if (string.IsNullOrEmpty(_videoPath) || !File.Exists(_videoPath))
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+
+            if (!HasAnyValidVideoConfigured())
             {
-                PickVideo();
+                PickDefaultVideo();
             }
             RebuildPlayers();
 
@@ -880,21 +2607,33 @@ namespace LiteVideoWallpaper
             }
         }
 
+        private void AddCrossfadeMenuOption(string label, int ms)
+        {
+            int capturedMs = ms;
+            var item = new ToolStripMenuItem(label, null, (s, e) => SetLoopCrossfadeMs(capturedMs));
+            item.Tag = capturedMs;
+            _miCrossfadeItems.Add(item);
+            _miCrossfadeRoot.DropDownItems.Add(item);
+        }
+
+        private void SetLoopCrossfadeMs(int ms)
+        {
+            _loopCrossfadeMs = ConfigStore.ClampLoopCrossfadeMs(ms);
+            SaveConfig();
+            SyncMenuChecks();
+            foreach (var p in _players)
+            {
+                p.SetLoopCrossfadeMs(_loopCrossfadeMs);
+            }
+        }
+
         private void LoadConfig()
         {
-            _videoPath = DefaultVideo;
-            if (!File.Exists(_configPath)) { SaveConfig(); return; }
-            foreach (var raw in File.ReadAllLines(_configPath, Encoding.UTF8))
+            bool existed;
+            ConfigStore.Load(_configPath, out _config, out _pauseOnReaper, out _pauseOnMaximized, out _loopCrossfadeMs, out existed);
+            if (!existed)
             {
-                var line = raw.Trim();
-                int eq = line.IndexOf('=');
-                if (eq <= 0) continue;
-                string k = line.Substring(0, eq).Trim();
-                string v = line.Substring(eq + 1).Trim();
-                if (k == "video" && !string.IsNullOrEmpty(v)) _videoPath = v;
-                else if (k == "pause_on_reaper") _pauseOnReaper = (v != "0");
-                else if (k == "pause_on_maximized") _pauseOnMaximized = (v != "0");
-                else if (k == "primary_only") _primaryOnly = (v != "0");
+                SaveConfig();
             }
         }
 
@@ -902,15 +2641,223 @@ namespace LiteVideoWallpaper
         {
             try
             {
-                File.WriteAllLines(_configPath, new[]
-                {
-                    "video=" + _videoPath,
-                    "pause_on_reaper=" + (_pauseOnReaper ? "1" : "0"),
-                    "pause_on_maximized=" + (_pauseOnMaximized ? "1" : "0"),
-                    "primary_only=" + (_primaryOnly ? "1" : "0")
-                }, Encoding.UTF8);
+                ConfigStore.Save(_configPath, _config, _pauseOnReaper, _pauseOnMaximized, _loopCrossfadeMs);
             }
             catch { }
+        }
+
+        private void EnsureMonitorConfigEntries(IList<MonitorInfoItem> monitors)
+        {
+            if (monitors == null) return;
+            foreach (var m in monitors)
+            {
+                if (m == null || string.IsNullOrEmpty(m.DeviceName)) continue;
+                if (!_config.Monitors.ContainsKey(m.DeviceName))
+                {
+                    _config.Monitors[m.DeviceName] = new MonitorConfigEntry
+                    {
+                        DeviceName = m.DeviceName,
+                        Enabled = true,
+                        VideoPath = ""
+                    };
+                }
+            }
+        }
+
+        private bool HasAnyValidVideoConfigured()
+        {
+            if (!string.IsNullOrEmpty(_config.SyncVideoPath) && File.Exists(_config.SyncVideoPath))
+                return true;
+            foreach (var kv in _config.Monitors)
+            {
+                if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.VideoPath) && File.Exists(kv.Value.VideoPath))
+                    return true;
+            }
+            return false;
+        }
+
+        private void SyncMenuChecks()
+        {
+            _miModeSync.Checked = (_config.Mode == WallpaperMode.Sync);
+            _miModeIndep.Checked = (_config.Mode == WallpaperMode.Independent);
+            _miPrimaryOnly.Checked = _config.PrimaryOnly;
+            _miResyncNow.Enabled = (_config.Mode == WallpaperMode.Sync);
+            foreach (var item in _miCrossfadeItems)
+            {
+                int val = (item.Tag is int) ? (int)item.Tag : -1;
+                item.Checked = (val == _loopCrossfadeMs);
+            }
+        }
+
+        private void OpenSettingsDialog()
+        {
+            if (_settingsForm != null && !_settingsForm.IsDisposed)
+            {
+                if (_settingsForm.WindowState == FormWindowState.Minimized)
+                    _settingsForm.WindowState = FormWindowState.Normal;
+                _settingsForm.BringToFront();
+                _settingsForm.Activate();
+                return;
+            }
+
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+
+            _settingsForm = new MultiScreenSettingsForm(
+                _monitors,
+                _config.Clone(),
+                ApplySettingsFromDialog,
+                ResyncAllPlayers,
+                RefreshMonitorsForDialog);
+
+            _settingsForm.FormClosed += (s, e) => { _settingsForm = null; };
+            _settingsForm.Show();
+            _settingsForm.BringToFront();
+            _settingsForm.Activate();
+        }
+
+        private IList<MonitorInfoItem> RefreshMonitorsForDialog()
+        {
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+            return _monitors;
+        }
+
+        private void ApplySettingsFromDialog(MultiScreenConfigSnapshot updated)
+        {
+            if (updated == null) return;
+            _config = updated.Clone();
+            EnsureMonitorConfigEntries(_monitors);
+            SaveConfig();
+            SyncMenuChecks();
+            RebuildPlayers();
+        }
+
+        private void SwitchMode(WallpaperMode mode)
+        {
+            _config.Mode = mode;
+            // Automatically clear primary_only when user explicitly chooses multi-screen sync/independent mode
+            _config.PrimaryOnly = false;
+            SaveConfig();
+            SyncMenuChecks();
+            RebuildPlayers();
+        }
+
+        private void PopulatePerScreenSubmenu()
+        {
+            _miPerScreenRoot.DropDownItems.Clear();
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+
+            if (_monitors.Count == 0)
+            {
+                _miPerScreenRoot.DropDownItems.Add(new ToolStripMenuItem("未检测到显示器") { Enabled = false });
+                return;
+            }
+
+            foreach (var mon in _monitors)
+            {
+                MonitorInfoItem m = mon;
+                MonitorConfigEntry entry = GetMonitorEntry(m.DeviceName);
+                bool effectiveEnabled = entry.Enabled && (!_config.PrimaryOnly || m.IsPrimary);
+
+                string header = string.Format("{0} [{1}]", m.DisplayLabel, effectiveEnabled ? "已启用" : "已关闭");
+                var monMenu = new ToolStripMenuItem(header);
+
+                string effectiveVideo = ResolveVideoPathForMonitor(m.DeviceName);
+                string vidLabel;
+                if (_config.Mode == WallpaperMode.Independent && !string.IsNullOrEmpty(entry.VideoPath))
+                {
+                    vidLabel = "独立壁纸: " + Path.GetFileName(entry.VideoPath);
+                }
+                else if (!string.IsNullOrEmpty(effectiveVideo))
+                {
+                    vidLabel = "跟随默认: " + Path.GetFileName(effectiveVideo);
+                }
+                else
+                {
+                    vidLabel = "当前未选择视频";
+                }
+                monMenu.DropDownItems.Add(new ToolStripMenuItem(vidLabel) { Enabled = false });
+                if (!string.IsNullOrEmpty(m.FriendlyName))
+                {
+                    monMenu.DropDownItems.Add(new ToolStripMenuItem("设备: " + m.FriendlyName) { Enabled = false });
+                }
+                monMenu.DropDownItems.Add(new ToolStripSeparator());
+
+                var miEnable = new ToolStripMenuItem("启用此屏幕动态壁纸", null, (s, e) =>
+                {
+                    MonitorConfigEntry cur = GetMonitorEntry(m.DeviceName);
+                    bool nextEnabled = !(cur.Enabled && (!_config.PrimaryOnly || m.IsPrimary));
+                    cur.Enabled = nextEnabled;
+                    if (nextEnabled && !m.IsPrimary)
+                    {
+                        _config.PrimaryOnly = false;
+                    }
+                    SaveConfig();
+                    SyncMenuChecks();
+                    RebuildPlayers();
+                }) { Checked = effectiveEnabled };
+
+                var miPick = new ToolStripMenuItem("选择此屏幕独立视频...", null, (s, e) =>
+                {
+                    string picked = ShowVideoOpenDialog("为 " + m.DisplayLabel + " 选择动态壁纸视频");
+                    if (!string.IsNullOrEmpty(picked))
+                    {
+                        MonitorConfigEntry cur = GetMonitorEntry(m.DeviceName);
+                        cur.VideoPath = picked;
+                        cur.Enabled = true;
+                        _config.Mode = WallpaperMode.Independent;
+                        if (!m.IsPrimary) _config.PrimaryOnly = false;
+                        SaveConfig();
+                        SyncMenuChecks();
+                        RebuildPlayers();
+                    }
+                });
+
+                var miFollowDefault = new ToolStripMenuItem("跟随同步/默认壁纸", null, (s, e) =>
+                {
+                    MonitorConfigEntry cur = GetMonitorEntry(m.DeviceName);
+                    cur.VideoPath = "";
+                    SaveConfig();
+                    RebuildPlayers();
+                }) { Enabled = !string.IsNullOrEmpty(entry.VideoPath) };
+
+                monMenu.DropDownItems.Add(miEnable);
+                monMenu.DropDownItems.Add(miPick);
+                monMenu.DropDownItems.Add(miFollowDefault);
+
+                _miPerScreenRoot.DropDownItems.Add(monMenu);
+            }
+        }
+
+        private MonitorConfigEntry GetMonitorEntry(string deviceName)
+        {
+            MonitorConfigEntry entry;
+            if (!_config.Monitors.TryGetValue(deviceName, out entry) || entry == null)
+            {
+                entry = new MonitorConfigEntry
+                {
+                    DeviceName = deviceName,
+                    Enabled = true,
+                    VideoPath = ""
+                };
+                _config.Monitors[deviceName] = entry;
+            }
+            return entry;
+        }
+
+        private string ResolveVideoPathForMonitor(string deviceName)
+        {
+            if (_config.Mode == WallpaperMode.Independent)
+            {
+                MonitorConfigEntry entry;
+                if (_config.Monitors.TryGetValue(deviceName, out entry) && entry != null && !string.IsNullOrEmpty(entry.VideoPath))
+                {
+                    return entry.VideoPath;
+                }
+            }
+            return _config.SyncVideoPath ?? "";
         }
 
         private static bool IsAutostartEnabled()
@@ -950,30 +2897,166 @@ namespace LiteVideoWallpaper
             _userPaused = !_userPaused;
             _miPause.Text = _userPaused ? "继续播放" : "暂停播放";
             foreach (var p in _players) p.SetUserPaused(_userPaused);
+            if (!_userPaused && _config.Mode == WallpaperMode.Sync)
+            {
+                ResyncAllPlayers();
+            }
             EvaluateAutoPause();
         }
 
-        private void PickVideo()
+        private static string ShowVideoOpenDialog(string title)
         {
             using (var dlg = new OpenFileDialog
             {
-                Title = "选择动态壁纸视频文件",
+                Title = title,
                 Filter = "视频文件 (*.mp4;*.mkv;*.mov;*.webm;*.wmv)|*.mp4;*.mkv;*.mov;*.webm;*.wmv|所有文件 (*.*)|*.*"
             })
             {
                 if (dlg.ShowDialog() == DialogResult.OK)
                 {
-                    _videoPath = dlg.FileName;
-                    SaveConfig();
-                    foreach (var p in _players) p.LoadVideo(_videoPath);
+                    return dlg.FileName;
                 }
             }
+            return null;
+        }
+
+        private void PickDefaultVideo()
+        {
+            string picked = ShowVideoOpenDialog("选择同步/默认动态壁纸视频文件");
+            if (string.IsNullOrEmpty(picked)) return;
+
+            _config.SyncVideoPath = picked;
+            SaveConfig();
+
+            if (_players.Count == 0)
+            {
+                RebuildPlayers();
+                return;
+            }
+
+            bool anyReloaded = false;
+            foreach (var p in _players)
+            {
+                string expected = ResolveVideoPathForMonitor(p.DeviceName);
+                if (!StringComparer.OrdinalIgnoreCase.Equals(p.VideoPath, expected) || _config.Mode == WallpaperMode.Sync)
+                {
+                    p.LoadVideo(expected);
+                    anyReloaded = true;
+                }
+            }
+            if (anyReloaded && _config.Mode == WallpaperMode.Sync)
+            {
+                ResyncAllPlayers();
+            }
+            EvaluateAutoPause();
         }
 
         private void OnSessionLockChanged(bool locked)
         {
             _sessionLocked = locked;
             EvaluateAutoPause();
+            if (!locked && _config.Mode == WallpaperMode.Sync)
+            {
+                ResyncAllPlayers();
+            }
+        }
+
+        public void ResyncAllPlayers()
+        {
+            if (_players.Count <= 1) return;
+
+            WallpaperPlayerForm refPlayer = FindReferencePlayer(null);
+            if (refPlayer == null) return;
+
+            double targetTime = refPlayer.CurrentTime;
+            if (double.IsNaN(targetTime) || double.IsInfinity(targetTime) || targetTime < 0)
+                targetTime = 0.0;
+
+            DateTime now = DateTime.UtcNow;
+            foreach (var p in _players)
+            {
+                if (p == refPlayer || !p.IsMetadataReady) continue;
+                if (_config.Mode == WallpaperMode.Sync ||
+                    StringComparer.OrdinalIgnoreCase.Equals(p.VideoPath, refPlayer.VideoPath))
+                {
+                    p.SeekTo(targetTime);
+                    p.LastDriftSyncUtc = now;
+                }
+            }
+        }
+
+        private WallpaperPlayerForm FindReferencePlayer(WallpaperPlayerForm exclude)
+        {
+            WallpaperPlayerForm fallbackActive = null;
+            WallpaperPlayerForm fallbackReady = null;
+
+            foreach (var p in _players)
+            {
+                if (p == exclude || !p.IsMetadataReady) continue;
+                if (p.IsActivelyPlaying)
+                {
+                    if (p.IsPrimaryMonitor) return p;
+                    if (fallbackActive == null) fallbackActive = p;
+                }
+                else
+                {
+                    if (fallbackReady == null || p.IsPrimaryMonitor) fallbackReady = p;
+                }
+            }
+            return fallbackActive ?? fallbackReady;
+        }
+
+        private void OnPlayerMetadataReady(WallpaperPlayerForm readyPlayer)
+        {
+            if (readyPlayer == null || _config.Mode != WallpaperMode.Sync) return;
+
+            WallpaperPlayerForm sibling = FindActiveSibling(readyPlayer);
+            if (sibling != null)
+            {
+                double t = sibling.CurrentTime;
+                if (!double.IsNaN(t) && !double.IsInfinity(t) && t >= 0)
+                {
+                    readyPlayer.SeekTo(t);
+                    readyPlayer.LastDriftSyncUtc = DateTime.UtcNow;
+                }
+            }
+        }
+
+        private WallpaperPlayerForm FindActiveSibling(WallpaperPlayerForm target)
+        {
+            WallpaperPlayerForm fallback = null;
+            foreach (var p in _players)
+            {
+                if (p == target || !p.IsActivelyPlaying) continue;
+                if (!StringComparer.OrdinalIgnoreCase.Equals(p.VideoPath, target.VideoPath)) continue;
+                if (p.IsPrimaryMonitor) return p;
+                if (fallback == null) fallback = p;
+            }
+            return fallback;
+        }
+
+        private static bool IsNearLoopBoundary(double time, double duration, double margin)
+        {
+            if (double.IsNaN(time) || double.IsInfinity(time)) return true;
+            if (time < margin) return true;
+            if (duration > 0.1 && !double.IsNaN(duration) && !double.IsInfinity(duration))
+            {
+                if (duration - time < margin) return true;
+            }
+            return false;
+        }
+
+        private static double ComputeCircularDrift(double t1, double t2, double duration)
+        {
+            if (double.IsNaN(t1) || double.IsNaN(t2) || double.IsInfinity(t1) || double.IsInfinity(t2))
+                return 0.0;
+            double diff = Math.Abs(t1 - t2);
+            if (duration > 0.5 && !double.IsNaN(duration) && !double.IsInfinity(duration))
+            {
+                double wrapDiff = Math.Abs(duration - diff);
+                if (wrapDiff < diff) diff = wrapDiff;
+            }
+            return diff;
         }
 
         private static void ResolveDesktopHandles(out IntPtr progman, out IntPtr defView, out IntPtr workerW, out bool isWin11Raised)
@@ -1020,42 +3103,73 @@ namespace LiteVideoWallpaper
         {
             foreach (var p in _players)
             {
-                try { p.ShutdownMedia(); p.Close(); p.Dispose(); } catch { }
+                try
+                {
+                    p.MetadataReady -= OnPlayerMetadataReady;
+                    p.ShutdownMedia();
+                    p.Close();
+                    p.Dispose();
+                }
+                catch { }
             }
             _players.Clear();
-
-            var allMonitors = new List<Native.RECT>();
-            var targetMonitors = new List<Native.RECT>();
-            Native.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr hdc, ref Native.RECT rc, IntPtr data) =>
-            {
-                allMonitors.Add(rc);
-                var mi = new Native.MONITORINFO { cbSize = Marshal.SizeOf(typeof(Native.MONITORINFO)) };
-                bool isPrimary = Native.GetMonitorInfo(hMon, ref mi) && ((mi.dwFlags & Native.MONITORINFOF_PRIMARY) != 0);
-                if (!_primaryOnly || isPrimary) targetMonitors.Add(rc);
-                return true;
-            }, IntPtr.Zero);
-
-            if (allMonitors.Count == 0) return;
-            if (targetMonitors.Count == 0) targetMonitors.Add(allMonitors[0]);
-
-            int virtLeft = int.MaxValue, virtTop = int.MaxValue;
-            foreach (var m in allMonitors)
-            {
-                if (m.Left < virtLeft) virtLeft = m.Left;
-                if (m.Top < virtTop) virtTop = m.Top;
-            }
 
             IntPtr progman, defView, workerW;
             bool isWin11Raised;
             ResolveDesktopHandles(out progman, out defView, out workerW, out isWin11Raised);
 
+            // Restore static wallpaper on any monitor that was disabled or moved
+            if (progman != IntPtr.Zero) Native.InvalidateRect(progman, IntPtr.Zero, true);
+            if (!isWin11Raised && workerW != IntPtr.Zero) Native.InvalidateRect(workerW, IntPtr.Zero, true);
+
+            _monitors = MonitorEnumerator.GetMonitors();
+            EnsureMonitorConfigEntries(_monitors);
+            if (_monitors.Count == 0)
+            {
+                EvaluateAutoPause();
+                return;
+            }
+
+            int virtLeft = int.MaxValue, virtTop = int.MaxValue;
+            foreach (var m in _monitors)
+            {
+                if (m.Bounds.Left < virtLeft) virtLeft = m.Bounds.Left;
+                if (m.Bounds.Top < virtTop) virtTop = m.Bounds.Top;
+            }
+
+            var targetMonitors = new List<MonitorInfoItem>();
+            foreach (var m in _monitors)
+            {
+                if (_config.PrimaryOnly && !m.IsPrimary) continue;
+                MonitorConfigEntry entry = GetMonitorEntry(m.DeviceName);
+                if (!entry.Enabled) continue;
+                string vid = ResolveVideoPathForMonitor(m.DeviceName);
+                if (string.IsNullOrEmpty(vid) || !File.Exists(vid)) continue;
+                targetMonitors.Add(m);
+            }
+
             foreach (var m in targetMonitors)
             {
-                var form = new WallpaperPlayerForm(m, _videoPath, true);
-                form.InitAndAttach(progman, defView, workerW, isWin11Raised, virtLeft, virtTop);
+                string vid = ResolveVideoPathForMonitor(m.DeviceName);
+                var form = new WallpaperPlayerForm(m.Bounds, m.DeviceName, m.IsPrimary, vid, true);
+                form.SetLoopCrossfadeMs(_loopCrossfadeMs);
+                form.MetadataReady += OnPlayerMetadataReady;
+                if (!form.InitAndAttach(progman, defView, workerW, isWin11Raised, virtLeft, virtTop))
+                {
+                    try
+                    {
+                        form.MetadataReady -= OnPlayerMetadataReady;
+                        form.ShutdownMedia();
+                        form.Close();
+                        form.Dispose();
+                    }
+                    catch { }
+                    continue;
+                }
                 form.SetUserPaused(_userPaused);
                 _players.Add(form);
             }
+
             EvaluateAutoPause();
         }
 
@@ -1070,6 +3184,7 @@ namespace LiteVideoWallpaper
                 try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
             }
 
+            DateTime now = DateTime.UtcNow;
             bool globalPause = _sessionLocked || reaperRunning;
             int occludedCount = 0;
             if (globalPause)
@@ -1083,7 +3198,19 @@ namespace LiteVideoWallpaper
                 {
                     bool occ = (i < occluded.Length) && occluded[i];
                     if (occ) occludedCount++;
+                    bool wasAutoPaused = _players[i].IsAutoPaused;
                     _players[i].SetAutoPaused(occ);
+
+                    // When a monitor un-occludes in Sync mode, immediately align it to an active sibling
+                    if (wasAutoPaused && !occ && !_userPaused && _config.Mode == WallpaperMode.Sync && _players[i].IsMetadataReady)
+                    {
+                        WallpaperPlayerForm sibling = FindActiveSibling(_players[i]);
+                        if (sibling != null)
+                        {
+                            _players[i].SeekTo(sibling.CurrentTime);
+                            _players[i].LastDriftSyncUtc = now;
+                        }
+                    }
                 }
             }
             else
@@ -1091,13 +3218,59 @@ namespace LiteVideoWallpaper
                 foreach (var p in _players) p.SetAutoPaused(false);
             }
 
+            // Mild drift calibration in Sync mode across actively playing monitors
+            if (!globalPause && !_userPaused && _config.Mode == WallpaperMode.Sync && _players.Count > 1)
+            {
+                double boundaryGuard = Math.Max(0.8, (_loopCrossfadeMs / 1000.0) + 0.6);
+                WallpaperPlayerForm refPlayer = FindReferencePlayer(null);
+                if (refPlayer != null && refPlayer.IsActivelyPlaying)
+                {
+                    double refTime = refPlayer.CurrentTime;
+                    double refDur = refPlayer.Duration;
+                    if (!IsNearLoopBoundary(refTime, refDur, boundaryGuard))
+                    {
+                        foreach (var p in _players)
+                        {
+                            if (p == refPlayer || !p.IsActivelyPlaying) continue;
+                            if (!StringComparer.OrdinalIgnoreCase.Equals(p.VideoPath, refPlayer.VideoPath)) continue;
+                            if ((now - p.LastDriftSyncUtc).TotalSeconds < DriftCooldownSeconds) continue;
+
+                            double pTime = p.CurrentTime;
+                            double pDur = p.Duration;
+                            if (IsNearLoopBoundary(pTime, pDur > 0.1 ? pDur : refDur, boundaryGuard)) continue;
+
+                            double drift = ComputeCircularDrift(pTime, refTime, refDur);
+                            if (drift > DriftThresholdSeconds)
+                            {
+                                p.SeekTo(refTime);
+                                p.LastDriftSyncUtc = now;
+                            }
+                        }
+                    }
+                }
+            }
+
+            int totalMonitors = _monitors != null ? _monitors.Count : _players.Count;
+            int activePlaying = 0;
+            foreach (var p in _players)
+            {
+                if (!p.IsAutoPaused && !_userPaused) activePlaying++;
+            }
             bool allOccluded = (_players.Count > 0 && occludedCount == _players.Count);
+            string modeLabel = (_config.Mode == WallpaperMode.Independent) ? "分屏独立" : "同步模式";
+
             string status;
-            if (_userPaused) status = "状态: 已手动暂停 (0% GPU)";
+            if (_players.Count == 0)
+            {
+                status = HasAnyValidVideoConfigured()
+                    ? string.Format("状态: 未启用任何屏幕 (0/{0} 屏)", totalMonitors)
+                    : "状态: 未选择视频文件";
+            }
+            else if (_userPaused) status = "状态: 已手动暂停 (0% GPU)";
             else if (_sessionLocked) status = "状态: 锁屏已暂停 (0% GPU)";
             else if (reaperRunning) status = "状态: REAPER 录音保护暂停 (0% GPU)";
             else if (allOccluded) status = "状态: 窗口最大化自动暂停 (0% GPU)";
-            else status = "状态: 硬件解码播放中 (" + Path.GetFileName(_videoPath) + ")";
+            else status = string.Format("状态: 播放中 ({0}/{1} 屏 · {2})", activePlaying, Math.Max(totalMonitors, _players.Count), modeLabel);
 
             if (status != _lastStatusText)
             {
@@ -1148,12 +3321,7 @@ namespace LiteVideoWallpaper
                 for (int i = 0; i < count; i++)
                 {
                     if (occluded[i]) continue;
-                    var m = _players[i].MonitorRect;
-                    int cx = (r.Left + r.Right) / 2;
-                    int cy = (r.Top + r.Bottom) / 2;
-                    bool centerOnMon = (cx >= m.Left && cx < m.Right && cy >= m.Top && cy < m.Bottom);
-                    bool coversMon = (r.Width >= m.Width - 8 && r.Height >= m.Height - 56 && r.Left <= m.Left + 8 && r.Top <= m.Top + 8);
-                    if ((isMax && centerOnMon) || coversMon)
+                    if (IsMonitorOccludedByWindow(_players[i].MonitorRect, r, isMax))
                     {
                         occluded[i] = true;
                         remaining--;
@@ -1165,15 +3333,41 @@ namespace LiteVideoWallpaper
             return occluded;
         }
 
+        internal static bool IsMonitorOccludedByWindow(Native.RECT m, Native.RECT r, bool isMaximized)
+        {
+            int cx = (r.Left + r.Right) / 2;
+            int cy = (r.Top + r.Bottom) / 2;
+            bool centerOnMon = (cx >= m.Left && cx < m.Right && cy >= m.Top && cy < m.Bottom);
+            bool coversMon = (r.Left <= m.Left + 8
+                && r.Top <= m.Top + 8
+                && r.Right >= m.Right - 8
+                && r.Bottom >= m.Bottom - 56
+                && r.Width >= m.Width - 8
+                && r.Height >= m.Height - 56);
+            return (isMaximized && centerOnMon) || coversMon;
+        }
+
         private void ExitApp()
         {
             _guardTimer.Stop();
+            if (_settingsForm != null && !_settingsForm.IsDisposed)
+            {
+                try { _settingsForm.Close(); _settingsForm.Dispose(); } catch { }
+                _settingsForm = null;
+            }
             _tray.Visible = false;
             _tray.Dispose();
             _msgWin.Dispose();
             foreach (var p in _players)
             {
-                try { p.ShutdownMedia(); p.Close(); p.Dispose(); } catch { }
+                try
+                {
+                    p.MetadataReady -= OnPlayerMetadataReady;
+                    p.ShutdownMedia();
+                    p.Close();
+                    p.Dispose();
+                }
+                catch { }
             }
             _players.Clear();
             // Repaint Progman cleanly without altering the user's static wallpaper setting
@@ -1198,6 +3392,16 @@ namespace LiteVideoWallpaper
                 if (args.Length > 0 && args[0] == "--selftest")
                 {
                     return RunSelfTest(args.Length > 1 ? args[1] : "");
+                }
+                if (args.Length > 0 && args[0] == "--selftest-multi")
+                {
+                    string v1 = args.Length > 1 ? args[1] : "";
+                    string v2 = args.Length > 2 ? args[2] : "";
+                    return RunSelfTestMulti(v1, v2);
+                }
+                if (args.Length > 0 && args[0] == "--selftest-loop")
+                {
+                    return RunSelfTestLoop(args.Length > 1 ? args[1] : "");
                 }
 
                 bool createdNew;
@@ -1267,6 +3471,266 @@ namespace LiteVideoWallpaper
             f.Close();
             f.Dispose();
             return (t1 > t0 && pausedOk) ? 0 : 3;
+        }
+
+        private static void PumpMs(int ms)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < ms)
+            {
+                Application.DoEvents();
+                Thread.Sleep(20);
+            }
+        }
+
+        private static int RunSelfTestMulti(string video1, string video2)
+        {
+            if (string.IsNullOrEmpty(video1) || !File.Exists(video1))
+            {
+                Console.Error.WriteLine("Usage: LiteVideoWallpaper.exe --selftest-multi <video1> [video2]");
+                return 1;
+            }
+            string secondVideo = (!string.IsNullOrEmpty(video2) && File.Exists(video2)) ? video2 : video1;
+
+            // 1. Verify monitor enumeration & negative-coordinate multi-screen occlusion logic
+            var detectedMonitors = MonitorEnumerator.GetMonitors();
+            bool monitorEnumOk = detectedMonitors.Count > 0;
+
+            var leftMon = new Native.RECT { Left = -3840, Top = 0, Right = 0, Bottom = 2160 };
+            var centerMon = new Native.RECT { Left = 0, Top = 0, Right = 3840, Bottom = 2160 };
+            var rightMon = new Native.RECT { Left = 3840, Top = 0, Right = 7680, Bottom = 2160 };
+            var leftFullWin = new Native.RECT { Left = -3840, Top = 0, Right = 0, Bottom = 2160 };
+            var spanLeftCenterWin = new Native.RECT { Left = -3840, Top = 0, Right = 3840, Bottom = 2160 };
+            bool occlusionLogicOk = AppController.IsMonitorOccludedByWindow(leftMon, leftFullWin, false)
+                && !AppController.IsMonitorOccludedByWindow(centerMon, leftFullWin, false)
+                && !AppController.IsMonitorOccludedByWindow(rightMon, leftFullWin, false)
+                && AppController.IsMonitorOccludedByWindow(leftMon, spanLeftCenterWin, false)
+                && AppController.IsMonitorOccludedByWindow(centerMon, spanLeftCenterWin, false)
+                && !AppController.IsMonitorOccludedByWindow(rightMon, spanLeftCenterWin, false);
+
+            // 2. Verify config persistence round-trip on temp file
+            string tempCfg = Path.Combine(Path.GetTempPath(), "LiteVideoWallpaper_cfgtest_" + Guid.NewGuid().ToString("N") + ".txt");
+            bool configRoundTripOk = false;
+            try
+            {
+                var orig = new MultiScreenConfigSnapshot
+                {
+                    Mode = WallpaperMode.Independent,
+                    PrimaryOnly = false,
+                    SyncVideoPath = video1
+                };
+                orig.Monitors[@"\\.\DISPLAY1"] = new MonitorConfigEntry { DeviceName = @"\\.\DISPLAY1", Enabled = true, VideoPath = "" };
+                orig.Monitors[@"\\.\DISPLAY2"] = new MonitorConfigEntry { DeviceName = @"\\.\DISPLAY2", Enabled = false, VideoPath = secondVideo };
+
+                ConfigStore.Save(tempCfg, orig, true, false, 2000);
+
+                MultiScreenConfigSnapshot loaded;
+                bool rReaper, rMax, existed;
+                int rCrossfadeMs;
+                ConfigStore.Load(tempCfg, out loaded, out rReaper, out rMax, out rCrossfadeMs, out existed);
+
+                MonitorConfigEntry m1, m2;
+                configRoundTripOk = existed
+                    && loaded.Mode == WallpaperMode.Independent
+                    && !loaded.PrimaryOnly
+                    && StringComparer.OrdinalIgnoreCase.Equals(loaded.SyncVideoPath, video1)
+                    && rReaper
+                    && !rMax
+                    && rCrossfadeMs == 2000
+                    && loaded.Monitors.TryGetValue(@"\\.\DISPLAY1", out m1) && m1.Enabled && string.IsNullOrEmpty(m1.VideoPath)
+                    && loaded.Monitors.TryGetValue(@"\\.\DISPLAY2", out m2) && !m2.Enabled && StringComparer.OrdinalIgnoreCase.Equals(m2.VideoPath, secondVideo);
+            }
+            finally
+            {
+                try { if (File.Exists(tempCfg)) File.Delete(tempCfg); } catch { }
+            }
+
+            // 3. Dual-player concurrent decoding, sync time alignment & independent video switch
+            var r1 = new Native.RECT { Left = 40, Top = 40, Right = 520, Bottom = 310 };
+            var r2 = new Native.RECT { Left = 540, Top = 40, Right = 1020, Bottom = 310 };
+            var p1 = new WallpaperPlayerForm(r1, @"\\.\DISPLAY1", true, video1, false);
+            var p2 = new WallpaperPlayerForm(r2, @"\\.\DISPLAY2", false, video1, false);
+
+            int readyCount = 0;
+            p1.MetadataReady += (sender) => { readyCount++; };
+            p2.MetadataReady += (sender) => { readyCount++; };
+
+            bool initOk = p1.InitAndAttach(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, false, 0, 0)
+                       && p2.InitAndAttach(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, false, 0, 0);
+            if (!initOk)
+            {
+                string err = "SELFTEST-MULTI FAIL Init: p1='" + (p1.LastError ?? "") + "' p2='" + (p2.LastError ?? "") + "'";
+                Console.Error.WriteLine(err);
+                try { p1.ShutdownMedia(); p1.Close(); p1.Dispose(); } catch { }
+                try { p2.ShutdownMedia(); p2.Close(); p2.Dispose(); } catch { }
+                return 1;
+            }
+
+            var swWait = Stopwatch.StartNew();
+            while (swWait.ElapsedMilliseconds < 4000 && !(p1.IsMetadataReady && p2.IsMetadataReady))
+            {
+                Application.DoEvents();
+                Thread.Sleep(25);
+            }
+
+            double p1Start = p1.CurrentTime;
+            double p2Start = p2.CurrentTime;
+            PumpMs(1200);
+            double p1After = p1.CurrentTime;
+            double p2After = p2.CurrentTime;
+            bool dualPlayOk = p1.IsMetadataReady && p2.IsMetadataReady && (p1After > p1Start) && (p2After > p2Start);
+
+            // Deliberately desync p2, then align p2 to p1
+            double dur = p1.Duration;
+            double seekTarget = (dur > 3.0 && !double.IsNaN(dur) && !double.IsInfinity(dur)) ? Math.Min(2.5, dur * 0.4) : 1.0;
+            p1.SeekTo(seekTarget);
+            p2.SeekTo(0.0);
+            PumpMs(300);
+            double refTime = p1.CurrentTime;
+            p2.SeekTo(refTime);
+            PumpMs(450);
+
+            double driftAfterSync = Math.Abs(p1.CurrentTime - p2.CurrentTime);
+            if (dur > 0.5 && !double.IsNaN(dur) && !double.IsInfinity(dur))
+            {
+                double wrap = Math.Abs(dur - driftAfterSync);
+                if (wrap < driftAfterSync) driftAfterSync = wrap;
+            }
+            bool syncAlignOk = driftAfterSync <= 0.5;
+
+            // Independent video switch on p2
+            bool p2SwitchedReady = false;
+            p2.MetadataReady += (sender) => { p2SwitchedReady = true; };
+            p2.LoadVideo(secondVideo);
+            var swSwitch = Stopwatch.StartNew();
+            while (swSwitch.ElapsedMilliseconds < 3500 && !p2SwitchedReady)
+            {
+                Application.DoEvents();
+                Thread.Sleep(25);
+            }
+            double p2SwitchT0 = p2.CurrentTime;
+            PumpMs(800);
+            double p2SwitchT1 = p2.CurrentTime;
+            bool indepSwitchOk = p2SwitchedReady && p2.IsMetadataReady && (p2SwitchT1 >= p2SwitchT0);
+
+            bool allOk = monitorEnumOk && occlusionLogicOk && configRoundTripOk && dualPlayOk && syncAlignOk && indepSwitchOk;
+            string report = string.Format(
+                "SELFTEST-MULTI {0} | Monitors={1} Occlusion={2} ConfigRT={3} | DualPlay={4} (p1:{5:F2}->{6:F2}s p2:{7:F2}->{8:F2}s ReadyEvents={9}) | SyncAlign={10} (drift={11:F3}s) | IndepSwitch={12} (p2:{13:F2}->{14:F2}s) | Err1='{15}' Err2='{16}'",
+                allOk ? "OK" : "FAIL",
+                detectedMonitors.Count, occlusionLogicOk, configRoundTripOk,
+                dualPlayOk, p1Start, p1After, p2Start, p2After, readyCount,
+                syncAlignOk, driftAfterSync,
+                indepSwitchOk, p2SwitchT0, p2SwitchT1,
+                p1.LastError ?? "", p2.LastError ?? "");
+
+            File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "selftest_multi_result.txt"), report, Encoding.UTF8);
+            Console.WriteLine(report);
+
+            p1.ShutdownMedia(); p1.Close(); p1.Dispose();
+            p2.ShutdownMedia(); p2.Close(); p2.Dispose();
+
+            return allOk ? 0 : 4;
+        }
+
+        private static int RunSelfTestLoop(string videoPath)
+        {
+            if (string.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
+            {
+                Console.Error.WriteLine("Usage: LiteVideoWallpaper.exe --selftest-loop <path-to-video.mp4>");
+                return 1;
+            }
+
+            var rect = new Native.RECT { Left = 40, Top = 40, Right = 680, Bottom = 400 };
+            var f = new WallpaperPlayerForm(rect, videoPath, false);
+            f.SetLoopCrossfadeMs(400);
+            if (!f.InitAndAttach(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, false, 0, 0))
+            {
+                Console.Error.WriteLine("SELFTEST-LOOP FAIL Init: " + (f.LastError ?? ""));
+                try { f.ShutdownMedia(); f.Close(); f.Dispose(); } catch { }
+                return 1;
+            }
+
+            var swInit = Stopwatch.StartNew();
+            while (swInit.ElapsedMilliseconds < 4000 && !(f.IsMetadataReady && f.IsBackArmed))
+            {
+                Application.DoEvents();
+                Thread.Sleep(15);
+            }
+
+            double dur = f.Duration;
+            bool metaOk = f.IsMetadataReady && f.IsDCompMode && f.IsSeamlessLoopEnabled && !double.IsNaN(dur) && !double.IsInfinity(dur) && dur >= 1.5;
+
+            var cycleSummaries = new List<string>();
+            bool continuityOk = metaOk;
+
+            if (metaOk)
+            {
+                for (int cycle = 1; cycle <= 2; cycle++)
+                {
+                    var swArm = Stopwatch.StartNew();
+                    while (swArm.ElapsedMilliseconds < 1500 && !f.IsBackArmed)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(10);
+                    }
+
+                    double target = Math.Max(0.0, dur - 0.70);
+                    f.SeekTo(target);
+
+                    var swSwap = Stopwatch.StartNew();
+                    while (swSwap.ElapsedMilliseconds < 4500 && f.SeamlessSwapCount < cycle)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(5);
+                    }
+
+                    bool swapped = f.SeamlessSwapCount >= cycle;
+                    double t0 = f.CurrentTime;
+                    var swCont = Stopwatch.StartNew();
+                    while (swCont.ElapsedMilliseconds < 450)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(10);
+                    }
+                    double t1 = f.CurrentTime;
+                    bool cycleCont = swapped && (t0 >= 0.0 && t0 < 1.2) && (t1 > t0 + 0.15) && !f.IsEnginePaused;
+                    if (!cycleCont) continuityOk = false;
+
+                    cycleSummaries.Add(string.Format("C{0}({1:F3}->{2:F3}s,swap={3:F1}ms)", cycle, t0, t1, f.LastSwapElapsedMs));
+                }
+            }
+
+            bool noError;
+            string evs;
+            lock (f.EventLog)
+            {
+                noError = string.IsNullOrEmpty(f.LastError) && !f.EventLog.Contains(Native.MF_EVENT_ERROR);
+                evs = string.Join(",", f.EventLog);
+            }
+
+            string swapMsList;
+            lock (f.SwapDurationsMs)
+            {
+                var parts = new List<string>();
+                foreach (double ms in f.SwapDurationsMs) parts.Add(ms.ToString("F1"));
+                swapMsList = string.Join(",", parts);
+            }
+
+            bool allOk = metaOk && f.IsDCompMode && f.SeamlessSwapCount >= 2 && f.CrossfadeStepsObserved >= 10 && continuityOk && noError;
+            string report = string.Format(
+                "SELFTEST-LOOP {0} | Video={1}x{2} Dur={3:F2}s DCompMode={4} Seamless={5} FadeMs={6} | Swaps={7} CrossfadeSteps={8} SwapMs=[{9}] | {10} | Continuity={11} NoError={12} | Events=[{13}] | Err='{14}'",
+                allOk ? "OK" : "FAIL",
+                f.VideoWidth, f.VideoHeight, dur, f.IsDCompMode, f.IsSeamlessLoopEnabled, f.LoopCrossfadeMs,
+                f.SeamlessSwapCount, f.CrossfadeStepsObserved, swapMsList, string.Join(" ", cycleSummaries),
+                continuityOk, noError, evs, f.LastError ?? "");
+
+            File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "selftest_loop_result.txt"), report, Encoding.UTF8);
+            Console.WriteLine(report);
+
+            f.ShutdownMedia();
+            f.Close();
+            f.Dispose();
+            return allOk ? 0 : 5;
         }
     }
 }

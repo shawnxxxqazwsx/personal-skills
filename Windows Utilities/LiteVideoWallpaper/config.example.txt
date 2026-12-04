@@ -1,5 +1,13 @@
-# Copy this file to config.txt (or launch LiteVideoWallpaper.exe and pick a video via dialog)
+# Copy this file to config.txt (or launch LiteVideoWallpaper.exe and configure via tray menu / 多屏壁纸设置)
 video=C:\Path\To\Your\Wallpaper.mp4
+mode=sync
+primary_only=0
 pause_on_reaper=1
 pause_on_maximized=1
-primary_only=1
+loop_crossfade_ms=1500
+
+# Per-monitor settings (optional; auto-generated when configured via UI)
+# monitor.\\.\DISPLAY1.enabled=1
+# monitor.\\.\DISPLAY1.video=
+# monitor.\\.\DISPLAY2.enabled=1
+# monitor.\\.\DISPLAY2.video=C:\Path\To\Your\SecondScreen.mp4
