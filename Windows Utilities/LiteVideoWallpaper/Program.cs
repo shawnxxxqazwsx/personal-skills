@@ -2305,10 +2305,6 @@ namespace LiteVideoWallpaper
             }
             catch { }
             _swapState = SwapState.Idle;
-            if (SeamlessSwapCount <= 2)
-            {
-                try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
-            }
             UpdateLoopTimerInterval();
         }
 
@@ -2374,10 +2370,6 @@ namespace LiteVideoWallpaper
                 catch { }
             }
             _swapState = SwapState.Idle;
-            if (SeamlessSwapCount <= 2)
-            {
-                try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
-            }
             UpdateLoopTimerInterval();
         }
 
@@ -3603,11 +3595,6 @@ namespace LiteVideoWallpaper
             _tickCount++;
             // Zero-allocation fast check for REAPER main window ("REAPERwnd")
             bool reaperRunning = _pauseOnReaper && (Native.FindWindow("REAPERwnd", null) != IntPtr.Zero);
-            // Periodic trim once shortly after startup to keep memory footprint minimal
-            if (_tickCount == 5)
-            {
-                try { Native.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1)); } catch { }
-            }
 
             DateTime now = DateTime.UtcNow;
             bool globalPause = _sessionLocked || reaperRunning;
