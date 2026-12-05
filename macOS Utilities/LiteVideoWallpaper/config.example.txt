@@ -1,0 +1,22 @@
+# Copy this file to:
+#   ~/Library/Application Support/LiteVideoWallpaper/config.txt
+# Or launch LiteVideoWallpaper.app and configure via menu bar -> 多屏壁纸设置...
+
+video=/Users/yourname/Movies/Wallpaper.mp4
+# source_video=/Users/yourname/Movies/OriginalWallpaper.mp4
+mode=sync
+single_engine=1
+primary_only=0
+pause_on_reaper=1
+pause_on_maximized=1
+loop_crossfade_ms=3000
+preroll_lead_ms=1000
+
+# Per-monitor settings (optional; auto-generated when configured via UI)
+# Keys use each display's stableKey (UUID or vendor-model-serial fallback)
+# monitor.<stableKey>.enabled=1
+# monitor.<stableKey>.video=
+# monitor.<stableKey>.source_video=
+# monitor.<stableKey>.enabled=1
+# monitor.<stableKey>.video=/Users/yourname/Movies/SecondScreen.mp4
+# monitor.<stableKey>.source_video=
