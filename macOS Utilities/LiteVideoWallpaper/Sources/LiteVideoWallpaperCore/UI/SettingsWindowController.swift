@@ -567,7 +567,7 @@ public final class SettingsWindowController: NSWindowController, NSWindowDelegat
 
         if workingConfig.singleEngine {
             prerollBadge.configure(
-                text: "极限省电直通 · 5帧零拷贝环",
+                text: "极限省电直通 · IOSurface 零拷贝环",
                 bg: ThemeTokens.badgePrerollBg,
                 fg: ThemeTokens.badgePrerollFg,
                 symbolName: "bolt.fill",

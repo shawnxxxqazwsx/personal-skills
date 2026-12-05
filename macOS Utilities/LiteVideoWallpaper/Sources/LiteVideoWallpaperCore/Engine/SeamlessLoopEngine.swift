@@ -188,6 +188,10 @@ public final class SeamlessLoopEngine {
         tickTimer != nil
     }
 
+    public var isEngineAppNapExemptActive: Bool {
+        engineAppNapActivity != nil || (directPlayer?.isAppNapExemptActive == true)
+    }
+
     public private(set) var durationSeconds: Double = 0
     public private(set) var videoSize: CGSize = .zero
     public private(set) var isDualSlotActive: Bool = false
@@ -223,6 +227,7 @@ public final class SeamlessLoopEngine {
     private var queueItemStatusObservation: NSKeyValueObservation?
 
     private var tickTimer: Timer?
+    private var engineAppNapActivity: NSObjectProtocol?
     private var isShutDown: Bool = false
 
     public init(
@@ -257,6 +262,10 @@ public final class SeamlessLoopEngine {
         queueItemStatusObservation?.invalidate()
         playerLooper?.disableLooping()
         directPlayer?.shutdown()
+        if let token = engineAppNapActivity {
+            ProcessInfo.processInfo.endActivity(token)
+            engineAppNapActivity = nil
+        }
     }
 
     // MARK: - Pure Math & State Machine Functions (Unit-Tested)
@@ -905,6 +914,7 @@ public final class SeamlessLoopEngine {
         loadGeneration += 1
         isFrontFallbackSeekPending = false
         stopTimer()
+        updateEngineAppNapActivity(active: false)
         teardownDirectRingBufferPlayer()
         teardownSingleEngineLooper()
 
@@ -949,6 +959,8 @@ public final class SeamlessLoopEngine {
         slotA.teardown()
         slotB.teardown()
         stopTimer()
+        // DirectVideoToolboxPlayer manages its own App Nap activity token.
+        updateEngineAppNapActivity(active: false)
 
         self.directPlayer = dp
         self.isDirectRingBufferActive = true
@@ -1156,15 +1168,34 @@ public final class SeamlessLoopEngine {
         return false
     }
 
+    private func updateEngineAppNapActivity(active: Bool) {
+        if active {
+            if engineAppNapActivity == nil {
+                engineAppNapActivity = ProcessInfo.processInfo.beginActivity(
+                    options: [.userInitiatedAllowingIdleSystemSleep],
+                    reason: "LiteVideoWallpaper active playback"
+                )
+            }
+        } else {
+            if let token = engineAppNapActivity {
+                ProcessInfo.processInfo.endActivity(token)
+                engineAppNapActivity = nil
+            }
+        }
+    }
+
     private func reconcileEffectivePauseState() {
         guard !isShutDown else { return }
         let shouldPause = computeShouldPauseDecoder()
 
         if isDirectRingBufferActive {
             effectivePausedState = shouldPause
+            updateEngineAppNapActivity(active: false)
             directPlayer?.setPaused(shouldPause)
             return
         }
+
+        updateEngineAppNapActivity(active: !shouldPause)
 
         if isSingleEngineLooperActive {
             if effectivePausedState == shouldPause {
@@ -1226,6 +1257,7 @@ public final class SeamlessLoopEngine {
             updateDualSlotEligibility()
             onMetadataReady?(durationSeconds, videoSize)
             if !effectivePausedState {
+                updateEngineAppNapActivity(active: true)
                 frontSlot.startImmediately()
                 scheduleNextTick()
             }

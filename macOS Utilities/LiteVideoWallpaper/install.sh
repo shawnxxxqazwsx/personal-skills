@@ -23,6 +23,16 @@ echo "Installing to $DEST_APP..."
 rm -rf "$DEST_APP"
 ditto "$SRC_APP" "$DEST_APP"
 
+# Unregister and remove the staging bundle in dist/ so Launchpad / Spotlight only shows /Applications/LiteVideoWallpaper.app
+LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+if [[ -x "$LSREG" ]]; then
+    "$LSREG" -u "$SRC_APP" >/dev/null 2>&1 || true
+fi
+rm -rf "$SCRIPT_DIR/dist"
+if [[ -x "$LSREG" ]]; then
+    "$LSREG" -f "$DEST_APP" >/dev/null 2>&1 || true
+fi
+
 echo "Verifying signature on $DEST_APP..."
 codesign --verify --deep --strict "$DEST_APP"
 

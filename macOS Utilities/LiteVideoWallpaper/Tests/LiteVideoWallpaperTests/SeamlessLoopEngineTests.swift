@@ -952,18 +952,21 @@ final class SeamlessLoopEngineTests: XCTestCase {
         XCTAssertNotNil(engine1)
         XCTAssertEqual(engine1?.outputCount, 4)
         XCTAssertEqual(engine1?.isDirectRingBufferActive, true)
+        XCTAssertEqual(engine1?.isSingleEngineLooperActive, false)
         XCTAssertEqual(engine1?.hasActiveLoopTimer, false)
+        XCTAssertEqual(engine1?.isEngineAppNapExemptActive, true)
         for idx in 2...4 {
             XCTAssertTrue(coordinator.sharedEngine(forDisplayKey: "SYNC-DISP-\(idx)") === engine1)
         }
 
         let singleSummary = coordinator.statusSummary()
         XCTAssertTrue(singleSummary.contains("4/4"), "Expected 4/4 in summary, got \(singleSummary)")
-        XCTAssertTrue(singleSummary.contains("极限省电直通 · 1路硬解"), "Expected direct ring ultra-low-power label, got \(singleSummary)")
+        XCTAssertTrue(singleSummary.contains("极限省电直通 · 1路硬解"), "Expected direct ring IOSurface label, got \(singleSummary)")
 
         // Toggling singleEngine -> false via applyConfig rebuilds into dual-slot shared fan-out automatically.
         cfg.singleEngine = false
         coordinator.applyConfig(cfg)
+        coordinator.rebuildPlayers()
         let rebuiltEngine = coordinator.sharedEngine(forDisplayKey: "SYNC-DISP-1")
         XCTAssertNotNil(rebuiltEngine)
         XCTAssertFalse(rebuiltEngine === engine1)
@@ -1227,6 +1230,7 @@ final class SeamlessLoopEngineTests: XCTestCase {
         XCTAssertFalse(tel.isDualSlotActive)
         XCTAssertEqual(tel.errorCount, 0)
         XCTAssertFalse(engine.hasActiveLoopTimer, "AVPlayerLooper mode must have zero Swift loop timer")
+        XCTAssertTrue(engine.isEngineAppNapExemptActive, "AVPlayerLooper active playback must hold App Nap exemption")
         XCTAssertNotNil(engine.queuePlayer)
         XCTAssertNotNil(engine.playerLooper)
         XCTAssertNil(engine.slotA.player.currentItem)
@@ -1253,16 +1257,18 @@ final class SeamlessLoopEngineTests: XCTestCase {
         XCTAssertTrue(engine.outputSurfaces(for: "M2")?.layerForA.player === engine.queuePlayer)
         XCTAssertFalse(engine.isPaused)
 
-        // All displays occluded: pauses queuePlayer (0% CPU).
+        // All displays occluded: pauses queuePlayer (0% CPU) and releases App Nap exemption.
         engine.setOutputOccluded(id: "M2", occluded: true)
         engine.setOutputOccluded(id: "M3", occluded: true)
         XCTAssertTrue(engine.areAllOutputsOccluded)
         XCTAssertTrue(engine.isPaused)
+        XCTAssertFalse(engine.isEngineAppNapExemptActive)
         XCTAssertEqual(engine.queuePlayer?.rate, 0.0)
 
-        // Unocclude M2: immediately rebinds queuePlayer and resumes playback automatically.
+        // Unocclude M2: immediately rebinds queuePlayer, restores App Nap exemption, and resumes playback.
         engine.setOutputOccluded(id: "M2", occluded: false)
         XCTAssertFalse(engine.isPaused)
+        XCTAssertTrue(engine.isEngineAppNapExemptActive)
         XCTAssertTrue(engine.outputSurfaces(for: "M2")?.layerForA.player === engine.queuePlayer)
         XCTAssertEqual(engine.outputSurfaces(for: "M2")?.layerForA.isHidden, false)
         let resumed = pumpMainRunLoop(timeout: 2.0) { engine.telemetry.isPlaying }
@@ -1418,16 +1424,19 @@ final class SeamlessLoopEngineTests: XCTestCase {
         XCTAssertNil(engine.slotA.player.currentItem)
         XCTAssertNil(engine.slotB.player.currentItem)
 
-        // Every attached display gets a zero-copy AVSampleBufferDisplayLayer.
+        // Every attached display gets a pure CALayer directly presenting zero-copy IOSurface contents.
+        XCTAssertEqual(engine.directPlayer?.isAppNapExemptActive, true)
         for idx in 1...3 {
-            let dl = engine.directPlayer?.displayLayer(for: "DR-\(idx)")
-            XCTAssertNotNil(dl)
-            XCTAssertEqual(dl?.videoGravity, .resizeAspectFill)
-            XCTAssertEqual(dl?.isHidden, false)
+            let sl = engine.directPlayer?.surfaceLayer(for: "DR-\(idx)")
+            XCTAssertNotNil(sl)
+            XCTAssertFalse(sl is AVSampleBufferDisplayLayer, "Must bypass CAImageQueue using pure CALayer")
+            XCTAssertEqual(sl?.contentsGravity, .resizeAspectFill)
+            XCTAssertEqual(sl?.isOpaque, true)
+            XCTAssertEqual(sl?.isHidden, false)
+            XCTAssertNotNil(sl?.contents, "Output DR-\(idx) must immediately display frame 0 IOSurface")
         }
 
-        // Measure true presentation FPS across >= 2 consecutive wraps on a 30fps 0.8s clip.
-        // Hard cadence gate [22, 36] fps guarantees zero runaway playback.
+        // Measure steady-state FPS across >= 2 wraps on a 30fps 0.8s clip.
         let cadenceStartTime = CACurrentMediaTime()
         let cadenceStartFrames = engine.telemetry.directPresentedFrames
         let wrappedTwice = pumpMainRunLoop(timeout: 5.0) {
@@ -1451,16 +1460,20 @@ final class SeamlessLoopEngineTests: XCTestCase {
         _ = pumpMainRunLoop(timeout: 0.25) { false }
         XCTAssertEqual(engine.telemetry.directRingUnderruns, 0)
 
-        // Single-display occlusion hides only DR-1 while DR-2/DR-3 continue advancing.
+        // Single-display occlusion hides & clears DR-1 contents while DR-2/DR-3 continue advancing.
         engine.setOutputOccluded(id: "DR-1", occluded: true)
-        XCTAssertEqual(engine.directPlayer?.displayLayer(for: "DR-1")?.isHidden, true)
-        XCTAssertEqual(engine.directPlayer?.displayLayer(for: "DR-2")?.isHidden, false)
+        XCTAssertEqual(engine.directPlayer?.surfaceLayer(for: "DR-1")?.isHidden, true)
+        XCTAssertNil(engine.directPlayer?.surfaceLayer(for: "DR-1")?.contents)
+        XCTAssertEqual(engine.directPlayer?.surfaceLayer(for: "DR-2")?.isHidden, false)
+        XCTAssertNotNil(engine.directPlayer?.surfaceLayer(for: "DR-2")?.contents)
         XCTAssertFalse(engine.isPaused)
+        XCTAssertEqual(engine.directPlayer?.isAppNapExemptActive, true)
 
-        // All displays occluded -> suspends both threads via NSCondition (0 frame advancement).
+        // All displays occluded -> parks strict timer, releases App Nap, 0 frame advancement.
         engine.setOutputOccluded(id: "DR-2", occluded: true)
         engine.setOutputOccluded(id: "DR-3", occluded: true)
         XCTAssertTrue(engine.isPaused)
+        XCTAssertEqual(engine.directPlayer?.isAppNapExemptActive, false)
         _ = pumpMainRunLoop(timeout: 0.06) { false }
         let framesWhenOccluded = engine.telemetry.directPresentedFrames
         _ = pumpMainRunLoop(timeout: 0.25) { false }
@@ -1470,20 +1483,30 @@ final class SeamlessLoopEngineTests: XCTestCase {
             "All-occluded DirectVideoToolboxPlayer must freeze frame advancement at 0% CPU"
         )
 
-        // Unocclude DR-2 -> automatically resumes advancing frames.
+        // Unocclude DR-2 -> immediately restores IOSurface contents, App Nap exemption, and resumes frames.
         engine.setOutputOccluded(id: "DR-2", occluded: false)
         XCTAssertFalse(engine.isPaused)
+        XCTAssertEqual(engine.directPlayer?.surfaceLayer(for: "DR-2")?.isHidden, false)
+        XCTAssertNotNil(engine.directPlayer?.surfaceLayer(for: "DR-2")?.contents)
+        XCTAssertEqual(engine.directPlayer?.isAppNapExemptActive, true)
         let resumed = pumpMainRunLoop(timeout: 1.0) {
             engine.telemetry.directPresentedFrames > framesWhenOccluded + 3
         }
         XCTAssertTrue(resumed, "DirectVideoToolboxPlayer should resume after unoccluding DR-2")
 
-        // Explicit pause freezes presentation cleanly.
+        // Explicit pause parks timer, releases App Nap, and freezes frame counter cleanly.
         engine.pause()
+        XCTAssertEqual(engine.directPlayer?.isAppNapExemptActive, false)
         _ = pumpMainRunLoop(timeout: 0.06) { false }
         let framesWhenPaused = engine.telemetry.directPresentedFrames
         _ = pumpMainRunLoop(timeout: 0.25) { false }
         XCTAssertEqual(engine.telemetry.directPresentedFrames, framesWhenPaused)
+
+        // Post-shutdown latch: late setPaused(false) after shutdown must NOT leak App Nap.
+        let dpRef = engine.directPlayer
+        engine.shutdown()
+        dpRef?.setPaused(false)
+        XCTAssertEqual(dpRef?.isAppNapExemptActive, false)
     }
 
     @MainActor

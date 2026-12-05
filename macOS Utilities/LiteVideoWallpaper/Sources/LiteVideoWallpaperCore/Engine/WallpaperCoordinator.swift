@@ -516,7 +516,8 @@ public final class WallpaperCoordinator {
             hostLayer: nil,
             loopCrossfadeMs: config.loopCrossfadeMs,
             prerollLeadMs: config.prerollLeadMs,
-            singleEngineMode: config.singleEngine
+            singleEngineMode: config.singleEngine,
+            preferDirectRingBuffer: true
         )
         engine.setPaused(isGloballyPaused)
         engine.load(url: URL(fileURLWithPath: canonicalPath))
