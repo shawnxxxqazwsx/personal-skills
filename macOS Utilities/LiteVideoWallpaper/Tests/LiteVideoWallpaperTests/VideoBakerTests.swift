@@ -223,6 +223,36 @@ final class VideoBakerTests: XCTestCase {
         }
     }
 
+    func testFFmpegCandidatePathsIncludeUserLocalAndDeduplicate() throws {
+        let fakeHome = tempDir.appendingPathComponent("fakehome", isDirectory: true)
+        let bundleURL = tempDir.appendingPathComponent("FakeApp.app", isDirectory: true)
+        let candidates = VideoBaker.ffmpegCandidatePaths(
+            extraSearchPaths: [tempDir.path],
+            homeDirectoryURL: fakeHome,
+            pathEnvironment: "/usr/bin:/bin:/opt/homebrew/bin",
+            bundleResourceURL: bundleURL.appendingPathComponent("Contents/Resources", isDirectory: true),
+            bundleURL: bundleURL
+        )
+
+        let expectedUserLocal = fakeHome.appendingPathComponent(".local/bin/ffmpeg").standardizedFileURL.path
+        let expectedUserBin = fakeHome.appendingPathComponent("bin/ffmpeg").standardizedFileURL.path
+        XCTAssertTrue(candidates.contains(expectedUserLocal))
+        XCTAssertTrue(candidates.contains(expectedUserBin))
+        XCTAssertTrue(candidates.contains("/opt/homebrew/bin/ffmpeg"))
+        XCTAssertTrue(candidates.contains("/usr/local/bin/ffmpeg"))
+        XCTAssertTrue(candidates.contains("/opt/local/bin/ffmpeg"))
+        XCTAssertEqual(candidates.count, Set(candidates).count, "Candidate paths must be deduplicated")
+
+        // Verify extraSearchPaths executable discovery works independently of system PATH.
+        let fakeExec = tempDir.appendingPathComponent("ffmpeg")
+        try "#!/bin/sh\nexit 0\n".write(to: fakeExec, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fakeExec.path)
+        XCTAssertEqual(
+            VideoBaker.findFFmpegPath(extraSearchPaths: [tempDir.path]),
+            fakeExec.standardizedFileURL.path
+        )
+    }
+
     // MARK: - End-to-End FFmpeg VideoToolbox Bake & Cache Hit Test
 
     func testEndToEndBakeWithVideoToolboxAndCacheHit() async throws {

@@ -145,8 +145,11 @@ public final class SettingsWindowController: NSWindowController, NSWindowDelegat
 
     public func reloadExternalState(displays: [DisplayInfo], config: AppConfig) {
         self.displays = displays
-        self.workingConfig = config.cloned()
-        self.isDirty = false
+        let preserveUnsavedEdits = isDirty && (window?.isVisible == true)
+        if !preserveUnsavedEdits {
+            self.workingConfig = config.cloned()
+            self.isDirty = false
+        }
         ensureMonitorEntries()
         if selectedDisplayKey == nil || !displays.contains(where: { $0.stableKey == selectedDisplayKey }) {
             selectedDisplayKey = displays.first(where: { $0.isPrimary })?.stableKey ?? displays.first?.stableKey
@@ -843,6 +846,7 @@ private final class FlippedBackgroundView: NSView {
         self.bgColor = color
         super.init(frame: .zero)
         wantsLayer = true
+        clipsToBounds = true
     }
 
     required init?(coder: NSCoder) {
@@ -853,7 +857,7 @@ private final class FlippedBackgroundView: NSView {
         super.draw(dirtyRect)
         if bgColor != .clear {
             bgColor.setFill()
-            dirtyRect.fill()
+            bounds.fill()
         }
     }
 }

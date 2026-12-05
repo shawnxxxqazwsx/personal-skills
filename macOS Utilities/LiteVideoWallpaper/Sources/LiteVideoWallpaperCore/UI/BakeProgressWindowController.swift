@@ -109,6 +109,7 @@ public final class BakeProgressWindowController: NSWindowController, NSWindowDel
         }
 
         window?.center()
+        NSApp.activate(ignoringOtherApps: true)
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
         window?.makeFirstResponder(cancelButton)
@@ -163,6 +164,7 @@ private final class BakeBackgroundView: NSView {
         self.bgColor = color
         super.init(frame: .zero)
         wantsLayer = true
+        clipsToBounds = true
     }
 
     required init?(coder: NSCoder) {
@@ -172,7 +174,7 @@ private final class BakeBackgroundView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         bgColor.setFill()
-        dirtyRect.fill()
+        bounds.fill()
     }
 }
 

@@ -166,7 +166,14 @@ public enum VideoBaker {
 
     // MARK: - Discovery & Path Classification
 
-    public static func findFFmpegPath(extraSearchPaths: [String] = []) -> String? {
+    /// Builds the deduplicated list of candidate `ffmpeg` executable paths in priority order.
+    public static func ffmpegCandidatePaths(
+        extraSearchPaths: [String] = [],
+        homeDirectoryURL: URL = FileManager.default.homeDirectoryForCurrentUser,
+        pathEnvironment: String? = ProcessInfo.processInfo.environment["PATH"],
+        bundleResourceURL: URL? = Bundle.main.resourceURL,
+        bundleURL: URL = Bundle.main.bundleURL
+    ) -> [String] {
         let fm = FileManager.default
         var candidates: [String] = []
 
@@ -181,20 +188,20 @@ public enum VideoBaker {
             }
         }
 
-        if let resourceURL = Bundle.main.resourceURL {
-            candidates.append(resourceURL.appendingPathComponent("ffmpeg").path)
+        if let bundleResourceURL {
+            candidates.append(bundleResourceURL.appendingPathComponent("ffmpeg").path)
         }
-        let bundleContentsResource = Bundle.main.bundleURL
-            .appendingPathComponent("Contents/Resources/ffmpeg").path
-        if !candidates.contains(bundleContentsResource) {
-            candidates.append(bundleContentsResource)
-        }
+        candidates.append(bundleURL.appendingPathComponent("Contents/Resources/ffmpeg").path)
 
+        // Common system and user-local install paths (Finder/LaunchServices inherits minimal PATH).
         candidates.append("/opt/homebrew/bin/ffmpeg")
         candidates.append("/usr/local/bin/ffmpeg")
+        candidates.append(homeDirectoryURL.appendingPathComponent(".local/bin/ffmpeg").path)
+        candidates.append(homeDirectoryURL.appendingPathComponent("bin/ffmpeg").path)
+        candidates.append("/opt/local/bin/ffmpeg")
 
-        if let pathEnv = ProcessInfo.processInfo.environment["PATH"] {
-            for entry in pathEnv.split(separator: ":") {
+        if let pathEnvironment {
+            for entry in pathEnvironment.split(separator: ":") {
                 let dir = String(entry).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !dir.isEmpty else { continue }
                 candidates.append(URL(fileURLWithPath: dir).appendingPathComponent("ffmpeg").path)
@@ -202,11 +209,21 @@ public enum VideoBaker {
         }
 
         var seen = Set<String>()
+        var unique: [String] = []
         for candidate in candidates {
             let standardized = URL(fileURLWithPath: candidate).standardizedFileURL.path
-            guard seen.insert(standardized).inserted else { continue }
-            if fm.isExecutableFile(atPath: standardized) {
-                return standardized
+            if seen.insert(standardized).inserted {
+                unique.append(standardized)
+            }
+        }
+        return unique
+    }
+
+    public static func findFFmpegPath(extraSearchPaths: [String] = []) -> String? {
+        let fm = FileManager.default
+        for candidate in ffmpegCandidatePaths(extraSearchPaths: extraSearchPaths) {
+            if fm.isExecutableFile(atPath: candidate) {
+                return candidate
             }
         }
         return nil

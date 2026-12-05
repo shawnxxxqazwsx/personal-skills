@@ -89,7 +89,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
     nonisolated public static let bundleIdentifier = "com.shawn.LiteVideoWallpaper"
     nonisolated public static let activateSettingsNotification = Notification.Name("com.shawn.LiteVideoWallpaper.activateSettings")
 
-    private struct BakeJob {
+    private struct BakeJob: Equatable {
         let displayKey: String? // nil = global syncVideoPath
         let sourcePath: String
         let targetWidth: Int
@@ -111,7 +111,15 @@ public final class AppController: NSObject, NSApplicationDelegate {
     private var bakeProgressController: BakeProgressWindowController?
 
     private var activeBakeTask: VideoBakeTask?
+    private var activeBakeJobs: [BakeJob] = []
+    private var activeBakeJobIndex: Int = 0
     private var bakeGeneration: UInt64 = 0
+    private var bakeStatusSummary: String?
+    private var pendingProgressPresentWorkItem: DispatchWorkItem?
+    private var showProgressForActiveBake = false
+    private var isProgressWindowPresented = false
+    private var latestBakeProgress: Double?
+    private var latestBakeStatusText: String?
 
     private var userPaused = false
     private var isReaperRunningState = false
@@ -173,14 +181,14 @@ public final class AppController: NSObject, NSApplicationDelegate {
             let jobs = collectPendingBakeJobs(for: config, forceRebakeFromSource: false)
             if !jobs.isEmpty {
                 startBakePipeline(jobs: jobs, showProgressWindow: false)
+            } else {
+                refreshIdleBakeStatusSummary(for: config)
             }
         }
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
-        activeBakeTask?.cancel()
-        activeBakeTask = nil
-        bakeProgressController?.dismiss()
+        cancelActiveBake(clearStatus: true)
 
         monitorTimer?.invalidate()
         monitorTimer = nil
@@ -208,7 +216,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
             currentDisplays: { [weak self] in self?.displays ?? [] },
             isUserPaused: { [weak self] in self?.userPaused ?? false },
             isLoginItemEnabled: { [weak self] in self?.loginItemManager.isEnabled ?? false },
-            statusSummary: { [weak self] in self?.coordinator.statusSummary() ?? "LiteVideoWallpaper" }
+            statusSummary: { [weak self] in self?.buildMenuStatusSummary() ?? "LiteVideoWallpaper" }
         )
 
         let actions = MenuBarController.Actions(
@@ -503,7 +511,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
         commitAndRebuild(next)
 
         guard next.singleEngine else {
-            cancelActiveBake()
+            cancelActiveBake(clearStatus: true)
             return
         }
 
@@ -524,6 +532,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
         if jobs.isEmpty {
             // Video changed to an already-baked or empty path: cancel any stale in-flight bake
             cancelActiveBake()
+            refreshIdleBakeStatusSummary(for: next)
         } else {
             startBakePipeline(jobs: jobs, showProgressWindow: showBakeProgress)
         }
@@ -540,8 +549,6 @@ public final class AppController: NSObject, NSApplicationDelegate {
     }
 
     private func collectPendingBakeJobs(for cfg: AppConfig, forceRebakeFromSource: Bool) -> [BakeJob] {
-        guard VideoBaker.findFFmpegPath() != nil else { return [] }
-
         let primaryDisplay = displays.first(where: { $0.isPrimary }) ?? displays.first
         let primaryW = primaryDisplay?.pixelWidth ?? 2560
         let primaryH = primaryDisplay?.pixelHeight ?? 1440
@@ -602,26 +609,143 @@ public final class AppController: NSObject, NSApplicationDelegate {
         return jobs
     }
 
-    private func cancelActiveBake() {
+    private func cancelActiveBake(clearStatus: Bool = false) {
         bakeGeneration &+= 1
+        let hadActive = (activeBakeTask != nil)
+        pendingProgressPresentWorkItem?.cancel()
+        pendingProgressPresentWorkItem = nil
         activeBakeTask?.cancel()
         activeBakeTask = nil
-        bakeProgressController?.dismiss()
+        activeBakeJobs = []
+        activeBakeJobIndex = 0
+        showProgressForActiveBake = false
+        latestBakeProgress = nil
+        latestBakeStatusText = nil
+        if isProgressWindowPresented {
+            bakeProgressController?.dismiss()
+            isProgressWindowPresented = false
+        }
+        if clearStatus {
+            bakeStatusSummary = nil
+        } else if hadActive {
+            bakeStatusSummary = "已取消自动烘焙"
+        }
+    }
+
+    private func scheduleProgressWindowPresentation(initialStatus: String, generation: UInt64) {
+        pendingProgressPresentWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.bakeGeneration == generation, self.activeBakeTask != nil else { return }
+            self.pendingProgressPresentWorkItem = nil
+            self.presentProgressWindowNow(initialStatus: initialStatus)
+        }
+        pendingProgressPresentWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
+    }
+
+    private func presentProgressWindowNow(initialStatus: String) {
+        let progressCtrl = bakeProgressController ?? BakeProgressWindowController()
+        bakeProgressController = progressCtrl
+        progressCtrl.onCancel = { [weak self] in
+            self?.cancelActiveBake()
+        }
+        progressCtrl.present(
+            title: "正在优化壁纸（极限省电烘焙）",
+            status: latestBakeStatusText ?? initialStatus
+        )
+        if let latest = latestBakeProgress {
+            progressCtrl.update(progress: latest, statusText: latestBakeStatusText ?? "")
+        }
+        isProgressWindowPresented = true
+    }
+
+    private func dismissProgressWindowIfNeeded() {
+        pendingProgressPresentWorkItem?.cancel()
+        pendingProgressPresentWorkItem = nil
+        if isProgressWindowPresented {
+            bakeProgressController?.dismiss()
+            isProgressWindowPresented = false
+        }
+    }
+
+    private func buildMenuStatusSummary() -> String {
+        let base = coordinator.statusSummary()
+        guard config.singleEngine, let bakeStatusSummary, !bakeStatusSummary.isEmpty else {
+            return base
+        }
+        return "\(base) · \(bakeStatusSummary)"
+    }
+
+    private func refreshIdleBakeStatusSummary(for cfg: AppConfig) {
+        guard cfg.singleEngine else {
+            bakeStatusSummary = nil
+            return
+        }
+        let hasBakedSync = !cfg.syncVideoPath.isEmpty && VideoBaker.isLikelyBakedPath(cfg.syncVideoPath)
+        let hasBakedIndependent = cfg.mode == .independent && cfg.monitors.values.contains {
+            !$0.videoPath.isEmpty && VideoBaker.isLikelyBakedPath($0.videoPath)
+        }
+        if hasBakedSync || hasBakedIndependent {
+            bakeStatusSummary = "已启用烘焙缓存"
+        } else {
+            bakeStatusSummary = nil
+        }
+    }
+
+    private static func compactBakeError(_ error: Error) -> String {
+        if case VideoBakerError.ffmpegNotFound = error {
+            return "未找到 ffmpeg（已跳过自动烘焙）"
+        }
+        let raw = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let firstLine = raw.components(separatedBy: .newlines).first ?? raw
+        if firstLine.count > 48 {
+            return String(firstLine.prefix(48)) + "..."
+        }
+        return firstLine.isEmpty ? "编码异常" : firstLine
+    }
+
+    private func presentBakeFailureAlert(_ error: Error) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        if case VideoBakerError.ffmpegNotFound = error {
+            alert.messageText = "未找到 ffmpeg，无法自动烘焙"
+            alert.informativeText = "已保留原视频播放。请安装 ffmpeg 至 /opt/homebrew/bin/ffmpeg 或 ~/.local/bin/ffmpeg 后重试。"
+        } else {
+            alert.messageText = "自动烘焙失败（已保留原视频播放）"
+            alert.informativeText = error.localizedDescription
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     private func startBakePipeline(jobs: [BakeJob], showProgressWindow: Bool) {
-        cancelActiveBake()
+        guard !jobs.isEmpty else { return }
+
+        // Do not kill and restart an already-running bake with identical jobs.
+        if activeBakeTask != nil && activeBakeJobs == jobs {
+            if showProgressWindow {
+                showProgressForActiveBake = true
+                if !isProgressWindowPresented && pendingProgressPresentWorkItem == nil {
+                    presentProgressWindowNow(initialStatus: "准备处理 \(jobs[0].label)...")
+                }
+            }
+            return
+        }
+
+        cancelActiveBake(clearStatus: true)
         let generation = bakeGeneration
+        activeBakeJobs = jobs
+        activeBakeJobIndex = 0
+        showProgressForActiveBake = showProgressWindow
+        latestBakeProgress = 0.0
+        latestBakeStatusText = "准备处理 \(jobs[0].label)..."
+        bakeStatusSummary = "自动烘焙中..."
 
         if showProgressWindow {
-            let progressCtrl = bakeProgressController ?? BakeProgressWindowController()
-            bakeProgressController = progressCtrl
-            progressCtrl.onCancel = { [weak self] in
-                self?.cancelActiveBake()
-            }
-            progressCtrl.present(
-                title: "正在优化壁纸（极限省电烘焙）",
-                status: "准备处理 \(jobs[0].label)..."
+            // Defer presentation ~150ms so instant cache hits do not flash the window.
+            scheduleProgressWindowPresentation(
+                initialStatus: "准备处理 \(jobs[0].label)...",
+                generation: generation
             )
         }
 
@@ -629,8 +753,9 @@ public final class AppController: NSObject, NSApplicationDelegate {
             jobs: jobs,
             index: 0,
             completedOutputs: [],
-            generation: generation,
-            showProgressWindow: showProgressWindow
+            anyCacheHit: false,
+            allCacheHits: true,
+            generation: generation
         )
     }
 
@@ -638,14 +763,28 @@ public final class AppController: NSObject, NSApplicationDelegate {
         jobs: [BakeJob],
         index: Int,
         completedOutputs: [(BakeJob, String)],
-        generation: UInt64,
-        showProgressWindow: Bool
+        anyCacheHit: Bool,
+        allCacheHits: Bool,
+        generation: UInt64
     ) {
         guard generation == bakeGeneration else { return }
 
         guard index < jobs.count else {
+            // Advance generation to invalidate any late in-flight onProgress tasks from completing jobs.
+            bakeGeneration &+= 1
             activeBakeTask = nil
-            bakeProgressController?.dismiss()
+            activeBakeJobs = []
+            activeBakeJobIndex = 0
+            showProgressForActiveBake = false
+            latestBakeProgress = nil
+            latestBakeStatusText = nil
+            dismissProgressWindowIfNeeded()
+
+            if allCacheHits && anyCacheHit {
+                bakeStatusSummary = "已命中烘焙缓存"
+            } else {
+                bakeStatusSummary = "已启用烘焙缓存"
+            }
 
             // Patch ONLY matching slots on live `self.config` instead of overwriting with a stale snapshot.
             guard config.singleEngine else { return }
@@ -657,7 +796,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
                 if let key = job.displayKey {
                     guard var entry = live.monitors[key] else { continue }
                     let matchesLive = (entry.videoPath == job.sourcePath || entry.sourceVideoPath == job.sourcePath)
-                    if matchesLive {
+                    if matchesLive && (entry.videoPath != bakedOutputPath || entry.sourceVideoPath != job.sourcePath) {
                         entry.sourceVideoPath = job.sourcePath
                         entry.videoPath = bakedOutputPath
                         live.monitors[key] = entry
@@ -665,7 +804,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
                     }
                 } else {
                     let matchesLive = (live.syncVideoPath == job.sourcePath || live.sourceVideoPath == job.sourcePath)
-                    if matchesLive {
+                    if matchesLive && (live.syncVideoPath != bakedOutputPath || live.sourceVideoPath != job.sourcePath) {
                         live.sourceVideoPath = job.sourcePath
                         live.syncVideoPath = bakedOutputPath
                         anyPatched = true
@@ -679,6 +818,7 @@ public final class AppController: NSObject, NSApplicationDelegate {
             return
         }
 
+        activeBakeJobIndex = index
         let job = jobs[index]
         let total = jobs.count
         let prefix = total > 1 ? "(\(index + 1)/\(total)) " : ""
@@ -690,12 +830,20 @@ public final class AppController: NSObject, NSApplicationDelegate {
             requestedFadeMs: job.requestedFadeMs,
             onProgress: { [weak self] progress, status in
                 Task { @MainActor in
-                    guard let self, self.bakeGeneration == generation else { return }
-                    if showProgressWindow {
-                        let overall = (Double(index) + progress) / Double(total)
+                    guard let self,
+                          self.bakeGeneration == generation,
+                          self.activeBakeTask != nil,
+                          self.activeBakeJobIndex == index else { return }
+                    let overall = (Double(index) + progress) / Double(total)
+                    let pct = Int((max(0.0, min(1.0, overall)) * 100.0).rounded())
+                    let text = "\(prefix)\(job.label) · \(status)"
+                    self.latestBakeProgress = overall
+                    self.latestBakeStatusText = text
+                    self.bakeStatusSummary = "自动烘焙中 \(pct)%"
+                    if self.showProgressForActiveBake && self.isProgressWindowPresented {
                         self.bakeProgressController?.update(
                             progress: overall,
-                            statusText: "\(prefix)\(job.label) · \(status)"
+                            statusText: text
                         )
                     }
                 }
@@ -711,13 +859,35 @@ public final class AppController: NSObject, NSApplicationDelegate {
                             jobs: jobs,
                             index: index + 1,
                             completedOutputs: nextOutputs,
-                            generation: generation,
-                            showProgressWindow: showProgressWindow
+                            anyCacheHit: anyCacheHit || bakeResult.cacheHit,
+                            allCacheHits: allCacheHits && bakeResult.cacheHit,
+                            generation: generation
                         )
-                    case .failure:
-                        // Graceful fallback: keep original video playing without crashing
+                    case .failure(let error):
+                        // Graceful fallback: keep original video playing while surfacing failure reason
+                        let shouldPresentAlert = self.showProgressForActiveBake
+                        self.bakeGeneration &+= 1
                         self.activeBakeTask = nil
-                        self.bakeProgressController?.dismiss()
+                        self.activeBakeJobs = []
+                        self.activeBakeJobIndex = 0
+                        self.showProgressForActiveBake = false
+                        self.latestBakeProgress = nil
+                        self.latestBakeStatusText = nil
+                        self.dismissProgressWindowIfNeeded()
+
+                        if (error as? VideoBakerError) == .cancelled {
+                            self.bakeStatusSummary = "已取消自动烘焙"
+                        } else if case VideoBakerError.ffmpegNotFound = error {
+                            self.bakeStatusSummary = "未找到 ffmpeg（已跳过自动烘焙）"
+                            if shouldPresentAlert {
+                                self.presentBakeFailureAlert(error)
+                            }
+                        } else {
+                            self.bakeStatusSummary = "烘焙失败：\(Self.compactBakeError(error))"
+                            if shouldPresentAlert {
+                                self.presentBakeFailureAlert(error)
+                            }
+                        }
                     }
                 }
             }
@@ -734,9 +904,26 @@ public final class AppController: NSObject, NSApplicationDelegate {
         return displays
     }
 
+    private static func displayGeometriesChanged(prev: [DisplayInfo], next: [DisplayInfo]) -> Bool {
+        let prevSig = prev.map { ($0.stableKey, $0.pixelWidth, $0.pixelHeight, $0.isPrimary) }
+        let nextSig = next.map { ($0.stableKey, $0.pixelWidth, $0.pixelHeight, $0.isPrimary) }
+        guard prevSig.count == nextSig.count else { return true }
+        for (a, b) in zip(prevSig, nextSig) where a != b {
+            return true
+        }
+        return false
+    }
+
     private func handleDisplaysChanged() {
+        let prevDisplays = displays
         _ = refreshDisplays()
         settingsWindowController?.reloadExternalState(displays: displays, config: config)
+        if config.singleEngine && Self.displayGeometriesChanged(prev: prevDisplays, next: displays) {
+            let jobs = collectPendingBakeJobs(for: config, forceRebakeFromSource: true)
+            if !jobs.isEmpty {
+                startBakePipeline(jobs: jobs, showProgressWindow: false)
+            }
+        }
     }
 
     // MARK: - UI Actions
