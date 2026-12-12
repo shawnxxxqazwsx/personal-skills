@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-- `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 15 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
+- `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 16 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
 - `antigravity-auto-routing/`：Antigravity 自动触发与一键部署套件（`plugin.json`、`hooks.json`、`hooks/session-skill-router.py`、`rules/AGENTS.md`、`install.sh` 与中文部署指南 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)）。
 - `Windows Utilities/`：Windows 实用轻量化工具源码集合（目前收录原生硬件解码动态壁纸播放器 [`LiteVideoWallpaper`](Windows%20Utilities/LiteVideoWallpaper/README.md)）。
 - `macOS Utilities/`：macOS 原生实用轻量化工具源码集合（目前收录基于 AVFoundation / VideoToolbox 双槽提前预解码无缝循环与多屏桌面管控的 [`LiteVideoWallpaper`](macOS%20Utilities/LiteVideoWallpaper/README.md)）。
@@ -27,7 +27,7 @@ cd personal-skills
 - **永久排除项**：永久排除任何服务器运维类 Skill、主机/公网 IP、SSH 配置、环境变量文件（`.env` / `*.env`），以及一切含凭证、私钥、Token 或个人隐私路径的私有文件。
 - **体积与卫生控制**：同步时自动跳过 `.DS_Store`、`__pycache__/`、`*.pyc`、符号链接等本地缓存垃圾；`chlora-ui` 省略本地历史图鉴快照（`assets/atlas/`），保留 97 张全量视觉审计离线样本（`assets/samples/`）与 24 份精选现网参考源码（`assets/reference-ui/`），并对本机主目录与云端测试地址做了脱敏。
 
-## `Gemini/` Skills 清单（共 15 项）
+## `Gemini/` Skills 清单（共 16 项）
 
 ### 编排、检索与会话记忆（4 项）
 
@@ -38,10 +38,11 @@ cd personal-skills
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |
 
-### 音频工程、Chlora 与宿主控制（6 项）
+### 音频工程、Chlora 与宿主控制（7 项）
 
 | Skill | 简介 |
 |---|---|
+| [`aoip`](Gemini/aoip/SKILL.md) | 全生态 Audio-over-IP（AoIP）与网络音频导览（L3 AES67/SMPTE ST 2110-30/-31/-41/ST 2022-7/ST 2059-2/RAVENNA/NMOS/AES70/Dante/Q-LAN/Livewire+/WheatNet-IP/VBAN/NDI/WebRTC WHIP-WHEP/SRT/RIST/JackTrip，L2 AVB/TSN/Avnu Milan/SoundGrid，110+ 全球主流音频厂商与交换机型号矩阵、跨协议桥接与控制面、安全零信任与云化 REMI、NGA/S-ADM、OEM 芯片与 OS/NIC 实时调优、30 项核心 RFC 与高性能开源引擎、合规测试与 Chlora AoIP 后端导航）。 |
 | [`chlora-development`](Gemini/chlora-development/SKILL.md) | Chlora 跨平台（macOS / Windows）代码开发、架构、CMake 构建、测试与部署规范（Host、DraftRoom、DarkRoom、Audio Bridge、Network Audio、Meris、CLI/MCP）。 |
 | [`chlora-operation`](Gemini/chlora-operation/SKILL.md) | 通过 MCP、原生 `clara` CLI 或受控 UI 回退实时操控运行中的 Chlora 宿主（Graph、Strip、IR Loader、Analyzers、FileGraph、DarkRoom）。 |
 | [`chlora-ui`](Gemini/chlora-ui/SKILL.md) | Chlora 全模块宿主界面（Host Shell、Strip、DraftRoom、DarkRoom、Audio Bridge / AoIP、Meris、内置文件浏览器、公共弹层）及独立 CLR Router / CLR 3D Panner UI 的范本级视觉与交互规范，内置 97 张 100% 视觉审计离线 WebKit 样本（`assets/samples/`）与 24 份精选参考 Web UI 源码（`assets/reference-ui/`；公开版省略历史 `assets/atlas/`）。 |
