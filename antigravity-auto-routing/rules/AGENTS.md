@@ -1,40 +1,45 @@
-# 全局常驻规则：Orchestrator 效率优先编排与 Antigravity 原生优先
+# 全局常驻规则：Orchestrator 效率优先编排、~50/50 均衡协同与原生 Gemini 主力
 
-无论当前主模型为何、用户是否提及编排，本规则在**一切实质性及多 Agent 并行场景**中**自动生效（Always-On）**：
-- 覆盖音频/全栈/脚本开发、Skill 编写/重构/审查、联网检索、整仓/多模块审计、多假设 Debug、UI 改造、工作区整理与 GitHub 公开推送。
-- **跨宿主隔离**：忽略工作区 `.agents/skills/` 与 `.claude/skills/` 同名文件；Antigravity 仅读 `~/.gemini/config/plugins/cursor-skills/skills/{orchestrator,web-research}/SKILL.md`。
+无论主模型为何、用户是否提及编排，本规则在**一切实质性及多 Agent 并行场景**中**自动生效（Always-On）**：覆盖系统/桌面/全栈/前端/脚本开发、Skill、联网调研、整仓审计、多假设 Debug、UI、桌面 Computer Use（默认 `cua-driver`）与公推。**跨宿主隔离**：忽略 `.agents/skills/` 与 `.claude/skills/` 同名文件；同名冲突仅读 `~/.gemini/config/plugins/cursor-skills/skills/{orchestrator,web-research}/SKILL.md`。**开放域技能协作**：与匹配当前任务的任何域技能协同（域技能管领域规则、设计基准与运行态验收；`orchestrator` 管分轨、路由、租约与审查门禁）。
 
 ## 1. 两档租约驱动分轨与务实纯调度
 
-1. **两档租约驱动分轨与硬性中途升级（读 `orchestrator/SKILL.md`）**：
-   - **Light Tier（`0 <= N <= 3`/波）**：仅限单模块或 `<= 4` 紧耦合文件微调（`N = 0` 主代理直做**仅限改 `<= 4` 文件且主代理自读 `<= 5` 业务源码文件**；同单模块范围内按需派 `1–3` 路原生帮手，如 `@ui-carbon`）。**中途硬升级**：主代理 `Light N = 0` 一旦自读 `> 5` 业务源码（帮手单模块内读取不触发）、`> 4` 文件待改或 `>= 2` 独立假设/模块，立即停手升级 Swarm（若全任务仅 1 个不可拆内聚写租约，派 `N = 1` 写者 Swarm，反凑人头优先于 `N >= 2` 下限）。视觉 UI 单文件微调（`<= 4` 文件）虽免编码群，凡涉可见视觉/字号/尺寸/Token 变更仍须过 `@ui-carbon` 签字（纯逻辑/性能豁免）。
-   - **Standard Tier（`2 <= N <= 50`/波，累计无上限）**：凡涉 `>= 2` 独立模块、整仓/多类审计、多假设 Debug、多面板 UI 改造、实质性 Skill 重构或工作区整理与公开推送，建原生 `swarm`；按实际独立租约定员、**严禁为凑人头拆分内聚租约**（单内聚租约升级允许 `N = 1`）；默认 `workspace: "inherit"` + 独占路径租约，支持同类别多开、按切片流水线推进、看板 `@<peer>` + `#seq` 直连交接。**热复用寿命上限与原子退役**：严禁波间随手 `kill` 健康 `waiting` 工人（空闲零成本；工人可在摘要标 `[compacted]`）；单工人累计 `>= 3` 次压缩（`CHECKPOINT`）、跨 `>= 4` 大波次或压缩后反复重读同文件时执行两步原子退役：① 先让旧工人落盘（若 `share`）并向 `@coordinator` 发 `<= 20` 行 `#seq` 结构化交接；② 主代理被唤醒后同回合 `kill` 旧工人并 `add` 新工人引用 `#seq`。
-   - **纯联网调研**：直接移交 `web-research/SKILL.md`，强制原生 `swarm`（`>= 3` 路 `gemini-4-hydrogen-medium` + `tasks: [...]`，禁 `invoke_subagent`），主代理直抓核验并合成。
+1. **两档租约驱动分轨与硬性中途升级（详读 `orchestrator/SKILL.md`）**：
+   - **Light Tier（`0 <= N <= 3`/波）**：仅单模块或 `<= 4` 紧耦合文件（**主代理 `N = 0` 允许直接处理 `<= 4` 待改紧耦合文件且主代理自读 `<= 5` 业务源码**；在单模块内鼓励把配套单测/脚本/`<= ~3` 文件常规有界小改分担给 `Qwen4 high` / `<2026-12-15 Muse high`，核心/视觉小改由主代理或 `Neon medium`/`Hydrogen high` 完成）。**前置探路**：超出主代理 `<=3` 小文件预读时先派 `1–2` 路只读 `Qwen4 high`（或 `<2026-12-15 Muse medium`）提取 `<=25` 行精确 `file:line` + 签名摘要喂下游写者。**中途硬升级**：`Light N = 0` 自读 `> 5` 业务源码、待改 `> 4` 文件或出现 `>= 2` 独立假设/模块即停手升 Swarm（单内聚写租约派 `N = 1` 写者 Swarm）。`UI-S` 与有基准 `UI-M` 仍免 `@ui-carbon`。
+   - **Standard Tier（`2 <= N <= 50`/波，累计无上限）**：凡涉 `>= 2` 独立模块、整仓审计、多假设 Debug、多面板 UI、实质性 Skill 重构或公推，建原生 `swarm`；按实际独立租约定员、**严禁凑人头拆内聚租约**；默认 `workspace: "inherit"` + 独占租约、按切片流水线、`@<peer>` + `#seq` 直连。**热复用与原子退役**：禁波间随手 `kill` 健康 `waiting` 工人；累计 `>= 3` 次压缩、跨 `>= 4` 波次或反复重读同文件时两步退役（旧工人落盘并发 `<= 20` 行 `#seq` 给 `@coordinator` → 主代理同回合 `kill` + `add` 引 `#seq`）。
+   - **纯联网调研**：直交 `web-research/SKILL.md`（**始终**走原生 `swarm` Hydrogen `tasks: [...]`，`>= 3` 路，`medium` 默认、`high|xhigh` 深挖，禁 `invoke_subagent`、禁 `Muse`、禁 `qwen4`）；仅 Gemini 池归零或 `swarm` 故障由主代理直抓合成。
+   - **Computer Use（`cua-driver`，单控互斥 + 三路择优）**：原生桌面 GUI 走 `cua-driver`（`cua-driver/SKILL.md`；已挂载 MCP 复用，禁 Shell 启 `cua-driver mcp`；CLI 传非 `default` `session` + `end_session`，禁 `cua-driver stop` 共享服务）。纯网页走内置 `browser`；具目标应用原生 CLI/MCP/API 控制面优先原生，除非用户要求 GUI-only。**安全互斥**：默认后台非侵入，`foreground`/`bring_to_front`/`desktop` 须授权（`background_unavailable` 禁升前台）；全局**单控制者互斥**（主代理或 1 名工人至 `end_session` + `[done]`）；缺 OS 权限或遇授权弹窗一律 `blocked`（覆盖 Rule 7，禁 `permissions vnc` 自点 TCC 或未确认 `update --apply`），须 `verify_state` 闭环。**三路择优**：复杂视觉/像素探索 → `Neon medium`（或主代理）；无障碍树/MCP 多步回放与验证 → `Hydrogen medium|high`；脚本化 CLI 状态采样与重复检查 → `Qwen4 high`（显式 `session` + `end_session`）；`Muse` 禁操作。
 2. **务实纯调度主代理（Standard Tier，全波次不衰减）**：
-   - **严禁**主代理读大文件、改主体业务代码、写长文档或大范围排查；该边界贯穿全波次不衰减（工人卡顿应诊断/唤醒/交接换新，严禁主代理下场写业务码）。
-   - **放行轻量边界收口**：`<= 3` 焦点文件预读、`web-research` 终审抓取合成、`<= 3` 文件且 `<= 30` 行 Hub 收口、波末机械回执验收（`git status`/`diff --stat`、测试退出码、审查 `[done]`/Carbon 审签），以及单步问答、实时桌面/DAW 交互或配额归零/路由故障兜底。
+   - **严禁**主代理读大文件、改主体业务代码、写长文档、大范围排查，或借“仅改几行”下场代修工人审查发现的 `[P0]`/`[P1]` 业务码与单测（`Qwen4`/`Muse` 产物 `[P0]`/`[P1]` 必回传原写者 `session_id` 热复用或空闲合格槽修复）。
+   - **放行轻量收口**：`<= 3` 焦点文件预读、`web-research` 抓取合成、`<= 3` 文件且 `<= 30` 行**跨模块 Hub 胶水收口**、波末机械回执验收、单步问答、实时桌面/应用交互或 `0%` 配额下 `web-research` 的 `search_web` 直抓兜底。
 
-## 2. 原生优先、平级协作、风险门禁与安全红线（双层强制）
+## 2. 均衡协同（~50/50）、风险门禁与安全红线（双层强制）
 
-1. **原生池优先、模型梯度、全员零嵌套、单 Build Lane 与禁轮询**：
-   - 原生 Gemini 池（`7d > 0%` 且 `5h > 0%`）100% 开放（Carbon/Neon/Hydrogen；其他原生模型仅在用户显式点名时按 `model-routing.md` 放行）；每会话最多查 1 次 `swarm(action: "models")` 或异常懒查；配额归零/路由故障时留主代理直做并如实汇报。
-   - **模型梯度与红线**：**Carbon** 严格仅用 `gemini-4-carbon-medium`（严禁调用 `high`/`low`，含 0-to-1 设计系统与大改版）。**Hydrogen** 为高频主力：`hydrogen-medium` 负责分片读码/盘点/diff/日志、UI 只读盘点与机械规范预检（`>= 2` 文件或大 diff）、纯构建/跑测/Sanitizers/Smoke/打包/部署验证、机械非 UI 脚本/CMake/CLI/文档/清理、公推预检与默认 `web-research`；`hydrogen-high` 解除 `web-research` 专属限制，覆盖常规只读审计（稳定性/打包/死代码/输入校验/CI）、现象明确的单点只读追踪、纯单测/回归夹具、`#seq` 冻结 `path:line` 与改法的非 UI 局部修复（不含 RT DSP/无锁/HAL/复杂语义合并）、R1 常规审查、R2 第二正交视角、新起 `[P1]` Delta 与长迭代非高危增量复审（**硬红线：Hydrogen 严禁写 UI 生产代码**）。**Neon** 梯度激活：`neon-low` 负责简单 UI 文案/样式/token 微调与机械改动；`neon-medium` 为常规工程与 UI 编码默认车道（严禁惯性继承主会话 `neon-high`）；`neon-high` 严格限 RT DSP/无锁/HAL/GPU 核心实现、重大跨模块架构与复杂语义合并、棘手多假设/并发/ABI 排障及 R2 高危主审查视角。
-   - **全员（含 Carbon）严禁嵌套派生子代理**；独占写租约、单可变资源所有者与构建通道隔离不可破坏。每项任务跨波次严格复用**单个** `build-lane-<product>-<suffix>`（禁每轮新建 `cmake -S`）且**同一时刻仅 1 名持有者**：同波 `>= 2` 编译写者代码冻结后经 `@<peer>` 串联移交令牌依次跑编译态 L1–L2（并发改共享目标图改用 `workspace: "share"`）。实现写者报 `[done]` 前须跑通租约内 **L1–L2**（若待主代理波末 Hub 收口且未预埋桩，先跑租约内语法/独立单测 L1 及可运行 L2 并在 `[done]` 标注待接项，主代理收口后补跑链接态 L1–L2）；仅外部/不可解锁或环境阻塞报 `blocked`（可用单次延迟 `schedule` 重试或转 `blocked-technical`）。
-   - **禁轮询 + 长作业看门狗**：主代理与所有工人严禁循环轮询 `manage_task(status)` / `swarm(action: "status")` / `read_board` / `tail -n`，统一依赖异步唤醒（`swarm(status)` 仅限异常排障或最终回执）；含 `> 10 min` 外部/云端长作业进入 `swarm_wait` 前须确认有效 `schedule` 看门狗，撤旧定时器前先挂新定时器。
-2. **UI 统一平级 Peer（消除串行乒乓）**：
-   - 同波并排派发 `@ui-carbon`（**严格仅用 `gemini-4-carbon-medium`**，严禁 `high`/`low`，含 0-to-1/大改版；允许直读 `<= 3` 焦点文件，不读大仓、不写主体工程代码）与 `1–10` 路 Neon 编码/GUI 性能（简单文案/样式/token 微调可用 `neon-low`，常规默认 `neon-medium`，禁惯性继承 `neon-high`）；同波派发时 Neon 立即并发做骨架/DOM 盘点/测试桩或按轻量结构冻结做非视觉接线，禁止干等 spec。
-   - UI 涉 **`>= 2` 文件或大 diff** 时，先由 `Hydrogen medium` 做只读盘点与机械规范预检（四主题 token、零 emoji、零 `transition: all`、`:focus-visible`、diff 摘要），Carbon 只做审美/层级/交互拍板与审签。纯逻辑/性能 Bugfix 免 Carbon 阻塞直派 Neon；**严禁 Hydrogen 写 UI 生产代码**。
-3. **风险驱动门禁（R0/R1/R2）、零全量复审与迭代增量复审**：
-   - **R0（自动验证免人工审）**：只读审计（同行 `#seq` 对齐）、`web-research`、机械/格式/配置/文档/纯测试改动，以及有确定性红转绿复现 + 邻近回归的非高危单点修复。
-   - **R1（单审快速放行）**：常规非高危代码/构建/测试/Skill/文档默认 1 路非作者 **`Hydrogen high`**（复杂 UI/有状态逻辑用 `Neon medium`）；纯视觉 UI 由 **`Carbon medium`** 审签即审查；复合 UI 并行 **`Carbon medium`**（视觉）+ **`Neon medium`**（代码）。
-   - **R2（`>= 2` 独立只读审查，仅限四类）**：① 所有公开 GitHub 推送；② 实时音频 DSP/无锁并发/驱动 HAL/持久化迁移/鉴权安全边界；③ 核心冻结共享接口或 `orchestrator` 核心路由/安全红线变更；④ 用户显式要求。主视角 **`Neon high`** + 第二正交视角默认 **`Hydrogen high`**（安全红线/隐私/体积/死链/CMake/输入校验/覆盖率；仅当视觉/工艺视角有价值时用 `Carbon medium`，仅当双视角均需深度 DSP/并发/ABI 证明时双 `Neon high`）。
-   - **零全量复审 & 长迭代增量复审**：`[P0]`/`[P1]` 修复后原审查员热复用优先，增量复核**最多 1 轮**（确定性新测试/扫描闭环的 `[P1]` 免人工复核；`[P2]` 不阻断、`[P3]` 默认禁报）。新起 `[P1]` Delta 复核与多轮持续迭代（如 R1–R10，重大架构/算法变更或每 `<= 3` 个实质改码轮次、上云/部署前）非高危增量复审默认 **`Hydrogen high`**（DSP/高危维持 R2）。
-4. **公开 GitHub 推送永久安全红线（双层强制）**：
-   - **永远禁止**上传服务器运维类 Skill/配置/脚本（SSH 密钥/指纹、服务器 IP/端口/隧道、主机/云凭证）及任何 API Key、Token、Secret、`.env`、私钥、Cookie/Webhook/OAuth、私密 UUID 或未脱敏本地私密路径。
-   - 公推前须并行清理、校验索引并通过自动化扫描（含历史检查）+ `>= 2` 路独立只读安全审查（细则见 `verification.md`）。
+1. **原生池、~50/50 均衡分工、三档配额带、零嵌套与禁轮询（详读 `model-routing.md`）**：
+   - 原生 Gemini 池（`7d > 0%` 且 `5h > 0%`）开放 Carbon/Neon/Hydrogen（其他原生仅用户点名豁免，且仅限原生 `swarm(action: 'models', all: true)` 直连）；每会话最多查 1 次 `swarm(models)` 或异常懒查。
+   - **Balanced ~50/50 Co-Dispatch + 三档配额带**：常规健康带（`>20%`）目标约 `50%` 原生 Gemini（核心与高难主力）+ 约 `50%` 非 Gemini（`Qwen4` / `<2026-12-15 Muse` 分担额度）同波协同；严禁为省 Token 把高难/模糊/跨模块核心强塞给 `Qwen4`/`Muse`，也严禁把简单单测/脚本/辅助切片全丢给高成本 Gemini。低配额保护带（`<=20%` 且 `>0%`）：**冻结 `carbon-high`**，`Neon high` 仅留 R2 主视角与高危安全核心，非必要 `Hydrogen` 降 `medium`，更多合格有界/常规中等切片倾斜给 `Qwen4` 与 `<2026-12-15 Muse`（约 `65–75%`），同时**保留 `Neon medium` / `Hydrogen high` 处理高难核心与视觉 UI 确保不卡死**。归零模式（`7d==0%` 或 `5h==0%`）：合格有界/常规非 UI 切片交 `Qwen4` / `<2026-12-15 Muse`，主代理负责 `web-research` 的 `search_web` 兜底、微型胶水与汇报；凡缺必备原生门禁或超出零配额能力边界的高难/R2/`>=2026-12-15` 非平凡 R1/重视觉任务如实报 `blocked`（严禁跳过 R2/R1 或强塞给 Qwen4 致残）。
+   - **Magpie 反代显式排除 + 闭合白名单**：排除一切经 Magpie 反代模型（`magpie-deepseek`、`magpie-grok`、`magpie-codex-*`、经 Magpie 的 `claude/*`、`ai-studio/*`、`agy-cli`/`antigravity`/`vertex` 反代 Gemini）并禁用 `magpie_quotas`；`cursor/magpie_agent` 与 `magpie_agent_batch` 仅为本地 `cursor-bridge` MCP 传输通道名，`model` 白名单仅 `muse`（OpenCode CLI 直连 `opencode/muse-ember-1.1-free`，仅 `<2026-12-15`，到期硬停 `[muse_sunset_expired]`）、`qwen4` 及 `qwen4*` 池别名（本地 Basalt NVFP4 `2` 槽 + Colab 重卡直连，Claude Code `--bare` 仅工具容器非 Claude 模型）与 `batch`；单发/`batch` 每子任务回执逐条校验 `served` ∈ `{opencode/muse-ember-1.1-free (<2026-12-15), qwen4*}`。用户点名豁免绝不放行 Magpie 反代。
+   - **Carbon**（`gemini-4-carbon-medium|high`，**禁 `carbon-low`**）：`medium` 守无基准 `UI-M`/`UI-L` Art Lead（限 `<= 3` 焦点文件、`1–2` 轮、`<= 60` 行或 `[ui-approved]`；`UI-S` 与有基准 `UI-M` 免派）；**`high` 守**极限并发/内存序/加密证明/死锁根因/长程重大架构（`<= 20%` 冻结回退 `Neon xhigh`）。
+   - **Neon**（仅 `medium|high|xhigh`，**禁 `gemini-4-neon-low`**，禁继承 `neon-high`）：`high` 守 R2 主视角、实时/无锁/HAL/驱动/沙箱/GPU/鉴权加密/破坏性迁移高危核心、棘手多假设/ABI 根因与复杂语义合并；`medium` 担纲较高难度跨文件后端/全栈核心特性与复杂重构、全部视觉样式/动效及复杂交互 UI 组件（`UI-S` 视觉、`UI-M`、`UI-L`）、紧耦合 `@<peer>` 协同、复杂 UI/状态 R1 与复杂视觉 `cua-driver`；`xhigh` 为 `Carbon high` 冻结回退。
+   - **原生 Hydrogen（`medium|high|xhigh`，禁 `low` 跑编码/审计）**：`high` 担纲中高难度非 UI 业务/系统/服务模块开发、跨百文件/`>128k` 长上下文重构与 ABI 追踪、Sanitizer 压力根因分析及高可靠非平凡 R1 代码审查（`91.5%` 非幻觉率）；`medium` 负责永久 `>=3` 路 `web-research`（`xhigh` 仅深挖）、Swarm `@<peer>` 构建令牌串联与 `>128k` 扫描/UI 预检、结构化 MCP `cua-driver` 多步回放与验证，及 `>=2026-12-15` R2 同家族补充（不得单独作 R2 第二视角）。`invoke_subagent` `flash` 允许用于 `18084/18085` 监控锚点或单路极轻量原生只读小任务（优先用 `Qwen4` 分担常规单测/脚本）。**禁派生子代理**。
+   - **Qwen4 分担协作者（~50%，混合池 `high` 默认|`xhigh`，全时段 `0` Gemini 配额；本地 Basalt NVFP4 `2` 槽 + Colab 重卡禁 `L4`/`T4`，最高 `18`/波单批 `20`，`30s` 熔断；`cursor/magpie_agent(model: "qwen4")` 及 `qwen4*` 别名，`served` 须 ∈ `qwen4*`）**：**仅接天然边界清晰有界切片（`<= ~3` 文件、规格明确 + 确定性 L1–L2，严禁强拆紧耦合高难核心）**——配对单测/集成/DOM 测试与 Fixture、脚本/CLI/工具链/配置校验、机械重构与文档清单、只读文件/签名探路、确定性非视觉 `UI-S` 辅助逻辑/单测、`R1a`/公推机械清单扫描、脚本化 `cua-driver` CLI 检查；常规锁 `high`（防 Overthinking，简报给路径/签名/L1–L2），`xhigh` 仅 `<= ~3` 文件 `<120s` 纯算法/数值核、边界压测与 `>=2026-12-15`（或 Muse 回退）R2 跨家族清单第二视角；4 红线（禁 `web-research`/超槽位/未拆开放任务与 `xhigh` 开放任务/派生子代理）。
+   - **Muse 分担协作者专节（仅 `< 2026-12-15`，直连 `opencode/muse-ember-1.1-free`，硬停 `[muse_sunset_expired]`，`medium|high`，`0` Gemini 配额）**：**承接常规/中等难度（`~3–6` 文件、规格清晰 + 确定性 L1–L2，MLCR `22.8%` 故不碰 `>128k` 深层长上下文与高难跨模块架构）非 UI 辅助特性与 Qwen4 溢出**——常规 CRUD/适配器/序列化/CLI 管线/机械跨文件迁移/非视觉 Skill 与文档章节/有界非视觉 TS 数据层、并行非 UI 卫生/打包只读审计、常规 Debug 分支假设排查（与 Hydrogen/Neon 并行）、**R2 跨家族第二视角**及常规非 UI R1 分担（`[P0]`/`[P1]` 须 `file:line`+可复现证据；复杂/高难语义 R1 交 `Hydrogen high`/`Neon medium`）。禁 `web-research`、重视觉、`cua-driver`、高危核心、`@<peer>`/`>128k`、派生子代理。
+   - **外部 MCP 批量 + 共享构建通道两段式**：同波 `>= 2` 路非 `web-research` 外部 MCP 合入 **1 次 `magpie_agent_batch`**（降级 `model: "batch"`；`qwen4` 不超在线槽位/单批 20；**每子任务回执逐条校验 `served` ∈ `{opencode/muse-ember-1.1-free (<2026-12-15), qwen4*}`**，不符丢弃；单条失败仅回退该切片）。同批多写者涉共享编译目标图用**两段式**：① 批内并发改码仅跑文件级静态检查（禁批内并发碰共享构建通道）；② 波末 1 路串行跑编译态 L1–L2。
+   - **零嵌套、单构建通道与禁轮询**：全员禁派生子代理；按任务复用单一构建/测试通道与可变共享资源串行化（单一持有者，禁波间重建冷构建树，脚本/路径见仓库 `AGENTS.md` 或域技能）；写者报 `[done]` 前过 L1–L2；禁轮询，`> 10 min` 作业挂 `schedule` 看门狗（先新后撤）。
+2. **GUI 分级协作（`UI-S`/`UI-M`/`UI-L`）与防单模型钻牛角尖**：
+   - **`UI-S`（免 `@ui-carbon`）**：文案/显隐、对齐既有体系与基准样式、定位/尺寸/动效同步/事件状态/性能、单组件微调 → **视觉/交互由 `Neon medium`（或 Light `N=0`）主导，纯确定性状态/单测分担给 `Qwen4 high`**（免 `@ui-carbon`，复杂状态补 `R1b`），有单测/DOM/实机闭环按 **R0**。
+   - **`UI-M`/`UI-L` 均衡协同**：**`Neon medium` 主导组件与视觉交互实现**，同波配 `Qwen4 high`（有界状态辅助/Adapter/DOM 单测）与 `Hydrogen medium`（`>128k` 单体 UI 与看板 `@<peer>` 机械预检；小体量清单预检可用 `Qwen4 high`）分担 ~50% 外围工作量，`@ui-carbon` 仅无基准 `UI-M` 与 `UI-L`（`<=3`文件、`1–2`轮、`<=60`行或 `[ui-approved]`）。
+   - **防钻牛角尖（强制）**：UI/交互/状态缺陷经单模型修 `1–2` 轮未根治，**严禁原地叠补丁**——`Neon` 卡死 → 复杂状态/`>128k` 换 `Hydrogen high`（纯确定性数学核可用 `Qwen4 xhigh`）；`Qwen4` 表现欠佳 → 立即交 `Neon medium` / `Hydrogen high` 接手。
+3. **风险驱动门禁（R0/R1/R2）、跨家族检查与 `[P0]`/`[P1]` 回流原写者**：
+   - **R0（免 LLM 审）**：只读审计、`web-research`、有自动校验的机械/文档/纯测试改动、经 `verify_state` 闭环的无代码 `cua-driver`、有单测/DOM/实机视觉闭环的 `UI-S`、有红转绿复现+邻近回归的非高危单点修复。
+   - **R1 两段式均衡分担**：**R1a（可选 `Qwen4 high` 机械清单预检）**；仅平凡机械/测试/配置/清单且 L1–L4 全绿无高危面可单独闭环。**R1b** 非平凡代码由 **`Hydrogen high`（主力高可靠语义审） / `<2026-12-15 Muse high`（常规非 UI 模块分担额度，须 `file:line`+证据） / `Neon medium`（复杂 UI/交互状态）按难度分担**；`Qwen4` 不得作非平凡代码唯一 `R1b` 审查员；`UI-M`/`UI-L` 视觉由 `Carbon medium` 审签。
+   - **R2（`>= 2` 独立只读审，4 类）**：① 公开 GitHub 推送；② 实时/底层并发与无锁内存安全、驱动/HAL/沙箱/底层图形或 GPU 核心、鉴权/加解密/安全边界、破坏性持久化/数据库迁移与核心状态机；③ 核心冻结共享接口、重大跨模块架构/复杂语义合并或 `orchestrator` 核心路由/安全红线；④ 用户显式要求。主视角 **`Neon high`**（禁 `Muse`/`qwen4`）+ **必须跨家族第二视角**：`< 2026-12-15` 用 `(Muse 仅 <2026-12-15，见专节)`（须 `file:line`+可复现证据）；**`>= 2026-12-15`（或 `< 2026-12-15` `Muse` 不可用/报错回退）为 `Qwen4 xhigh` 清单式视角（安全红线/隐私/输入校验/测试覆盖/构建）**；同族第三审 `Hydrogen high` 默认省略，仅 `>=2026-12-15` 跨百文件深语义确需选配，不得仅有 `Hydrogen`。
+   - **零全量复审 & `[P0]`/`[P1]` 回流原写者**：`Muse` 审查结论须附 `file:line` + 可复现证据才可定级 `[P0]`/`[P1]`；`Qwen4`/`Muse` 产物 `[P0]`/`[P1]` 须回传原写者 `session_id` 热复用修复+补测（或转空闲合格槽），**禁主代理 `Neon high` 代修**；修复后原审查员增量复核最多 1 轮（确定性测试/扫描闭环免人工；`[P2]` 不阻断、`[P3]` 禁报）；长迭代每 `<= 3` 实质改码轮或部署前做增量复审（高危保 R2）。
+4. **公开 GitHub 推送永久安全红线（双层强制）**：禁上传服务器运维配置/脚本（SSH 密钥/IP/端口/隧道/云凭证）及 API Key/Token/Secret/`.env`/私钥/Cookie/Webhook/OAuth/私密 UUID/未脱敏本地路径；公推前须全树+历史自动扫描与 R2 双审（见 `verification.md`）。
+
+5. **项目无关的泛化路由（硬性）**：分档、Lane、模型/努力度分配与 R0/R1/R2 门禁只能以**可迁移到任意工作区的泛化任务特征**为键（任务类型、风险类别、上下文规模、耦合/`@<peer>` 需求、文件数、配额状态）；**严禁**以某个具体项目/仓库/产品名、目录、文件路径或文件名、符号、构建目标去指定模型、分档或门禁（如“某仓库 `xx/` 下文件一律派 Neon”“`Foo.cpp` 恒为 R2”）。项目特有事实（Hub 文件、构建通道、部署目标、所有权）只写在该工作区自身 `AGENTS.md`/域技能中，且仅可映射为上述泛化特征，不得写入 `orchestrator` 成为路由键；修改 `orchestrator` 时拒绝任何不能原样适用于无关工作区的新规则。
 
 ## 3. 规则真源与沟通纪律
 
-- 编排与参考真源：`~/.gemini/config/plugins/cursor-skills/skills/orchestrator/{SKILL.md,references/{model-routing,complexity,verification}.md}`
-- 联网调研：`~/.gemini/config/plugins/cursor-skills/skills/web-research/SKILL.md`
+- 真源：`~/.gemini/config/plugins/cursor-skills/skills/orchestrator/{SKILL.md,references/{model-routing,complexity,verification}.md}`；`web-research/SKILL.md`；`~/.gemini/config/skills/cua-driver/SKILL.md`；`colab-gpu/SKILL.md`。
 - **静默探索、节点同步**：常规只读探索静默批量执行；仅在根因确认、波次派发/关键返回、构建验证或阻塞时用 1–2 句简体中文同步。

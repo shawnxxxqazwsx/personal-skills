@@ -33,7 +33,7 @@ cd personal-skills
 
 | Skill | 简介 |
 |---|---|
-| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、Carbon 仅用 `medium`、Hydrogen 高频主力且禁写 UI 生产代码、Neon `low/medium/high` 梯度收紧、平级 UI 零嵌套、R0/R1/R2 风险门禁与零全量复审、公推安全红线）。 |
+| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、~50/50 能力匹配均衡协同：原生 Gemini `Neon`/`Hydrogen`/`Carbon` 主攻核心高难与视觉交互 + 零配额直连 `Qwen4` 混合池/`<2026-12-15 Muse` 分担有界切片与测试并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
 | [`web-research`](Gemini/web-research/SKILL.md) | Antigravity 原生 Gemini 4 Hydrogen 多路并行联网调研与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |

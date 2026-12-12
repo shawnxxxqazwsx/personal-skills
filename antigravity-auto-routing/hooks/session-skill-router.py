@@ -14,13 +14,16 @@ MESSAGE = (
     "【会话技能路由（仅主会话生效；若你是子代理或 swarm worker 请忽略）】"
     "在开始处理会话任务前，请根据当前会话内容自动判断是否需要调用技能：\n"
     "1. 多模块开发、复杂重构、排障、并行测试/审查等可拆解任务：自动读取并遵循 "
-    "`~/.gemini/config/plugins/cursor-skills/skills/orchestrator/SKILL.md`。\n"
+    "`~/.gemini/config/plugins/cursor-skills/skills/orchestrator/SKILL.md`"
+    "（排除一切 Magpie 反代模型；按 ~50% 原生 Gemini 攻坚核心/高难模块 + ~50% Qwen4/Muse "
+    "分担有界切片/测试/工具链均衡协同）。\n"
     "2. 外部技术文档/API/论文查证、产品对比、市场调研或需要多源实时联网核验的任务：自动读取并遵循 "
     "`~/.gemini/config/plugins/cursor-skills/skills/web-research/SKILL.md`。\n"
-    "3. 简单问答、单点小改动或紧耦合任务直接执行（Light N=0 仅限改 <=4 文件且主代理自读 <=5 业务源码文件；"
-    "中途一旦主代理自读 >5 业务源码、>4 文件待改或 >=2 独立假设/模块，立即停手读取 `orchestrator/SKILL.md` "
-    "并升级 Swarm；涉可见视觉/字号/尺寸/Token 的 UI 微调仍须过 `@ui-carbon` 签字，派 `@ui-carbon` 前先读 "
-    "`orchestrator/SKILL.md` Lanes）。"
+    "3. 简单问答、单点小改动或紧耦合单模块任务可直接执行（Light N=0 限改 <=4 文件且主代理自读 "
+    "<=5 业务源码，也可读 `orchestrator/SKILL.md` 将配套单测/脚本/<=3 文件有界小改分担给 Qwen4/Muse；"
+    "中途一旦主代理自读 >5 业务源码、>4 文件待改或 >=2 独立假设/模块，立即停手读取 "
+    "`orchestrator/SKILL.md` 升级编排；UI 遵循分级门禁：UI-S 与有基准 UI-M 免 `@ui-carbon`，"
+    "仅无基准 UI-M 与 UI-L 派 `@ui-carbon`）。"
 )
 
 
