@@ -1,0 +1,231 @@
+/* Owner refinement, 2026-10-25: share the neutral Source/Nebula/Spectrogram
+   body, preserving Monitoring Output's blue header and existing I/O widgets. */
+:root {
+  --graph-monitor-header: #2e587a;
+  --graph-monitor-surface: var(--graph-node-file-surface, var(--graph-node-input-surface, var(--graph-node-io-surface)));
+  --graph-monitor-meter: color-mix(in srgb, var(--graph-monitor-header) 82%, var(--ink));
+  --graph-monitor-line: color-mix(in srgb, var(--graph-monitor-header) 58%, var(--graph-node-io-surface));
+  --graph-monitor-track: color-mix(in srgb, var(--graph-monitor-header) 24%, var(--graph-node-io-surface));
+}
+:root[data-theme="dark"] {
+  --graph-monitor-meter: var(--dark-control);
+  --graph-monitor-line: var(--dark-border-strong);
+  --graph-monitor-track: var(--dark-well);
+}
+.graph-node.fg-monitor-node {
+  --graph-node-label-color: var(--graph-monitor-header) !important;
+  --graph-node-accent: var(--graph-monitor-header);
+  --graph-node-accent-deep: var(--graph-monitor-meter);
+  --graph-node-accent-mid: var(--graph-monitor-line);
+  --graph-node-accent-soft: var(--graph-monitor-track);
+  --graph-node-control: var(--graph-monitor-meter);
+  --graph-node-ink: var(--ink);
+  --graph-node-dim: var(--dim);
+  --graph-node-border: var(--flat-border);
+  background: var(--graph-monitor-surface);
+  color: var(--graph-node-ink);
+  padding: 0;
+}
+.fg-monitor-node .graph-node-hd,
+.fg-monitor-node .graph-node-label {
+  background: var(--graph-monitor-header);
+  color: #fff8f0;
+}
+.fg-monitor-node .graph-node-body { position: absolute; inset: 30px 0 6px; }
+.fg-monitor-node .graph-node-body > :not(.fg-monitor-panel) { display: none; }
+.fg-monitor-node .fg-monitor-panel[data-monitor-version="3"] {
+  inset: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--graph-node-ink);
+}
+.fg-monitor-meters {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+.fg-monitor-meters .graph-spatial-meter { width: 100%; height: 100%; }
+.fg-monitor-meters .meter-fill { background: var(--graph-monitor-meter); }
+.fg-monitor-meters .meter-track { background: var(--graph-monitor-track); }
+.fg-monitor-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.graph-node.fg-monitor-node .graph-node-body .fg-monitor-footer .graph-channel-summary {
+  position: static;
+  margin: 0;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.fg-monitor-node .fg-monitor-meter-mode {
+  min-height: 24px;
+  border-color: var(--graph-monitor-line);
+  background: var(--graph-monitor-surface);
+  color: var(--graph-node-ink);
+  flex: none;
+  pointer-events: auto;
+}
+.fg-monitor-meters:focus-visible { outline: 2px solid var(--graph-monitor-meter); outline-offset: 2px; }
+.fg-monitor-settings .setting-row { gap: 12px; }
+.fg-monitor-settings .unified-channel-bank[hidden] { display: none; }
+:root[data-theme="dark"] .graph-node.fg-monitor-node {
+  --graph-node-ink: var(--dark-text);
+  --graph-node-dim: var(--dark-dim);
+  --graph-node-border: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .fg-monitor-node .graph-node-hd,
+:root[data-theme="dark"] .fg-monitor-node .graph-node-label { color: var(--dark-text); }
+
+/* Chloe Output hierarchy: file actions, meter plus master, channel summary. */
+.fg-monitor-node .fg-monitor-panel .fg-monitor-master-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 40px;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.fg-monitor-node .fg-monitor-panel .graph-output-master { padding-top: 0; }
+.fg-monitor-node .fg-monitor-panel .graph-output-master .graph-io-fader { min-height: 92px; }
+.fg-monitor-workflow-slot { flex: none; }
+.fg-monitor-workflow-slot:empty { display: none; }
+.fg-monitor-node .fg-monitor-workflow-slot .fg-file-panel {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 2px 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.fg-monitor-workflow-slot .fg-file-description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
+.graph-node.graph-io-node.fg-monitor-node .fg-monitor-workflow-slot .fg-workflow-status { position: static; margin: 0; grid-column: 1 / -1; font-size: var(--fs-micro); }
+.fg-monitor-workflow-slot .fg-workflow-actions { display: flex; gap: 4px; }
+.fg-monitor-node .fg-monitor-device-settings { min-height: 24px; margin-left: auto; flex: none; pointer-events: auto; }
+.fg-monitor-footer button, .fg-monitor-workflow-slot button {
+  border-color: var(--graph-monitor-line);
+  background: var(--graph-monitor-surface);
+  color: var(--graph-node-ink);
+}
+
+.node-library-card.is-monitor-output { --node-library-color: var(--graph-monitor-header); width: 178px; flex-basis: 178px; }
+#nodeBrowser .node-library-card.is-monitor-output { height: 176px; }
+.node-library-card.is-monitor-output .node-library-body { background: var(--graph-monitor-surface); color: var(--ink); }
+
+/* A terminal Output instrument: one input Snake, square spatial display and
+   a separate listening-channel domain. Original ADM lanes are kept for export. */
+.graph-node.fg-monitor-node .graph-node-hd {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  margin: 0;
+  border-radius: 9px 9px 0 0;
+  font-size: var(--graph-node-title-size);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  pointer-events: auto;
+}
+.graph-node.fg-monitor-node .graph-node-hd [data-graph-node-title] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fg-monitor-node .fg-monitor-panel .fg-monitor-master-layout { grid-template-columns: minmax(0,var(--fg-monitor-spatial-edge,374px)) max-content; gap: 10px; align-items: stretch; justify-content: center; }
+.fg-monitor-node .fg-monitor-meters.is-spatial { width:100%; height:100%; min-height:0; max-height:100%; align-self:stretch; padding:0; background:transparent; border:0; overflow:hidden; }
+.fg-monitor-node .fg-monitor-meters .graph-spatial-meter { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fg-monitor-node .fg-monitor-footer { gap: 6px; }
+.fg-monitor-node .fg-monitor-footer .graph-channel-summary { font-size: var(--fs-micro); }
+.fg-monitor-node .fg-monitor-workflow-slot .fg-workflow-actions { width: auto; flex-wrap: nowrap; }
+.fg-monitor-settings #fgMonitorInput { width: 74px; min-width: 0; appearance: textfield; -webkit-appearance: textfield; }
+.fg-monitor-settings #fgMonitorInput::-webkit-inner-spin-button,
+.fg-monitor-settings #fgMonitorInput::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.fg-monitor-node .fg-monitor-panel .graph-output-master { min-width: 48px; padding-inline: 3px; }
+.fg-monitor-listening-route { display: flex; align-items: center; gap: 10px; flex: none; pointer-events: auto; }
+.fg-monitor-listening-route > span { font-size: var(--fs-micro); font-weight: var(--fw-bold); color: var(--graph-monitor-meter); }
+.fg-monitor-listening-route .fg-monitor-choice { min-width: 0; flex: 1; min-height: 28px; padding: 3px 28px 3px 8px; font: inherit; color: var(--graph-node-ink); background: var(--graph-monitor-surface); border: 1px solid var(--graph-monitor-line); border-radius: 4px; }
+.fg-monitor-choice { position: relative; text-align: left; padding-right: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-monitor-choice::after { content: "⌄"; position: absolute; right: 8px; top: 50%; transform: translateY(-56%); pointer-events: none; }
+.fg-monitor-choice:focus-visible { outline: 2px solid var(--graph-monitor-meter); outline-offset: 2px; }
+.fg-monitor-settings .fg-monitor-choice { padding-right: 28px; }
+.fg-monitor-settings #fgMonitorBuffer { min-width: 132px; }
+#fileMonitorSettings.fg-monitor-settings {
+  width: min(860px, calc(var(--chlora-ui-vw, 100vw) - 32px));
+}
+#fileMonitorSettings.fg-monitor-settings .settings-body .setting-row > button.fg-monitor-choice {
+  flex: 0 1 340px;
+  min-width: 180px;
+  max-width: 64%;
+  padding: 6px 30px 6px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#fileMonitorSettings.fg-monitor-settings .reference-body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+#fileMonitorSettings.fg-monitor-settings .unified-channel-bank,
+#fileMonitorSettings.fg-monitor-settings .unified-channel-order {
+  min-width: 0;
+  max-width: 100%;
+}
+#fileMonitorSettings.fg-monitor-settings .unified-channel-order {
+  overflow-x: auto;
+  padding: 5px 6px 10px;
+  scrollbar-width: auto;
+}
+#fileMonitorSettings.fg-monitor-settings .unified-channel-order::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+#fileMonitorSettings.fg-monitor-settings .unified-channel-order::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 999px;
+}
+#fileMonitorSettings.fg-monitor-settings .unified-channel-order::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 999px;
+}
+.ctx-menu.fg-monitor-choice-menu { box-sizing: border-box; overscroll-behavior: contain; }
+.ctx-menu.fg-monitor-choice-menu button { position: relative; padding-right: 28px; max-width: none; white-space: normal; }
+.ctx-menu.fg-monitor-choice-menu button[aria-selected="true"]::after { content: "✓"; position: absolute; right: 10px; }
+/* Selection persists independently of pointer focus. Keyboard navigation has
+   its own inset indicator without borrowing the selected row's fill. */
+:root[data-theme] .ctx-menu.fg-monitor-choice-menu button {
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+:root[data-theme] .ctx-menu.fg-monitor-choice-menu button:where(:not(:disabled)):hover {
+  background: var(--flat-fill-2);
+}
+:root[data-theme] .ctx-menu.fg-monitor-choice-menu button[aria-selected="true"] {
+  background: var(--ctl-fill-on);
+  color: var(--wine);
+  font-weight: var(--fw-bold);
+}
+:root[data-theme="dark"] .ctx-menu.fg-monitor-choice-menu button[aria-selected="true"] {
+  color: var(--dark-text);
+}
+.ctx-menu.fg-monitor-choice-menu button:focus { outline: none; }
+:root[data-theme] .ctx-menu.fg-monitor-choice-menu[data-navigation="keyboard"] button:focus {
+  box-shadow: inset 0 0 0 1px var(--wine);
+}
+:root[data-theme="dark"] .ctx-menu.fg-monitor-choice-menu[data-navigation="keyboard"] button:focus {
+  box-shadow: inset 0 0 0 1px var(--dark-control);
+}
+/* The dark raised and selected roles intentionally share one base colour.
+   A midway surface gives transient hover a separate, quieter depth. */
+:root[data-theme="dark"] .ctx-menu.fg-monitor-choice-menu button:where(:not(:disabled)):hover:not([aria-selected="true"]) {
+  background: color-mix(in srgb, var(--flat-fill-2) 50%, var(--flat-fill));
+}

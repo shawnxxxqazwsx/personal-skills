@@ -1,0 +1,2761 @@
+{
+  "generatedAt": "2026-12-12T20:41:00.798Z",
+  "phase": "wave-d-91-frozen",
+  "assetCountLoaded": 88,
+  "uiDirsLoaded": [
+    "host/web-shell/ui",
+    "draftroom/graph/ui",
+    "draftroom/strip/ui",
+    "draftroom/nodes/ui",
+    "draftroom/ir-loader/ui",
+    "draftroom/analyzers/common/ui",
+    "draftroom/analyzers/level-meter/ui",
+    "draftroom/analyzers/nebula/ui",
+    "draftroom/analyzers/spectrogram/ui",
+    "darkroom/workspace/ui",
+    "darkroom/sources/ui",
+    "darkroom/playback-monitor/ui",
+    "darkroom/repair/ui",
+    "audio-bridge/chloe-host/ui",
+    "audio-bridge/device-io/ui",
+    "meris/ui"
+  ],
+  "moduleDirs": [
+    "themes",
+    "host-shell",
+    "draftroom-graph",
+    "draftroom-strip",
+    "draftroom-nodes",
+    "draftroom-ir-loader",
+    "draftroom-analyzers",
+    "darkroom",
+    "audio-bridge",
+    "network-audio",
+    "meris"
+  ],
+  "summary": {
+    "totalSamples": 97,
+    "passedSamples": 97,
+    "failedSamples": 0,
+    "totalConsoleErrors": 0,
+    "totalPageErrors": 0
+  },
+  "samples": [
+    {
+      "id": "theme-light",
+      "module": "themes",
+      "path": "themes/theme-light.png",
+      "title": "Theme: Light Paper (#fff7e9) + AoIP Streams",
+      "theme": "light",
+      "stateDescription": "Theme: Light Paper (#fff7e9) + AoIP Streams",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 3047,
+      "fileBytes": 521981,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        239,
+        225
+      ],
+      "rgbStdDev": 31.39,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "theme-graphite",
+      "module": "themes",
+      "path": "themes/theme-graphite.png",
+      "title": "Theme: Dark Graphite + AoIP Streams",
+      "theme": "dark-graphite",
+      "stateDescription": "Theme: Dark Graphite + AoIP Streams",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2649,
+      "fileBytes": 502318,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        33,
+        33,
+        33
+      ],
+      "rgbStdDev": 23.97,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "theme-slate",
+      "module": "themes",
+      "path": "themes/theme-slate.png",
+      "title": "Theme: Dark Slate (Cool Blue-Grey AoIP Tokens)",
+      "theme": "dark-slate",
+      "stateDescription": "Theme: Dark Slate (Cool Blue-Grey AoIP Tokens)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2625,
+      "fileBytes": 514260,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        33,
+        33,
+        34
+      ],
+      "rgbStdDev": 25.02,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "theme-carbon",
+      "module": "themes",
+      "path": "themes/theme-carbon.png",
+      "title": "Theme: Dark Carbon (Deep Carbon AoIP Tokens)",
+      "theme": "dark-carbon",
+      "stateDescription": "Theme: Dark Carbon (Deep Carbon AoIP Tokens)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2727,
+      "fileBytes": 514178,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        32,
+        33,
+        33
+      ],
+      "rgbStdDev": 24.36,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "topbar-and-shell",
+      "module": "host-shell",
+      "path": "host-shell/topbar-and-shell.png",
+      "title": "Host Shell — Active Topbar (STRIP | DraftRoom), Expanded Real Vendors & Clean DAG",
+      "theme": "light",
+      "stateDescription": "Host Shell — Active Topbar (STRIP | DraftRoom), Expanded Real Vendors & Clean DAG",
+      "viewport": {
+        "width": 1760,
+        "height": 860
+      },
+      "elapsedMs": 2050,
+      "fileBytes": 511229,
+      "width": 3520,
+      "height": 1720,
+      "meanRgb": [
+        245,
+        238,
+        226
+      ],
+      "rgbStdDev": 29.66,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "settings-modal",
+      "module": "host-shell",
+      "path": "host-shell/settings-modal.png",
+      "title": "Host Shell — Settings Dialog (Appearance, Window & Graph, Unified Channels)",
+      "theme": "light",
+      "stateDescription": "Host Shell — Settings Dialog (Appearance, Window & Graph, Unified Channels)",
+      "viewport": {
+        "width": 1440,
+        "height": 920
+      },
+      "elapsedMs": 1933,
+      "fileBytes": 518505,
+      "width": 2880,
+      "height": 1840,
+      "meanRgb": [
+        233,
+        224,
+        212
+      ],
+      "rgbStdDev": 29.65,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "settings-storage-section",
+      "module": "host-shell",
+      "path": "host-shell/settings-storage-section.png",
+      "title": "Host Shell — Settings Dialog Scrolled to Plug-ins, Presets, MCP & Storage Sections",
+      "theme": "light",
+      "stateDescription": "Host Shell — Settings Dialog Scrolled to Plug-ins, Presets, MCP & Storage Sections",
+      "viewport": {
+        "width": 1440,
+        "height": 920
+      },
+      "elapsedMs": 2044,
+      "fileBytes": 435365,
+      "width": 2880,
+      "height": 1840,
+      "meanRgb": [
+        233,
+        226,
+        213
+      ],
+      "rgbStdDev": 29.48,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "preset-library-modal",
+      "module": "host-shell",
+      "path": "host-shell/preset-library-modal.png",
+      "title": "Host Shell — Graph Preset Library Drawer with Miniature Topology Previews",
+      "theme": "light",
+      "stateDescription": "Host Shell — Graph Preset Library Drawer with Miniature Topology Previews",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2700,
+      "fileBytes": 452099,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        237,
+        226
+      ],
+      "rgbStdDev": 30.59,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "file-browser-modal",
+      "module": "host-shell",
+      "path": "host-shell/file-browser-modal.png",
+      "title": "Host Shell — Built-in 3-Column File Browser Dialog (Locations, Path & Selected Audio)",
+      "theme": "light",
+      "stateDescription": "Host Shell — Built-in 3-Column File Browser Dialog (Locations, Path & Selected Audio)",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "elapsedMs": 1860,
+      "fileBytes": 345937,
+      "width": 2880,
+      "height": 1800,
+      "meanRgb": [
+        251,
+        243,
+        229
+      ],
+      "rgbStdDev": 18.97,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "cheat-sheet-modal",
+      "module": "host-shell",
+      "path": "host-shell/cheat-sheet-modal.png",
+      "title": "Host Shell — Keyboard Shortcuts & Graph Cheat Sheet Dialog",
+      "theme": "light",
+      "stateDescription": "Host Shell — Keyboard Shortcuts & Graph Cheat Sheet Dialog",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "elapsedMs": 2005,
+      "fileBytes": 574463,
+      "width": 2880,
+      "height": 1800,
+      "meanRgb": [
+        226,
+        216,
+        203
+      ],
+      "rgbStdDev": 44.68,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "brand-menu-open",
+      "module": "host-shell",
+      "path": "host-shell/brand-menu-open.png",
+      "title": "Host Shell — Chlora Brand Dropdown Menu (Settings / Cheat Sheet)",
+      "theme": "light",
+      "stateDescription": "Host Shell — Chlora Brand Dropdown Menu (Settings / Cheat Sheet)",
+      "viewport": {
+        "width": 1440,
+        "height": 820
+      },
+      "elapsedMs": 1462,
+      "fileBytes": 438027,
+      "width": 2880,
+      "height": 1640,
+      "meanRgb": [
+        243,
+        236,
+        225
+      ],
+      "rgbStdDev": 32.16,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "session-switcher-menu",
+      "module": "host-shell",
+      "path": "host-shell/session-switcher-menu.png",
+      "title": "Host Shell — Center Instance & Standalone Project Switcher Dropdown",
+      "theme": "light",
+      "stateDescription": "Host Shell — Center Instance & Standalone Project Switcher Dropdown",
+      "viewport": {
+        "width": 1440,
+        "height": 820
+      },
+      "elapsedMs": 1449,
+      "fileBytes": 499059,
+      "width": 2880,
+      "height": 1640,
+      "meanRgb": [
+        243,
+        236,
+        225
+      ],
+      "rgbStdDev": 32.29,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-open",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-open.png",
+      "title": "Host Shell — Quick Sidebar (Settings Tab Expanded)",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar (Settings Tab Expanded)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1617,
+      "fileBytes": 352620,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 19.81,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-animating",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-animating.png",
+      "title": "Host Shell — Quick Sidebar Mid-Transition Frame (~210ms)",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar Mid-Transition Frame (~210ms)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1462,
+      "fileBytes": 315809,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 16.83,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-avb-tab",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-avb-tab.png",
+      "title": "Host Shell — Quick Sidebar AVB / Milan Tab",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar AVB / Milan Tab",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1598,
+      "fileBytes": 306418,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 18.61,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-aes67-tab",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-aes67-tab.png",
+      "title": "Host Shell — Quick Sidebar AES67 / NMOS Tab",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar AES67 / NMOS Tab",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1604,
+      "fileBytes": 294865,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 18.67,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-vban-tab",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-vban-tab.png",
+      "title": "Host Shell — Quick Sidebar VBAN Tab",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar VBAN Tab",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1592,
+      "fileBytes": 283259,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 18.06,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "quick-sidebar-webrtc-tab",
+      "module": "host-shell",
+      "path": "host-shell/quick-sidebar-webrtc-tab.png",
+      "title": "Host Shell — Quick Sidebar WebRTC Tab",
+      "theme": "light",
+      "stateDescription": "Host Shell — Quick Sidebar WebRTC Tab",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1604,
+      "fileBytes": 346806,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 19.58,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "draftroom-graph-overview",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/draftroom-graph-overview.png",
+      "title": "DraftRoom Graph — Clean 5-Column Left-to-Right Parallel DAG Overview",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Clean 5-Column Left-to-Right Parallel DAG Overview",
+      "viewport": {
+        "width": 1640,
+        "height": 940
+      },
+      "elapsedMs": 1563,
+      "fileBytes": 424443,
+      "width": 3280,
+      "height": 1880,
+      "meanRgb": [
+        246,
+        239,
+        227
+      ],
+      "rgbStdDev": 28.52,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "plugin-line-collapsed",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/plugin-line-collapsed.png",
+      "title": "DraftRoom Graph — Plugin Line (#libraryRail) Collapsed (40px)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Plugin Line (#libraryRail) Collapsed (40px)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1400,
+      "fileBytes": 497086,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        238,
+        227
+      ],
+      "rgbStdDev": 29.04,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "plugin-line-animating",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/plugin-line-animating.png",
+      "title": "DraftRoom Graph — Plugin Line Mid-Transition Frame (~180ms WAAPI)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Plugin Line Mid-Transition Frame (~180ms WAAPI)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1549,
+      "fileBytes": 460587,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        238,
+        227
+      ],
+      "rgbStdDev": 28.82,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "plugin-line-expanded",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/plugin-line-expanded.png",
+      "title": "DraftRoom Graph — Plugin Line Expanded (Real Vendor Groups + Unclipped Right Edge)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Plugin Line Expanded (Real Vendor Groups + Unclipped Right Edge)",
+      "viewport": {
+        "width": 1760,
+        "height": 920
+      },
+      "elapsedMs": 1991,
+      "fileBytes": 516855,
+      "width": 3520,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        239,
+        227
+      ],
+      "rgbStdDev": 28.73,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-bar-collapsed",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/node-bar-collapsed.png",
+      "title": "DraftRoom Graph — Bottom Node Bar (#nodeBrowser) Collapsed (27px)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Bottom Node Bar (#nodeBrowser) Collapsed (27px)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1404,
+      "fileBytes": 504066,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        238,
+        227
+      ],
+      "rgbStdDev": 29.01,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-bar-expanded",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/node-bar-expanded.png",
+      "title": "DraftRoom Graph — Bottom Node Bar (#nodeBrowser) Expanded (Routing Category)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Bottom Node Bar (#nodeBrowser) Expanded (Routing Category)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1939,
+      "fileBytes": 460768,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        241,
+        233,
+        222
+      ],
+      "rgbStdDev": 39.18,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-bar-analyzers-category",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/node-bar-analyzers-category.png",
+      "title": "DraftRoom Graph — Bottom Node Bar Analyzer & Sound Design Category Cards",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Bottom Node Bar Analyzer & Sound Design Category Cards",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1986,
+      "fileBytes": 437593,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        238,
+        226
+      ],
+      "rgbStdDev": 29.8,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "clock-bar-drawer",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/clock-bar-drawer.png",
+      "title": "DraftRoom Graph — Bottom Clock Topology Drawer (#graphClockTab)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Bottom Clock Topology Drawer (#graphClockTab)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 2233,
+      "fileBytes": 506581,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        247,
+        239,
+        227
+      ],
+      "rgbStdDev": 29.27,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "all-graphs-overview",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/all-graphs-overview.png",
+      "title": "DraftRoom Graph — All Graphs (Stacked Canvas Multi-Band View with Live Snapshots)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — All Graphs (Stacked Canvas Multi-Band View with Live Snapshots)",
+      "viewport": {
+        "width": 1600,
+        "height": 960
+      },
+      "elapsedMs": 2658,
+      "fileBytes": 384770,
+      "width": 3200,
+      "height": 1920,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 17.07,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "aoip-topology-drawer",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/aoip-topology-drawer.png",
+      "title": "DraftRoom Graph — AoIP Streams & Clock Topology Drawer",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — AoIP Streams & Clock Topology Drawer",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 2259,
+      "fileBytes": 550773,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        239,
+        227
+      ],
+      "rgbStdDev": 30.81,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "canvas-context-menu",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/canvas-context-menu.png",
+      "title": "DraftRoom Graph — Canvas Add Palette (Shift+A Quick Add Menu)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Canvas Add Palette (Shift+A Quick Add Menu)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1780,
+      "fileBytes": 417869,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        246,
+        239,
+        227
+      ],
+      "rgbStdDev": 29.38,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-context-menu",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/node-context-menu.png",
+      "title": "DraftRoom Graph — Stack Node Right-Click Context Menu",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Stack Node Right-Click Context Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1744,
+      "fileBytes": 441786,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        244,
+        237,
+        226
+      ],
+      "rgbStdDev": 32.37,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "wire-context-menu",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/wire-context-menu.png",
+      "title": "DraftRoom Graph — Wire / Cable Right-Click Context Menu",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Wire / Cable Right-Click Context Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1698,
+      "fileBytes": 439273,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        238,
+        227
+      ],
+      "rgbStdDev": 29.49,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "group-context-menu",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/group-context-menu.png",
+      "title": "DraftRoom Graph — Group Frame Right-Click Context Menu (Colour & Ungroup)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Group Frame Right-Click Context Menu (Colour & Ungroup)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1647,
+      "fileBytes": 259490,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.32,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "preset-expanded-preview",
+      "module": "draftroom-graph",
+      "path": "draftroom-graph/preset-expanded-preview.png",
+      "title": "DraftRoom Graph — Preset Card Hover / Expanded Preview Lens",
+      "theme": "light",
+      "stateDescription": "DraftRoom Graph — Preset Card Hover / Expanded Preview Lens",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 3311,
+      "fileBytes": 363947,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        242,
+        235,
+        223
+      ],
+      "rgbStdDev": 27.31,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "strip-multichannel",
+      "module": "draftroom-strip",
+      "path": "draftroom-strip/strip-multichannel.png",
+      "title": "DraftRoom Strip — Multi-Channel 12ch (7.1.4) Routing, Inserts & Mixer",
+      "theme": "light",
+      "stateDescription": "DraftRoom Strip — Multi-Channel 12ch (7.1.4) Routing, Inserts & Mixer",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1367,
+      "fileBytes": 534396,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        242,
+        228
+      ],
+      "rgbStdDev": 25.25,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "strip-multimono",
+      "module": "draftroom-strip",
+      "path": "draftroom-strip/strip-multimono.png",
+      "title": "DraftRoom Strip — Multi-Mono Per-Channel Linked Lanes (Dark Graphite)",
+      "theme": "dark-graphite",
+      "stateDescription": "DraftRoom Strip — Multi-Mono Per-Channel Linked Lanes (Dark Graphite)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1570,
+      "fileBytes": 431353,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        32,
+        32,
+        32
+      ],
+      "rgbStdDev": 23.73,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "strip-slot-menu",
+      "module": "draftroom-strip",
+      "path": "draftroom-strip/strip-slot-menu.png",
+      "title": "DraftRoom Strip — Insert Slot Right-Click Context Menu",
+      "theme": "light",
+      "stateDescription": "DraftRoom Strip — Insert Slot Right-Click Context Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1697,
+      "fileBytes": 483608,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        242,
+        228
+      ],
+      "rgbStdDev": 26.37,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "strip-mixer-solo-mute-polarity",
+      "module": "draftroom-strip",
+      "path": "draftroom-strip/strip-mixer-solo-mute-polarity.png",
+      "title": "DraftRoom Strip — Active Mixer Solo / Mute / Multi-Select & Meter States",
+      "theme": "light",
+      "stateDescription": "DraftRoom Strip — Active Mixer Solo / Mute / Multi-Select & Meter States",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1343,
+      "fileBytes": 524671,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        242,
+        228
+      ],
+      "rgbStdDev": 25.54,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-stack-card-and-editor",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-stack-card-and-editor.png",
+      "title": "DraftRoom Nodes — Stack v2 Card & Floating Editor (Zero-Overlap Side-by-Side)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Stack v2 Card & Floating Editor (Zero-Overlap Side-by-Side)",
+      "viewport": {
+        "width": 1760,
+        "height": 960
+      },
+      "elapsedMs": 2374,
+      "fileBytes": 308262,
+      "width": 3520,
+      "height": 1920,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 17.23,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-stack-group-menu",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-stack-group-menu.png",
+      "title": "DraftRoom Nodes — Stack v2 Editor Channel Strip & Group Controls",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Stack v2 Editor Channel Strip & Group Controls",
+      "viewport": {
+        "width": 1760,
+        "height": 960
+      },
+      "elapsedMs": 2988,
+      "fileBytes": 323178,
+      "width": 3520,
+      "height": 1920,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 17.09,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-align-card-and-editor",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-align-card-and-editor.png",
+      "title": "DraftRoom Nodes — Align Card & Floating Editor (Zero-Overlap Side-by-Side)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Align Card & Floating Editor (Zero-Overlap Side-by-Side)",
+      "viewport": {
+        "width": 1720,
+        "height": 920
+      },
+      "elapsedMs": 2347,
+      "fileBytes": 303757,
+      "width": 3440,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        243,
+        229
+      ],
+      "rgbStdDev": 19.06,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-align-format-submenu",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-align-format-submenu.png",
+      "title": "DraftRoom Nodes — Align Card Right-Click Context Menu & Format Submenu",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Align Card Right-Click Context Menu & Format Submenu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1997,
+      "fileBytes": 247273,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        243,
+        229
+      ],
+      "rgbStdDev": 24.88,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-lfo-card",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-lfo-card.png",
+      "title": "DraftRoom Nodes — LFO Modulator Card Connected to Pro-Q 4 in Full Audio Chain",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — LFO Modulator Card Connected to Pro-Q 4 in Full Audio Chain",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1375,
+      "fileBytes": 304601,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 13.49,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-lfo-custom-bezier",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-lfo-custom-bezier.png",
+      "title": "DraftRoom Nodes — LFO Custom Bezier Curve Mode & Interactive Handles",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — LFO Custom Bezier Curve Mode & Interactive Handles",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1895,
+      "fileBytes": 247122,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.07,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-router-matrix-editor",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-router-matrix-editor.png",
+      "title": "DraftRoom Nodes — Router Matrix Card & Active 8×8 Crosspoint Editor (Side-by-Side)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Router Matrix Card & Active 8×8 Crosspoint Editor (Side-by-Side)",
+      "viewport": {
+        "width": 1760,
+        "height": 960
+      },
+      "elapsedMs": 2382,
+      "fileBytes": 328073,
+      "width": 3520,
+      "height": 1920,
+      "meanRgb": [
+        247,
+        238,
+        225
+      ],
+      "rgbStdDev": 22.44,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-router-advanced-mode",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-router-advanced-mode.png",
+      "title": "DraftRoom Nodes — Router Matrix Advanced Crosspoint Mode (Gain/Polarity)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Router Matrix Advanced Crosspoint Mode (Gain/Polarity)",
+      "viewport": {
+        "width": 1760,
+        "height": 960
+      },
+      "elapsedMs": 2339,
+      "fileBytes": 392287,
+      "width": 3520,
+      "height": 1920,
+      "meanRgb": [
+        243,
+        235,
+        221
+      ],
+      "rgbStdDev": 23.44,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-merge-snake-fanout",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-merge-snake-fanout.png",
+      "title": "DraftRoom Nodes — Parallel Dry/Wet Fanout → Pro-Q 4 / IR Loader → Merge → Snake",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Parallel Dry/Wet Fanout → Pro-Q 4 / IR Loader → Merge → Snake",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1432,
+      "fileBytes": 325901,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        243,
+        229
+      ],
+      "rgbStdDev": 21.88,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-merge-card-detail",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-merge-card-detail.png",
+      "title": "DraftRoom Nodes — Merge Node 3-Branch Parallel Summing Detail",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Merge Node 3-Branch Parallel Summing Detail",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1430,
+      "fileBytes": 346438,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        249,
+        241,
+        228
+      ],
+      "rgbStdDev": 26.29,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-snake-and-fanout-detail",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-snake-and-fanout-detail.png",
+      "title": "DraftRoom Nodes — Snake Bus & Multi-Branch Fanout Routing Detail",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Snake Bus & Multi-Branch Fanout Routing Detail",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1432,
+      "fileBytes": 346111,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        244,
+        229
+      ],
+      "rgbStdDev": 18.37,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-group-comment-pin",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-group-comment-pin.png",
+      "title": "DraftRoom Nodes — Clean Group Frame (Titled), Comment Card & Inline Cable Pin",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Clean Group Frame (Titled), Comment Card & Inline Cable Pin",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1371,
+      "fileBytes": 287679,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.2,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-plugin-wrapper",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-plugin-wrapper.png",
+      "title": "DraftRoom Nodes — Plug-in Wrapper Card with Contained Exposed Parameters",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Plug-in Wrapper Card with Contained Exposed Parameters",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1360,
+      "fileBytes": 277175,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        246,
+        231
+      ],
+      "rgbStdDev": 12.77,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-plugin-wrapper-collapsed-and-bypassed",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-plugin-wrapper-collapsed-and-bypassed.png",
+      "title": "DraftRoom Nodes — Plug-in Wrapper Collapsed/Bypassed vs Expanded Inline Parameters",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Plug-in Wrapper Collapsed/Bypassed vs Expanded Inline Parameters",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1398,
+      "fileBytes": 291759,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 13.39,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-lfo-waveforms-and-free-mode",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-lfo-waveforms-and-free-mode.png",
+      "title": "DraftRoom Nodes — LFO Multi-Waveform & Free Hz Modes (Sine/Square/Random/Triangle)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — LFO Multi-Waveform & Free Hz Modes (Sine/Square/Random/Triangle)",
+      "viewport": {
+        "width": 1640,
+        "height": 960
+      },
+      "elapsedMs": 2063,
+      "fileBytes": 366006,
+      "width": 3280,
+      "height": 1920,
+      "meanRgb": [
+        251,
+        242,
+        231
+      ],
+      "rgbStdDev": 16.08,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-stack-states-and-bypass",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-stack-states-and-bypass.png",
+      "title": "DraftRoom Nodes — Stack v2 States: Empty Collapsed vs Loaded Solo/Bypassed Chain",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Stack v2 States: Empty Collapsed vs Loaded Solo/Bypassed Chain",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1442,
+      "fileBytes": 279455,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        244,
+        231
+      ],
+      "rgbStdDev": 18.95,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-align-714-multichannel",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-align-714-multichannel.png",
+      "title": "DraftRoom Nodes — Align 7.1.4 Multichannel Card & Snake Routing",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Align 7.1.4 Multichannel Card & Snake Routing",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1400,
+      "fileBytes": 289771,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        243,
+        229
+      ],
+      "rgbStdDev": 22.67,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-router-compact-card",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-router-compact-card.png",
+      "title": "DraftRoom Nodes — Router Compact Card vs Matrix Thumbnail Card Comparison",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Router Compact Card vs Matrix Thumbnail Card Comparison",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1458,
+      "fileBytes": 276531,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 19.22,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-file-source-card",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-file-source-card.png",
+      "title": "DraftRoom Nodes — File Source Node Card with Multichannel Track Meters",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — File Source Node Card with Multichannel Track Meters",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1430,
+      "fileBytes": 260929,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        28,
+        28,
+        27
+      ],
+      "rgbStdDev": 12.66,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-monitor-bus-card",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-monitor-bus-card.png",
+      "title": "DraftRoom Nodes — Monitor Bus 7.1.4 Spatial Output Card in Signal Chain",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Monitor Bus 7.1.4 Spatial Output Card in Signal Chain",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1447,
+      "fileBytes": 258587,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        32,
+        32,
+        32
+      ],
+      "rgbStdDev": 27.86,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-mic-input-card",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-mic-input-card.png",
+      "title": "DraftRoom Nodes — Mic Input Calibration Microphone Card (UMIK-1)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Mic Input Calibration Microphone Card (UMIK-1)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1423,
+      "fileBytes": 311768,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.84,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "node-meris-card-in-graph",
+      "module": "draftroom-nodes",
+      "path": "draftroom-nodes/node-meris-card-in-graph.png",
+      "title": "DraftRoom Nodes — Meris Acoustic Calibration Node Card in Graph Chain",
+      "theme": "light",
+      "stateDescription": "DraftRoom Nodes — Meris Acoustic Calibration Node Card in Graph Chain",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1443,
+      "fileBytes": 309433,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.84,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-card",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-card.png",
+      "title": "IR Loader — Loaded 9.1.6 IR Bank Card with Live Waveform Preview in Clean Chain",
+      "theme": "light",
+      "stateDescription": "IR Loader — Loaded 9.1.6 IR Bank Card with Live Waveform Preview in Clean Chain",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1524,
+      "fileBytes": 277909,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        243,
+        229
+      ],
+      "rgbStdDev": 21.41,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-waveform-editor",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-waveform-editor.png",
+      "title": "IR Loader — Full Waveform Editor Modal (Master + Per-Channel Envelopes)",
+      "theme": "light",
+      "stateDescription": "IR Loader — Full Waveform Editor Modal (Master + Per-Channel Envelopes)",
+      "viewport": {
+        "width": 1600,
+        "height": 940
+      },
+      "elapsedMs": 2089,
+      "fileBytes": 241500,
+      "width": 3200,
+      "height": 1880,
+      "meanRgb": [
+        234,
+        215,
+        213
+      ],
+      "rgbStdDev": 27.8,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-import-modal",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-import-modal.png",
+      "title": "IR Loader — Same-Window IR Import Mapping Modal (#chloraFileBrowser[data-view=\"ir-import\"])",
+      "theme": "light",
+      "stateDescription": "IR Loader — Same-Window IR Import Mapping Modal (#chloraFileBrowser[data-view=\"ir-import\"])",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "elapsedMs": 1870,
+      "fileBytes": 276935,
+      "width": 2880,
+      "height": 1800,
+      "meanRgb": [
+        244,
+        228,
+        223
+      ],
+      "rgbStdDev": 16.45,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-distance-modal",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-distance-modal.png",
+      "title": "IR Loader — Active 9.1.6 Master Distance Attenuation Curve Modal",
+      "theme": "light",
+      "stateDescription": "IR Loader — Active 9.1.6 Master Distance Attenuation Curve Modal",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "elapsedMs": 1852,
+      "fileBytes": 228120,
+      "width": 2880,
+      "height": 1800,
+      "meanRgb": [
+        196,
+        186,
+        179
+      ],
+      "rgbStdDev": 36.71,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-channel-mapping-menu",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-channel-mapping-menu.png",
+      "title": "IR Loader — Internal Routing & Channel Mapping Popover / Context Menu",
+      "theme": "light",
+      "stateDescription": "IR Loader — Internal Routing & Channel Mapping Popover / Context Menu",
+      "viewport": {
+        "width": 1780,
+        "height": 940
+      },
+      "elapsedMs": 2231,
+      "fileBytes": 439776,
+      "width": 3560,
+      "height": 1880,
+      "meanRgb": [
+        230,
+        220,
+        206
+      ],
+      "rgbStdDev": 21.21,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "ir-loader-single-file-mode",
+      "module": "draftroom-ir-loader",
+      "path": "draftroom-ir-loader/ir-loader-single-file-mode.png",
+      "title": "IR Loader — Single-File 4ch WAV Mode with Live Waveform Preview & Snake Wires",
+      "theme": "light",
+      "stateDescription": "IR Loader — Single-File 4ch WAV Mode with Live Waveform Preview & Snake Wires",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1523,
+      "fileBytes": 229201,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        253,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.01,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-level-meter",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-level-meter.png",
+      "title": "DraftRoom Analyzers — Connected 8ch Level Meter (Active Bars + LUFS + Target)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Connected 8ch Level Meter (Active Bars + LUFS + Target)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1693,
+      "fileBytes": 251564,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        243,
+        229
+      ],
+      "rgbStdDev": 23.27,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-level-meter-compact",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-level-meter-compact.png",
+      "title": "DraftRoom Analyzers — Level Meter 2ch RMS Target Off vs 8ch Peak Target -14 LUFS",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Level Meter 2ch RMS Target Off vs 8ch Peak Target -14 LUFS",
+      "viewport": {
+        "width": 1640,
+        "height": 940
+      },
+      "elapsedMs": 1633,
+      "fileBytes": 290958,
+      "width": 3280,
+      "height": 1880,
+      "meanRgb": [
+        250,
+        243,
+        230
+      ],
+      "rgbStdDev": 20.78,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-level-meter-settings",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-level-meter-settings.png",
+      "title": "DraftRoom Analyzers — Level Meter Right-Click Settings & Standard Menu",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Level Meter Right-Click Settings & Standard Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1870,
+      "fileBytes": 257806,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        249,
+        243,
+        229
+      ],
+      "rgbStdDev": 23.23,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-nebula-jelly",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-nebula-jelly.png",
+      "title": "DraftRoom Analyzers — Connected 6ch Jelly / Nebula 3D Spatial Field (Live NBL5)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Connected 6ch Jelly / Nebula 3D Spatial Field (Live NBL5)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1727,
+      "fileBytes": 251015,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 14.63,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-nebula-expanded-5slice",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-nebula-expanded-5slice.png",
+      "title": "DraftRoom Analyzers — Jelly / Nebula Expanded 5-Slice Detail View (NBL6)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Jelly / Nebula Expanded 5-Slice Detail View (NBL6)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1547,
+      "fileBytes": 255812,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 15.15,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-nebula-angles-modal",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-nebula-angles-modal.png",
+      "title": "DraftRoom Analyzers — Jelly / Nebula Speaker Angles Editor Modal",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Jelly / Nebula Speaker Angles Editor Modal",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1955,
+      "fileBytes": 255609,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        221,
+        212,
+        200
+      ],
+      "rgbStdDev": 21.87,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-spectrogram-lfe",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-spectrogram-lfe.png",
+      "title": "DraftRoom Analyzers — Connected Spectrogram & LFE Spectrum Parallel Analysis (Live SGP1)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Connected Spectrogram & LFE Spectrum Parallel Analysis (Live SGP1)",
+      "viewport": {
+        "width": 1600,
+        "height": 960
+      },
+      "elapsedMs": 1786,
+      "fileBytes": 277565,
+      "width": 3200,
+      "height": 1920,
+      "meanRgb": [
+        252,
+        245,
+        231
+      ],
+      "rgbStdDev": 15.61,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "analyzer-spectrogram-expanded-editor",
+      "module": "draftroom-analyzers",
+      "path": "draftroom-analyzers/analyzer-spectrogram-expanded-editor.png",
+      "title": "DraftRoom Analyzers — Expanded Spectrogram High-Res Floating Window (960×408)",
+      "theme": "light",
+      "stateDescription": "DraftRoom Analyzers — Expanded Spectrogram High-Res Floating Window (960×408)",
+      "viewport": {
+        "width": 1680,
+        "height": 940
+      },
+      "elapsedMs": 2143,
+      "fileBytes": 295669,
+      "width": 3360,
+      "height": 1880,
+      "meanRgb": [
+        243,
+        236,
+        221
+      ],
+      "rgbStdDev": 29.33,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-overview",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-overview.png",
+      "title": "DarkRoom — Full Workspace Overview (#181a1d Spectrogram, Transport, FileGraph & History)",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Full Workspace Overview (#181a1d Spectrogram, Transport, FileGraph & History)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2667,
+      "fileBytes": 2178121,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        33,
+        39,
+        45
+      ],
+      "rgbStdDev": 34.28,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-filegraph-workspace",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-filegraph-workspace.png",
+      "title": "DarkRoom — Standalone Project FileGraph Canvas (File Source → Processing → Playback/Monitor)",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Standalone Project FileGraph Canvas (File Source → Processing → Playback/Monitor)",
+      "viewport": {
+        "width": 1600,
+        "height": 920
+      },
+      "elapsedMs": 1478,
+      "fileBytes": 313127,
+      "width": 3200,
+      "height": 1840,
+      "meanRgb": [
+        33,
+        33,
+        32
+      ],
+      "rgbStdDev": 28.59,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-playback-monitor",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-playback-monitor.png",
+      "title": "DarkRoom — FileGraph Playback Floating Editor (.fgp-editor) & 7.1.4 Monitor Bus",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — FileGraph Playback Floating Editor (.fgp-editor) & 7.1.4 Monitor Bus",
+      "viewport": {
+        "width": 1760,
+        "height": 940
+      },
+      "elapsedMs": 2702,
+      "fileBytes": 429724,
+      "width": 3520,
+      "height": 1880,
+      "meanRgb": [
+        44,
+        44,
+        43
+      ],
+      "rgbStdDev": 41.44,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-display-sidebar",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-display-sidebar.png",
+      "title": "DarkRoom — Right DISPLAY Quick Sidebar Expanded (Spectrogram Blend/Floor/Ceiling)",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Right DISPLAY Quick Sidebar Expanded (Spectrogram Blend/Floor/Ceiling)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 3188,
+      "fileBytes": 1966566,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        33,
+        39,
+        44
+      ],
+      "rgbStdDev": 34.12,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-monitor-settings-modal",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-monitor-settings-modal.png",
+      "title": "DarkRoom — Monitor Bus 7.1.4 Spatial & Output Device Settings Modal",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Monitor Bus 7.1.4 Spatial & Output Device Settings Modal",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1997,
+      "fileBytes": 256840,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        18,
+        18,
+        18
+      ],
+      "rgbStdDev": 17.4,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-repair-history-and-export",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-repair-history-and-export.png",
+      "title": "DarkRoom — Render History Branch Tree & Replace / Import to DraftRoom Bar",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Render History Branch Tree & Replace / Import to DraftRoom Bar",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 2974,
+      "fileBytes": 2179547,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        34,
+        40,
+        45
+      ],
+      "rgbStdDev": 34.43,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "darkroom-node-menu",
+      "module": "darkroom",
+      "path": "darkroom/darkroom-node-menu.png",
+      "title": "DarkRoom — Dedicated Spectral Context Menu (#repairSpectrumMenu)",
+      "theme": "darkroom",
+      "stateDescription": "DarkRoom — Dedicated Spectral Context Menu (#repairSpectrumMenu)",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 3061,
+      "fileBytes": 2112820,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        34,
+        39,
+        44
+      ],
+      "rgbStdDev": 32.53,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "chloe-input-card-and-menu",
+      "module": "audio-bridge",
+      "path": "audio-bridge/chloe-input-card-and-menu.png",
+      "title": "Audio Bridge — Chloe Input Card (Bound Instance) & Instance Picker Menu",
+      "theme": "light",
+      "stateDescription": "Audio Bridge — Chloe Input Card (Bound Instance) & Instance Picker Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1700,
+      "fileBytes": 237455,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 19.35,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "chloe-output-card-and-menu",
+      "module": "audio-bridge",
+      "path": "audio-bridge/chloe-output-card-and-menu.png",
+      "title": "Audio Bridge — Chloe Output Card & Right-Click Routing Menu",
+      "theme": "light",
+      "stateDescription": "Audio Bridge — Chloe Output Card & Right-Click Routing Menu",
+      "viewport": {
+        "width": 1560,
+        "height": 920
+      },
+      "elapsedMs": 1643,
+      "fileBytes": 240078,
+      "width": 3120,
+      "height": 1840,
+      "meanRgb": [
+        251,
+        244,
+        230
+      ],
+      "rgbStdDev": 20.81,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "chloe-input-spatial-meters",
+      "module": "audio-bridge",
+      "path": "audio-bridge/chloe-input-spatial-meters.png",
+      "title": "Audio Bridge — Chloe Input & Output Spatial Meters Mode (7.1.4 Circular Radar SVG)",
+      "theme": "light",
+      "stateDescription": "Audio Bridge — Chloe Input & Output Spatial Meters Mode (7.1.4 Circular Radar SVG)",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1925,
+      "fileBytes": 253706,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        250,
+        243,
+        229
+      ],
+      "rgbStdDev": 22.27,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "device-io-card-and-submenu",
+      "module": "audio-bridge",
+      "path": "audio-bridge/device-io-card-and-submenu.png",
+      "title": "Audio Bridge — Connected 24ch Device I/O Cards & Expanded 2nd-Level Channel Submenu",
+      "theme": "light",
+      "stateDescription": "Audio Bridge — Connected 24ch Device I/O Cards & Expanded 2nd-Level Channel Submenu",
+      "viewport": {
+        "width": 1640,
+        "height": 940
+      },
+      "elapsedMs": 1734,
+      "fileBytes": 231400,
+      "width": 3280,
+      "height": 1880,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 15.44,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "device-io-zoom-and-hw-menu",
+      "module": "audio-bridge",
+      "path": "audio-bridge/device-io-zoom-and-hw-menu.png",
+      "title": "Audio Bridge — Device I/O Hardware Picker & Zoom / Right-Click Menu",
+      "theme": "light",
+      "stateDescription": "Audio Bridge — Device I/O Hardware Picker & Zoom / Right-Click Menu",
+      "viewport": {
+        "width": 1640,
+        "height": 940
+      },
+      "elapsedMs": 1725,
+      "fileBytes": 234114,
+      "width": 3280,
+      "height": 1880,
+      "meanRgb": [
+        252,
+        244,
+        230
+      ],
+      "rgbStdDev": 15.49,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "webrtc-listener",
+      "module": "network-audio",
+      "path": "network-audio/webrtc-listener.png",
+      "title": "Network Audio — WebRTC Browser Listener (Dark Theme)",
+      "theme": "dark",
+      "stateDescription": "Network Audio — WebRTC Browser Listener (Dark Theme)",
+      "viewport": {
+        "width": 560,
+        "height": 640
+      },
+      "elapsedMs": 578,
+      "fileBytes": 52659,
+      "width": 1120,
+      "height": 1280,
+      "meanRgb": [
+        23,
+        23,
+        23
+      ],
+      "rgbStdDev": 12.16,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "aoip-node-cards",
+      "module": "network-audio",
+      "path": "network-audio/aoip-node-cards.png",
+      "title": "Network Audio — Clean Parallel L→R AoIP Node Topology (AVB/Milan, AES67, VBAN, WebRTC)",
+      "theme": "light",
+      "stateDescription": "Network Audio — Clean Parallel L→R AoIP Node Topology (AVB/Milan, AES67, VBAN, WebRTC)",
+      "viewport": {
+        "width": 1680,
+        "height": 980
+      },
+      "elapsedMs": 1522,
+      "fileBytes": 419198,
+      "width": 3360,
+      "height": 1960,
+      "meanRgb": [
+        247,
+        239,
+        226
+      ],
+      "rgbStdDev": 27.74,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "aoip-avb-aes67-detail",
+      "module": "network-audio",
+      "path": "network-audio/aoip-avb-aes67-detail.png",
+      "title": "Network Audio — AVB/Milan & AES67 Connected Input/Output Node Detail",
+      "theme": "light",
+      "stateDescription": "Network Audio — AVB/Milan & AES67 Connected Input/Output Node Detail",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1548,
+      "fileBytes": 377564,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        237,
+        223
+      ],
+      "rgbStdDev": 32.13,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "aoip-vban-webrtc-detail",
+      "module": "network-audio",
+      "path": "network-audio/aoip-vban-webrtc-detail.png",
+      "title": "Network Audio — VBAN & WebRTC Connected Input/Output Node Detail",
+      "theme": "light",
+      "stateDescription": "Network Audio — VBAN & WebRTC Connected Input/Output Node Detail",
+      "viewport": {
+        "width": 1640,
+        "height": 920
+      },
+      "elapsedMs": 1526,
+      "fileBytes": 316789,
+      "width": 3280,
+      "height": 1840,
+      "meanRgb": [
+        247,
+        239,
+        225
+      ],
+      "rgbStdDev": 31.49,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-step1-setup",
+      "module": "meris",
+      "path": "meris/meris-step1-setup.png",
+      "title": "Meris Calibration — Step 1: Room & Microphone Setup",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Step 1: Room & Microphone Setup",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2581,
+      "fileBytes": 399916,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        241,
+        231,
+        218
+      ],
+      "rgbStdDev": 32.18,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-step2-measure",
+      "module": "meris",
+      "path": "meris/meris-step2-measure.png",
+      "title": "Meris Calibration — Step 2: Acoustic Sweep Capture (Live Curves)",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Step 2: Acoustic Sweep Capture (Live Curves)",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2483,
+      "fileBytes": 568832,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        236,
+        223
+      ],
+      "rgbStdDev": 32.66,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-step3-solve",
+      "module": "meris",
+      "path": "meris/meris-step3-solve.png",
+      "title": "Meris Calibration — Step 3: Cloud MIMO Solver & Soundfield Analysis",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Step 3: Cloud MIMO Solver & Soundfield Analysis",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2451,
+      "fileBytes": 652574,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        241,
+        232,
+        219
+      ],
+      "rgbStdDev": 32.53,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-step4-verify",
+      "module": "meris",
+      "path": "meris/meris-step4-verify.png",
+      "title": "Meris Calibration — Step 4: Target Curve & Phase Verification",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Step 4: Target Curve & Phase Verification",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2462,
+      "fileBytes": 482519,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        245,
+        235,
+        222
+      ],
+      "rgbStdDev": 31.47,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-step5-deploy",
+      "module": "meris",
+      "path": "meris/meris-step5-deploy.png",
+      "title": "Meris Calibration — Step 5: Deploy & Headroom Trim",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Step 5: Deploy & Headroom Trim",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2440,
+      "fileBytes": 519415,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        243,
+        235,
+        221
+      ],
+      "rgbStdDev": 31.26,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-advanced-popover",
+      "module": "meris",
+      "path": "meris/meris-advanced-popover.png",
+      "title": "Meris Calibration — Advanced Solver Settings Popover",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Advanced Solver Settings Popover",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2877,
+      "fileBytes": 722329,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        240,
+        232,
+        218
+      ],
+      "rgbStdDev": 33.57,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-auth-gate",
+      "module": "meris",
+      "path": "meris/meris-auth-gate.png",
+      "title": "Meris Calibration — Cloud Account Auth Gate",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Cloud Account Auth Gate",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2170,
+      "fileBytes": 1818213,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        247,
+        238,
+        225
+      ],
+      "rgbStdDev": 24,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    },
+    {
+      "id": "meris-guide-overlay",
+      "module": "meris",
+      "path": "meris/meris-guide-overlay.png",
+      "title": "Meris Calibration — Interactive 24-Step Guide Overlay",
+      "theme": "light",
+      "stateDescription": "Meris Calibration — Interactive 24-Step Guide Overlay",
+      "viewport": {
+        "width": 1520,
+        "height": 920
+      },
+      "elapsedMs": 2817,
+      "fileBytes": 625207,
+      "width": 3040,
+      "height": 1840,
+      "meanRgb": [
+        241,
+        232,
+        219
+      ],
+      "rgbStdDev": 34.59,
+      "nonBlank": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "ok": true
+    }
+  ]
+}

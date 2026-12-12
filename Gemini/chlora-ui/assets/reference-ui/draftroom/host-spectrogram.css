@@ -1,0 +1,391 @@
+/* Frequency colour roles are shared by the node, library card and floating Analyzer. */
+.graph-node.is-spectrogram,.node-library-card.is-spectrogram,.spectrogram-editor-overlay {
+  --spectrogram-default-surface:#484848;
+  --spectrogram-default-ink:#d9d9d9;
+  --spectrogram-default-dim:#b6b6b6;
+  --spectrogram-surface:var(--graph-node-surface,var(--spectrogram-default-surface));
+  --spectrogram-ink:var(--graph-node-ink,var(--spectrogram-default-ink));
+  --spectrogram-dim:var(--graph-node-dim,var(--spectrogram-default-dim));
+  --spectrogram-grid:color-mix(in srgb,var(--spectrogram-ink) 18%,var(--spectrogram-surface));
+  --spectrogram-border:color-mix(in srgb,var(--spectrogram-ink) 48%,var(--spectrogram-surface));
+  --spectrogram-full:#ded8ca;
+  --spectrogram-smooth:#f3eedf;
+  --spectrogram-smooth-fill:#ede6d4;
+  --spectrogram-smooth-fill-alpha:.065;
+  --spectrogram-curve-underlay:#292622;
+  --spectrogram-cursor-width:.5px;
+  --spectrogram-cursor-ink:#e8e5da;
+  --spectrogram-fill:color-mix(in srgb,var(--spectrogram-ink) 82%,var(--spectrogram-surface));
+  --spectrogram-lfe:#ffdda9;
+  --spectrogram-lfe-fill:#96c6b5;
+  --spectrogram-lfe-alert-fill:#b7edd9;
+  --analyzer-target-idle:#f0b854;
+  --analyzer-target-idle-shadow:0 0 3px rgb(0 0 0 / .72),0 0 3px rgb(240 184 84 / .42);
+  --analyzer-target-hover-shadow:0 0 6px 1.5px rgb(240 184 84 / .58);
+  --analyzer-tol-opacity:.56;
+  --analyzer-tol-hover-shadow:0 0 4px 1px rgb(240 184 84 / .45);
+  --analyzer-band-idle-stop-0:.22;
+  --analyzer-band-idle-stop-1:.10;
+  --analyzer-band-idle-stop-2:.02;
+  --analyzer-band-alert-stop-0:.34;
+  --analyzer-band-alert-stop-1:.15;
+  --analyzer-band-alert-stop-2:.03;
+  --spectrogram-alert-color:#ff6b2b;
+  --spectrogram-alert-glow:rgb(255 107 43 / .72);
+  --spectrogram-alert-pill-bg:#ff6b2b;
+  --spectrogram-alert-pill-ink:#17120e;
+  --spectrogram-alert-ink:#ff8247;
+  --level-meter-color:oklch(77% 0.105 232);
+  /* Eight frequency hues at equal 45 degree steps, covering the whole wheel.
+     Each stop keeps its previous lightness and chroma, reduced only where that
+     chroma leaves sRGB. */
+  --spectrogram-band-sub:#f8b2c7;
+  --spectrogram-band-bass:#f7b699;
+  --spectrogram-band-low-mid:#e8c04b;
+  --spectrogram-band-mid:#98d576;
+  --spectrogram-band-presence:#31ddc3;
+  --spectrogram-band-high:#7ed2f2;
+  --spectrogram-band-air:#b3c5fa;
+  --spectrogram-band-ultra:#e7b3ff;
+}
+:root[data-theme="dark"] :is(.graph-node.is-spectrogram,.node-library-card.is-spectrogram,.spectrogram-editor-overlay) {
+  --spectrogram-default-surface:#252525;
+  --spectrogram-default-ink:#c9c9c9;
+  --spectrogram-default-dim:#a5a5a5;
+}
+/* Owner refinement: quieter light surface, brighter and more saturated FFT.
+   Bright Smooth/LFE strokes use a thin dark casing in both themes. */
+:root[data-theme="light"] :is(.graph-node.is-spectrogram,.node-library-card.is-spectrogram,.spectrogram-editor-overlay) {
+  --spectrogram-default-surface:#e2dfd2;
+  --spectrogram-default-ink:var(--ink);
+  --spectrogram-default-dim:#68574c;
+  --spectrogram-border:color-mix(in srgb,var(--spectrogram-ink) 56%,var(--spectrogram-surface));
+  --spectrogram-full:#344c49;
+  --spectrogram-smooth:#fff9e7;
+  --spectrogram-smooth-fill:#425d52;
+  --spectrogram-smooth-fill-alpha:.10;
+  --spectrogram-curve-underlay:#575446;
+  --spectrogram-cursor-ink:#403b32;
+  --spectrogram-lfe:#fff0ca;
+  --spectrogram-lfe-fill:#607f74;
+  --spectrogram-lfe-alert-fill:#7ea294;
+  --analyzer-target-idle:#b86c0e;
+  --analyzer-target-idle-shadow:0 0 0 0.5px rgb(255 250 240 / .68),0 0 3px rgb(184 108 14 / .34);
+  --analyzer-target-hover-shadow:0 0 5px 1.25px rgb(184 108 14 / .44);
+  --analyzer-tol-opacity:.62;
+  --analyzer-tol-hover-shadow:0 0 4px 1px rgb(184 108 14 / .35);
+  --analyzer-band-idle-stop-0:.18;
+  --analyzer-band-idle-stop-1:.08;
+  --analyzer-band-idle-stop-2:.02;
+  --analyzer-band-alert-stop-0:.28;
+  --analyzer-band-alert-stop-1:.12;
+  --analyzer-band-alert-stop-2:.025;
+  --spectrogram-alert-color:#b33306;
+  --spectrogram-alert-glow:rgb(179 51 6 / .52);
+  --spectrogram-alert-pill-bg:#b33306;
+  --spectrogram-alert-pill-ink:#fffaf5;
+  --spectrogram-alert-ink:#a62f04;
+  --level-meter-color:oklch(50% 0.118 236);
+  --spectrogram-grid:#b8beab;
+  --spectrogram-band-sub:#d16e8f;
+  --spectrogram-band-bass:#d2764a;
+  --spectrogram-band-low-mid:#b18d15;
+  --spectrogram-band-mid:#6ea34e;
+  --spectrogram-band-presence:#22a895;
+  --spectrogram-band-high:#00a1cb;
+  --spectrogram-band-air:#748de2;
+  --spectrogram-band-ultra:#b078c8;
+}
+/* Per-node inline colours have priority over these default Graph role assignments. */
+:root[data-theme] .graph-node.graph-builtin-node.is-spectrogram {
+  --graph-node-surface:var(--spectrogram-default-surface);
+  --graph-node-surface-raised:var(--spectrogram-default-surface);
+  --graph-node-ink:var(--spectrogram-default-ink);
+  --graph-node-dim:var(--spectrogram-default-dim);
+  --graph-node-label-color:var(--spectrogram-default-surface);
+  background:var(--spectrogram-surface); color:var(--spectrogram-ink); border:0; box-shadow:none;
+}
+.graph-node.is-spectrogram { min-width:280px; min-height:240px; contain:layout style; --spectrogram-cursor-width:calc(.5px * var(--graph-view-inverse-scale,1)); }
+:root[data-theme] .graph-node.graph-builtin-node.is-spectrogram[data-viewport-composited="true"],
+.graph-node.is-spectrogram[data-viewport-composited="true"] { background:transparent; }
+/* Grow outward so the plot, expand button and jacks keep their hit areas.
+   Graph zoom compensation keeps each invisible corner 24 screen pixels wide. */
+.graph-node.is-spectrogram .graph-resize {
+  --spectrogram-resize-hit:calc(24px * var(--graph-view-inverse-scale,1));
+  --spectrogram-resize-inset:min(6px,calc(6px * var(--graph-view-inverse-scale,1)));
+  width:var(--spectrogram-resize-hit); height:var(--spectrogram-resize-hit); touch-action:none;
+}
+.graph-node.is-spectrogram .graph-resize:is(.nw,.sw) { left:calc(var(--spectrogram-resize-inset) - var(--spectrogram-resize-hit)); }
+.graph-node.is-spectrogram .graph-resize:is(.ne,.se) { right:calc(var(--spectrogram-resize-inset) - var(--spectrogram-resize-hit)); }
+.graph-node.is-spectrogram .graph-resize:is(.nw,.ne) { top:calc(var(--spectrogram-resize-inset) - var(--spectrogram-resize-hit)); }
+.graph-node.is-spectrogram .graph-resize:is(.sw,.se) { bottom:calc(var(--spectrogram-resize-inset) - var(--spectrogram-resize-hit)); }
+/* The main node grip spans both sides of the visible lower-right corner.
+   Limit the inward reach on tiny cards to keep the mid-edge jack reachable. */
+.graph-node.is-spectrogram .graph-resize.se {
+  --spectrogram-resize-hit:calc(48px * var(--graph-view-inverse-scale,1));
+  --spectrogram-resize-inset:calc(24px * var(--graph-view-inverse-scale,1));
+  right:calc(min(var(--spectrogram-resize-inset),40%) - var(--spectrogram-resize-hit));
+  bottom:calc(min(var(--spectrogram-resize-inset),40%) - var(--spectrogram-resize-hit));
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-spectrogram .graph-node-label {
+  height:40px; display:flex; align-items:center; gap:8px; padding-right:44px;
+  background:var(--spectrogram-surface); color:var(--spectrogram-ink);
+}
+.graph-node.is-spectrogram .graph-node-label strong { flex:1; min-width:0; }
+.graph-node.is-spectrogram .spectrogram-expand { color:inherit; }
+.graph-node.is-spectrogram .spectrogram-expand:is(:hover,:focus-visible,[aria-expanded="true"]) { color:inherit; opacity:1; }
+.graph-spectrogram {
+  position:absolute; inset:43px 18px 10px; display:grid;
+  grid-template-rows:minmax(0,1fr) auto; gap:2px; min-width:0; min-height:0;
+}
+.graph-spectrogram,.spectrogram-editor {
+  color:var(--spectrogram-ink); font:var(--fw-medium,500) calc(12px * var(--spectrogram-detail-scale,1))/1.2 var(--font-detail,sans-serif);
+}
+.spectrogram-stage.has-lfe-meter {
+  display:grid; grid-template-columns:minmax(0,1fr) 56px; gap:0; min-height:0; min-width:0;
+}
+.spectrogram-lfe-meter {
+  position:relative; min-width:0; min-height:0; width:100%; height:100%;
+}
+:root[data-theme] .spectrogram-lfe-meter .level-meter-embedded,
+.spectrogram-lfe-meter .level-meter-embedded,
+.spectrogram-lfe-meter .level-meter-canvas {
+  --level-meter-color:var(--spectrogram-lfe-fill);
+}
+.spectrogram-plot { position:relative; min-width:0; min-height:0; overflow:hidden; }
+.spectrogram-plot canvas { display:block; width:100%; height:100%; transform:translateZ(0); backface-visibility:hidden; }
+.spectrogram-empty {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:var(--spectrogram-dim); font-size:11px; pointer-events:none;
+}
+.spectrogram-empty[hidden] { display:none; }
+.spectrogram-footer { position:relative; display:flex; align-items:center; min-width:0; font-variant-numeric:tabular-nums; }
+.spectrogram-monitor-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
+.spectrogram-threshold-control,.spectrogram-channel-control {
+  display:flex; align-items:center; gap:3px; white-space:nowrap;
+  cursor:ns-resize; user-select:none; touch-action:none;
+}
+.spectrogram-threshold-control input,.spectrogram-channel-control input {
+  box-sizing:border-box; width:6.5ch; min-height:24px; height:24px; padding:0 3px;
+  border:0; border-radius:5px; background:transparent; color:var(--spectrogram-ink);
+  font:inherit; font-variant-numeric:tabular-nums; text-align:center;
+  cursor:ns-resize; user-select:none; touch-action:none;
+  transition:background-color 180ms ease,box-shadow 180ms ease,border-radius 180ms ease,color 180ms ease;
+}
+.spectrogram-threshold-control:hover input:not(:disabled),.spectrogram-channel-control:hover input:not(:disabled),
+.spectrogram-threshold-control input:not(:disabled):hover,.spectrogram-channel-control input:not(:disabled):hover {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 7%,transparent);
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+  border-radius:5px;
+}
+.spectrogram-threshold-control input:not(:disabled):is(:focus,:focus-visible,.is-editing),.spectrogram-channel-control input:not(:disabled):is(:focus,:focus-visible,.is-editing) {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent);
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+  border-radius:3px; cursor:text; outline:none; user-select:text;
+}
+.spectrogram-threshold-control input:not(:disabled):focus-visible,.spectrogram-channel-control input:not(:disabled):focus-visible {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--spectrogram-ink) 55%,transparent),0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+  border-radius:3px; outline:none;
+}
+.spectrogram-threshold-control.is-dragging input,.spectrogram-channel-control.is-dragging input,
+.spectrogram-threshold-control input.is-dragging,.spectrogram-channel-control input.is-dragging {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent);
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+  border-radius:3px; cursor:ns-resize;
+}
+.spectrogram-noise {
+  min-height:24px; height:24px; padding:2px 8px; border:1px solid var(--spectrogram-border);
+  border-radius:3px; background:transparent; color:var(--spectrogram-ink); font:inherit;
+  cursor:pointer; white-space:nowrap;
+  transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease;
+}
+.spectrogram-noise:hover { background:color-mix(in srgb,var(--spectrogram-ink) 9%,var(--spectrogram-surface)); }
+.spectrogram-target-overlay { position:absolute; overflow:hidden; pointer-events:none; }
+.spectrogram-target-band { position:absolute; left:0; top:0; pointer-events:none; }
+.spectrogram-target-band svg { display:block; overflow:hidden; }
+.spectrogram-target-stop-0 { stop-color:var(--analyzer-target-idle,#f0b854); stop-opacity:var(--analyzer-band-idle-stop-0,.22); }
+.spectrogram-target-stop-1 { stop-color:var(--analyzer-target-idle,#f0b854); stop-opacity:var(--analyzer-band-idle-stop-1,.10); }
+.spectrogram-target-stop-2 { stop-color:var(--analyzer-target-idle,#f0b854); stop-opacity:var(--analyzer-band-idle-stop-2,.02); }
+.spectrogram-alert-stop-0 { stop-color:var(--spectrogram-alert-color,#ff6b2b); stop-opacity:var(--analyzer-band-alert-stop-0,.34); }
+.spectrogram-alert-stop-1 { stop-color:var(--spectrogram-alert-color,#ff6b2b); stop-opacity:var(--analyzer-band-alert-stop-1,.15); }
+.spectrogram-alert-stop-2 { stop-color:var(--spectrogram-alert-color,#ff6b2b); stop-opacity:var(--analyzer-band-alert-stop-2,.03); }
+/* Native crossing holds 180ms. A brief ease-in and bounded fade-out add no timer. */
+.spectrogram-target-pulse { opacity:0; transition:opacity 320ms ease-out; }
+.spectrogram-target-band.is-alert .spectrogram-target-pulse { opacity:1; transition-duration:90ms; }
+.spectrogram-readout {
+  position:absolute; right:10px; top:2px; box-sizing:border-box; width:29ch; max-width:calc(100% - 34px * var(--spectrogram-text-scale,1));
+  display:grid; grid-template-columns:11ch minmax(0,1fr); align-items:center; gap:1ch; height:calc(20px * var(--spectrogram-detail-scale,1)); padding:2px 4px;
+  pointer-events:none; background:var(--spectrogram-surface); white-space:nowrap;
+  font-size:calc(12px * var(--spectrogram-detail-scale,1)); font-variant-numeric:tabular-nums; font-weight:var(--fw-semibold,600); color:var(--spectrogram-ink);
+}
+.spectrogram-readout > span { text-align:right; }
+.spectrogram-readout.is-stale,
+.spectrogram-lfe-meter.is-stale,
+.spectrogram-rms.is-stale,
+.spectrogram-low-peak.is-stale {
+  color:var(--spectrogram-dim);
+  opacity:.62;
+}
+.spectrogram-threshold-line {
+  position:absolute; height:2px; margin-top:-1px; background:var(--analyzer-target-idle,#f0b854); opacity:.95;
+  box-shadow:var(--analyzer-target-idle-shadow,0 0 3px rgb(0 0 0 / .72),0 0 3px rgb(240 184 84 / .42)); pointer-events:auto; cursor:ns-resize;
+  touch-action:none; font-style:normal; transform-origin:0 0; z-index:3;
+  transition:opacity 180ms ease,background-color 90ms ease-out,box-shadow 180ms ease-out;
+}
+.spectrogram-threshold-line::before {
+  content:""; position:absolute; left:0; right:0;
+  top:calc(-1 * var(--spectrogram-target-hit-up, 10px));
+  bottom:calc(-1 * var(--spectrogram-target-hit-down, 7px));
+}
+.spectrogram-plot:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line,
+.spectrogram-threshold-line:hover {
+  opacity:1; box-shadow:var(--analyzer-target-hover-shadow,0 0 6px 1.5px rgb(240 184 84 / .58));
+}
+.spectrogram-threshold-label {
+  position:absolute; transform:translateX(-50%); pointer-events:auto; cursor:ns-resize;
+  touch-action:none; user-select:none; background:var(--spectrogram-surface);
+  padding:1px 4px; border-radius:3px; font-variant-numeric:tabular-nums;
+  transform-origin:right bottom; white-space:nowrap; z-index:3;
+  transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease;
+}
+.spectrogram-plot:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-label,
+.spectrogram-threshold-label:hover {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 12%,var(--spectrogram-surface));
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+}
+.spectrogram-tolerance-line[hidden] { display:none; }
+.spectrogram-tolerance-line {
+  position:absolute; left:0; height:1px; margin-top:-0.5px;
+  background:color-mix(in srgb,var(--analyzer-target-idle,#f0b854) 82%,var(--spectrogram-ink));
+  opacity:var(--analyzer-tol-opacity,.56); box-shadow:none; pointer-events:auto; cursor:ns-resize; touch-action:none;
+  font-style:normal; transform-origin:0 0; z-index:2;
+  transition:opacity 180ms ease,box-shadow 180ms ease,background-color 180ms ease;
+}
+.spectrogram-tolerance-line::before {
+  content:""; position:absolute; left:0; right:0;
+  top:calc(-1 * var(--spectrogram-tol-hit-up, 5px));
+  bottom:calc(-1 * var(--spectrogram-tol-hit-down, 11px));
+}
+.spectrogram-plot:is(.is-tolerance-hovered,.is-tolerance-dragging) .spectrogram-tolerance-line,
+.spectrogram-tolerance-line:hover {
+  opacity:.95; box-shadow:var(--analyzer-tol-hover-shadow,0 0 4px 1px rgb(240 184 84 / .45));
+}
+.spectrogram-tolerance-line.is-alert,
+.spectrogram-plot:is(.is-tolerance-hovered,.is-tolerance-dragging) .spectrogram-tolerance-line.is-alert,
+.spectrogram-tolerance-line.is-alert:hover {
+  height:1px; margin-top:-0.5px; background:var(--spectrogram-alert-color); opacity:.78;
+  box-shadow:0 0 5px 1px color-mix(in srgb,var(--spectrogram-alert-glow) 60%,transparent);
+  transition-duration:70ms,70ms,70ms;
+}
+.spectrogram-tolerance-label {
+  position:absolute; transform:translateX(-50%); pointer-events:none;
+  background:color-mix(in srgb,var(--spectrogram-ink) 10%,var(--spectrogram-surface));
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+  color:var(--spectrogram-ink); padding:1px 4px; border-radius:3px;
+  font-variant-numeric:tabular-nums; white-space:nowrap; opacity:0; z-index:3;
+  transition:opacity 180ms ease;
+}
+.spectrogram-plot:is(.is-tolerance-hovered,.is-tolerance-dragging) .spectrogram-tolerance-label { opacity:1; }
+.spectrogram-threshold-line.is-alert,
+.spectrogram-plot:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line.is-alert,
+.spectrogram-threshold-line.is-alert:hover {
+  height:2.5px; margin-top:-1.25px; background:var(--spectrogram-alert-color); opacity:1;
+  box-shadow:0 0 9px 2.5px var(--spectrogram-alert-glow),0 0 2px 0 var(--spectrogram-alert-color);
+  transition-duration:70ms,70ms,70ms;
+}
+/* Reserve the same bounds on entry/exit; only the two values change. */
+.spectrogram-readout[hidden] { visibility:hidden; }
+.spectrogram-cursor { position:absolute; inset:0; pointer-events:none; }
+.spectrogram-cursor[hidden] { display:none; }
+.spectrogram-cursor i { position:absolute; box-sizing:border-box; opacity:.9; box-shadow:none; }
+.spectrogram-cursor-frequency { border-left:var(--spectrogram-cursor-width) solid var(--spectrogram-cursor-ink); }
+.spectrogram-cursor-level { border-top:var(--spectrogram-cursor-width) solid var(--spectrogram-cursor-ink); }
+.spectrogram-expand:focus-visible,.spectrogram-editor button:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:2px; }
+:root[data-theme] .node-library-card.is-spectrogram {
+  --graph-node-surface:var(--spectrogram-default-surface);
+  --graph-node-ink:var(--spectrogram-default-ink);
+  --graph-node-dim:var(--spectrogram-default-dim);
+  --node-library-color:var(--spectrogram-default-surface); color:var(--spectrogram-default-ink);
+}
+:root[data-theme] .node-library-card.is-spectrogram :is(.node-library-label,.node-library-body) {
+  color:var(--spectrogram-default-ink); background:var(--spectrogram-default-surface);
+}
+.spectrogram-lfe-toggle { display:inline-flex; align-items:center; gap:5px; margin-left:0; color:var(--spectrogram-ink); white-space:nowrap; cursor:pointer; }
+
+/* This overlay lives directly below body, outside Graph world transforms. */
+.spectrogram-editor-overlay {
+  position:fixed; inset:0; z-index:12000; pointer-events:none;
+  box-sizing:border-box; background:transparent;
+  opacity:0; transition:opacity 320ms cubic-bezier(.22,.61,.36,1);
+}
+.spectrogram-editor-overlay.is-open { opacity:1; }
+.spectrogram-editor {
+  position:absolute; pointer-events:auto; box-sizing:border-box; display:flex; flex-direction:column;
+  max-width:calc(var(--chlora-ui-vw, 100vw) - 24px); max-height:calc(var(--chlora-ui-vh, 100vh) - 24px);
+  border:1px solid var(--spectrogram-border); border-radius:5px; background:var(--spectrogram-surface);
+  color:var(--spectrogram-ink); --ui-action-ink:var(--spectrogram-ink); box-shadow:0 0 18px 2px rgb(0 0 0 / .18);
+  transform:translateY(12px) scale(.965); transition:transform 320ms cubic-bezier(.22,.61,.36,1);
+}
+.spectrogram-editor-overlay.is-open .spectrogram-editor { transform:translateY(0) scale(1); }
+.spectrogram-editor-overlay.is-closing { opacity:0; pointer-events:none; transition-duration:280ms; }
+.spectrogram-editor-overlay.is-closing .spectrogram-editor { pointer-events:none; transition-duration:280ms; }
+.spectrogram-editor-header { display:flex; align-items:center; gap:12px; flex:none; height:42px; padding:0 14px 0 18px; touch-action:none; user-select:none; cursor:grab; }
+.spectrogram-editor-header.is-dragging { cursor:grabbing; }
+.spectrogram-editor-header:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:-3px; border-radius:4px; }
+.spectrogram-editor-header strong { flex:1; font-size:13px; font-weight:var(--fw-semibold,600); }
+.spectrogram-editor button { box-sizing:border-box; border:0; background:transparent; color:inherit; cursor:pointer; }
+.spectrogram-editor-close {
+  flex:none; width:28px; height:28px; border-radius:7px; font-size:22px; line-height:1;
+  transition:background-color 120ms ease,opacity 120ms ease;
+}
+.spectrogram-editor-close:hover { background:color-mix(in srgb,var(--spectrogram-ink) 12%,var(--spectrogram-surface)); }
+.spectrogram-editor-content {
+  position:relative; flex:1; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:3px;
+  padding:0 18px 14px; font-size:12px;
+}
+.spectrogram-editor-content .spectrogram-readout { right:28px; }
+.spectrogram-editor-content { font-size:calc(12px * var(--spectrogram-detail-scale,1)); }
+/* Keep the channel label clear of the resize grip and its keyboard focus ring. */
+.spectrogram-editor-content .spectrogram-footer { padding-right:24px; }
+.spectrogram-editor-resize { position:absolute; right:0; bottom:0; width:24px; height:24px; border-radius:4px; touch-action:none; cursor:nwse-resize !important; }
+.spectrogram-editor button.spectrogram-editor-resize:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:-3px; }
+.spectrogram-editor-resize::after { content:""; position:absolute; right:5px; bottom:5px; width:9px; height:9px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; opacity:.5; }
+@media (max-width:480px) {
+  .spectrogram-editor-content { padding-left:10px; padding-right:10px; }
+  .spectrogram-editor-content .spectrogram-readout { right:20px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .spectrogram-editor-overlay,.spectrogram-editor,.spectrogram-editor-close,.graph-spectrogram { transition:none; animation:none; }
+}
+
+.spectrogram-stage.has-lfe-meter ~ .spectrogram-readout {
+  right:84px; max-width:calc(100% - 74px - 34px * var(--spectrogram-text-scale,1));
+}
+.spectrogram-editor-content .spectrogram-stage.has-lfe-meter ~ .spectrogram-readout {
+  right:102px; max-width:calc(100% - 74px - 34px * var(--spectrogram-text-scale,1));
+}
+.spectrogram-monitor-row .spectrogram-threshold-control { min-width:0; }
+.spectrogram-monitor-row .spectrogram-channel-control input { width:5.5ch; }
+.spectrogram-noise:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:2px; }
+.spectrogram-bandpass-badge {
+  display:inline-flex; align-items:center; gap:4px; height:16px; line-height:14px;
+  padding:0 6px; border-radius:3px; margin-left:auto; flex:0 1 auto; min-width:0; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:calc(10.5px * var(--spectrogram-detail-scale,1));
+  font-variant-numeric:tabular-nums lining-nums;
+  color:var(--spectrogram-ink);
+  border:1px solid color-mix(in srgb,var(--spectrogram-bp-hue,var(--spectrogram-band-low-mid)) 58%,transparent);
+  background:color-mix(in srgb,var(--spectrogram-bp-hue,var(--spectrogram-band-low-mid)) 15%,transparent);
+  pointer-events:none; user-select:none;
+}
+.spectrogram-bandpass-badge::before {
+  content:""; width:5px; height:5px; border-radius:50%; flex:none;
+  background:var(--spectrogram-bp-hue,var(--spectrogram-band-low-mid));
+}
+.spectrogram-bandpass-badge[hidden] { display:none; }
+
+.graph-node.is-analyzer .graph-node-label > strong[data-graph-node-title] { font-size:var(--graph-node-title-size); line-height:1.25; }
+@media (prefers-reduced-motion:reduce) {
+  .spectrogram-target-pulse,.spectrogram-threshold-line,.spectrogram-threshold-label,.spectrogram-tolerance-line,.spectrogram-tolerance-label,.spectrogram-threshold-control input,.spectrogram-channel-control input,.spectrogram-noise { transition:none; }
+}

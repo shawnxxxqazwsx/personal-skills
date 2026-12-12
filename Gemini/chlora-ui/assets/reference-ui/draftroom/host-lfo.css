@@ -1,0 +1,227 @@
+/* Approved Sound Design palette, 2026-10-10: brighter light surfaces,
+   preserved dark ink, and shared role lightness/chroma across families;
+   LFO hue 320, IR Loader hue 15. Legacy role aliases remain compatible. */
+:root {
+  --graph-sound-design-light-surface-lc:.91 .024;
+  --graph-sound-design-light-ink-lc:.31 .012;
+  --graph-sound-design-light-dim-lc:.415 .007;
+  --graph-sound-design-dark-surface-lc:.355 .002;
+  --graph-sound-design-dark-ink-lc:.87 .024;
+  --graph-lfo-hue:320; --graph-ir-loader-hue:15;
+  --graph-lfo-surface:oklch(var(--graph-sound-design-light-surface-lc) var(--graph-lfo-hue));
+  --graph-modifier-surface:var(--graph-lfo-surface);
+  --graph-modifier-ink:oklch(var(--graph-sound-design-light-ink-lc) var(--graph-lfo-hue));
+  --graph-modifier-well:var(--graph-modifier-surface);
+  --graph-modifier-dim:oklch(var(--graph-sound-design-light-dim-lc) var(--graph-lfo-hue));
+  --graph-modifier-accent:var(--graph-modifier-ink);
+  --graph-modifier-grid:color-mix(in srgb,var(--graph-modifier-ink) 16%,var(--graph-modifier-surface));
+  --graph-modifier-border:color-mix(in srgb,var(--graph-modifier-ink) 48%,var(--graph-modifier-surface));
+  --graph-ir-wave-left:#7552a1; --graph-ir-wave-right:#267a7f;
+  --graph-lfo-reference-ink:color-mix(in srgb,var(--graph-modifier-ink) 20%,var(--graph-modifier-surface));
+  --graph-lfo-processed-ink:var(--graph-modifier-ink); --graph-lfo-sweep-ink:var(--graph-modifier-ink);
+  --graph-lfo-sweep-glow:color-mix(in srgb,var(--graph-modifier-ink) 70%,var(--graph-modifier-surface)); --graph-lfo-sweep-strength:.55;
+  --graph-sound-design-surface:var(--graph-modifier-surface);
+  --graph-sound-design-header:var(--graph-modifier-surface);
+  --graph-sound-design-well:var(--graph-modifier-well);
+  --graph-sound-design-ink:var(--graph-modifier-ink);
+  --graph-sound-design-dim:var(--graph-modifier-dim);
+  --graph-sound-design-accent:var(--graph-modifier-accent);
+  --graph-sound-design-grid:var(--graph-modifier-grid);
+  --graph-sound-design-border:var(--graph-modifier-border);
+}
+:root[data-theme="dark"] {
+  --graph-lfo-surface:oklch(var(--graph-sound-design-dark-surface-lc) var(--graph-lfo-hue));
+  --graph-modifier-ink:oklch(var(--graph-sound-design-dark-ink-lc) var(--graph-lfo-hue));
+  --graph-modifier-dim:var(--graph-modifier-ink);
+  --graph-ir-wave-left:#c09bef; --graph-ir-wave-right:#7dcdd0;
+  --graph-lfo-sweep-strength:.85;
+}
+:root[data-theme] :is(.graph-node.graph-builtin-node.is-sound-design.is-lfo,
+  .node-library-card.is-sound-design.is-lfo) {
+  --graph-sound-design-surface:var(--graph-lfo-surface);
+  --graph-sound-design-header:var(--graph-lfo-surface);
+  --graph-sound-design-well:var(--graph-lfo-surface);
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-sound-design {
+  --graph-node-surface:var(--graph-sound-design-surface);
+  --graph-node-surface-raised:var(--graph-sound-design-well);
+  --graph-node-ink:var(--graph-sound-design-ink); --graph-node-dim:var(--graph-sound-design-dim);
+  background:var(--graph-sound-design-surface);
+  border:0; box-shadow:none;
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-sound-design .graph-node-label {
+  color:var(--graph-sound-design-ink); background:var(--graph-sound-design-header);
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-sound-design.is-lfo,
+:root[data-theme] .graph-node.graph-builtin-node.is-sound-design.is-lfo.is-selected { box-shadow:none; border:0; }
+.node-library-card.is-sound-design { --node-library-color:var(--graph-sound-design-surface);
+  color:var(--graph-sound-design-ink); box-shadow:none; }
+:root[data-theme] .node-library-card.is-sound-design .node-library-label {
+  color:var(--graph-sound-design-ink); background:var(--graph-sound-design-header); }
+:root[data-theme] .node-library-card.is-sound-design .node-library-body { color:var(--graph-sound-design-ink); }
+.graph-node.is-lfo { --graph-node-label-color:var(--graph-sound-design-header); min-width:480px; min-height:306px; }
+.graph-node.is-lfo .graph-node-label { height:40px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.graph-lfo-wave { display:flex; align-items:center; gap:6px; font:var(--fw-medium,500) 12px/1.2 var(--font-detail,sans-serif); }
+.graph-lfo-wave button { width:108px; padding:2px 4px; height:26px; color:inherit; background:transparent; border:0; border-radius:0; font:inherit; }
+.graph-lfo-wave button:focus-visible { outline:0; background:color-mix(in srgb,currentColor 12%,transparent); border-radius:3px; }
+.graph-node.is-lfo-disabled [data-graph-node-title] { text-decoration:line-through; }
+.graph-node.is-lfo.is-selected [data-graph-node-title] { text-decoration:none; }
+.graph-node.is-lfo.is-selected.is-lfo-disabled [data-graph-node-title] { text-decoration:line-through; }
+.graph-node.is-lfo-disabled .graph-lfo-curve-wrap, .graph-node.is-lfo-disabled > .graph-lfo-curve { opacity:.55; }
+.graph-lfo-panel { position:absolute; left:18px; right:18px; top:42px; color:var(--graph-node-ink,var(--ink)); font:var(--fw-medium,500) 12px/1.2 var(--font-detail,sans-serif); }
+.graph-lfo-panel [data-lfo-field], .graph-lfo-panel button { box-sizing:border-box; color:var(--graph-node-ink,var(--ink)); background:transparent; border:0; border-radius:0; font:inherit; height:26px; }
+.graph-lfo-tempo-options { display:flex; align-items:center; gap:9px; }
+.graph-lfo-tempo-options button { display:flex; align-items:center; gap:4px; padding:0; cursor:pointer; }
+.graph-lfo-tempo-options i { position:relative; display:block; flex:0 0 12px; width:12px; height:12px;
+  box-sizing:border-box; border:1px solid var(--graph-sound-design-border); border-radius:50%;
+  transition:border-color 180ms ease, box-shadow 220ms ease; }
+.graph-lfo-tempo-options i::after { content:""; position:absolute; inset:2px; border-radius:50%;
+  background:var(--graph-sound-design-accent); opacity:0; transform:scale(.4);
+  transition:opacity 150ms ease-out, transform 240ms cubic-bezier(.16,1,.3,1); }
+.graph-lfo-tempo-options [aria-checked="true"] i { border-color:var(--graph-sound-design-accent);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--graph-sound-design-accent) 10%,transparent); }
+.graph-lfo-tempo-options [aria-checked="true"] i::after { opacity:1; transform:scale(1); }
+.graph-lfo-tempo-options button:focus-visible { outline:0; background:color-mix(in srgb,currentColor 12%,transparent); border-radius:3px; }
+@media (prefers-reduced-motion:reduce) {
+  .graph-lfo-tempo-options i, .graph-lfo-tempo-options i::after, .graph-lfo-output::after { transition:none; }
+}
+.graph-lfo-output { position:absolute; z-index:8; width:24px; height:24px; padding:0; border:0; background:transparent; cursor:crosshair; touch-action:none; display:grid; place-items:center; }
+.graph-lfo-output::after { content:""; width:9px; height:9px; border-radius:50%; background:var(--graph-sound-design-accent); box-shadow:0 0 0 2px var(--graph-sound-design-surface); transition:transform var(--motion-material,180ms) var(--motion-material-easing,ease); }
+.graph-lfo-output-top { left:50%; top:0; transform:translate(-50%,-50%); }
+.graph-lfo-output-bottom { left:50%; bottom:0; transform:translate(-50%,50%); }
+.graph-lfo-output-left { left:0; top:50%; transform:translate(-50%,-50%); }
+.graph-lfo-output-right { right:0; top:50%; transform:translate(50%,-50%); }
+.graph-lfo-output:focus-visible { outline:2px solid var(--graph-node-ink,var(--ink)); outline-offset:2px; border-radius:50%; }
+.graph-lfo-output:hover::after, .graph-lfo-output:focus-visible::after { transform:scale(1.333); }
+:root[data-theme] .graph-stage #graphCanvas .graph-node.is-lfo .graph-lfo-output:not(:disabled):hover,
+:root[data-theme] .graph-stage #graphCanvas .graph-node.is-lfo .graph-lfo-output:not(:disabled):active,
+:root[data-theme] .graph-stage .graph-node.graph-builtin-node.is-sound-design.is-lfo button.graph-lfo-output[data-lfo-output]:not(:disabled):hover,
+:root[data-theme] .graph-stage .graph-node.graph-builtin-node.is-sound-design.is-lfo button.graph-lfo-output[data-lfo-output]:not(:disabled):active { background:transparent; box-shadow:none; scale:1; }
+.graph-lfo-panel :focus-visible { outline:0; box-shadow:none; }
+.graph-lfo-panel :is(button:not(.graph-lfo-depth-knob),[data-lfo-field]):focus-visible { background:color-mix(in srgb,currentColor 12%,transparent); border-radius:3px; }
+.graph-lfo-panel :focus:not(:focus-visible), .graph-lfo-wave button:focus:not(:focus-visible) { outline:0; box-shadow:none; }
+.graph-lfo-panel [data-lfo-field] { cursor:default; caret-color:transparent; touch-action:none; }
+.graph-lfo-curve { display:block; width:100%; height:180px; margin-top:5px; background:var(--graph-node-surface-raised,var(--plate-hi)); border:.5px solid color-mix(in srgb,var(--graph-sound-design-border) 55%,var(--graph-sound-design-surface)); box-sizing:border-box; border-radius:3px; touch-action:none; cursor:crosshair; }
+.graph-lfo-grid { fill:none; stroke:var(--graph-sound-design-grid); stroke-width:.5; }
+.graph-lfo-curve [data-lfo-path] { fill:none; stroke:var(--graph-node-ink,var(--ink)); stroke-width:1.8; vector-effect:non-scaling-stroke; }
+
+.graph-lfo-curve.has-lfo-response [data-lfo-path] { stroke:var(--graph-lfo-reference-ink); }
+.graph-lfo-curve [data-lfo-processed] { fill:none; stroke:var(--graph-lfo-processed-ink); stroke-width:1.8; vector-effect:non-scaling-stroke; pointer-events:none; }
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-point] { fill:var(--graph-sound-design-accent); }
+.graph-lfo-controls { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px 12px; margin-top:7px; }
+.graph-lfo-controls > label { grid-column:span 4; display:grid; grid-template-columns:repeat(3,max-content); justify-content:start; align-items:center; gap:3px; min-width:0; height:27px; }
+.graph-lfo-controls > label > span { margin-right:5px; }
+.graph-lfo-panel .graph-lfo-controls > label { align-items:baseline; }
+.graph-lfo-controls > label > span, .graph-lfo-controls small { line-height:1.2; }
+.graph-lfo-controls [data-lfo-field] { width:auto; padding:2px 3px; text-align:left; min-width:0; }
+.graph-lfo-controls small { font-size:10px; color:var(--graph-node-dim,var(--dim)); }
+:root[data-theme] .graph-node.graph-builtin-node.is-sound-design.is-lfo .graph-lfo-controls small { color:var(--graph-sound-design-dim); }
+.graph-lfo-controls > :is(.graph-lfo-wave,.graph-lfo-tempo) { grid-column:span 6; display:flex; align-items:center; gap:8px; min-width:0; height:27px; }
+.graph-lfo-controls .graph-lfo-wave button { width:auto; min-width:72px; padding:2px 3px; text-align:left; }
+.graph-lfo-links {position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:1;}
+.graph-lfo-links path {fill:none;stroke:var(--ink,#342a25);stroke-width:2;stroke-dasharray:6 4;pointer-events:stroke;cursor:pointer;}
+.graph-lfo-links path.inactive {opacity:.35;}
+.graph-lfo-links [data-lfo-preview] {pointer-events:none;opacity:.6;}
+.graph-lfo-links path:not(.graph-lfo-hit):focus-visible,
+.graph-lfo-links [data-lfo-link]:has(> .graph-lfo-hit:focus-visible) path:not(.graph-lfo-hit) {outline:none;opacity:1;stroke:var(--wine);stroke-width:4;}
+.graph-lfo-links path.graph-lfo-hit:focus-visible {outline:none;}
+.lfo-mapping .graph-parameter-knob {outline:1px dashed currentColor;cursor:crosshair;}
+.graph-node.is-lfo {overflow:visible;}
+
+.graph-lfo-wave button { cursor:pointer; text-align:left; }
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-handle] { fill:var(--graph-node-surface); stroke:var(--graph-node-ink); stroke-width:1; vector-effect:non-scaling-stroke; }
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-point] { fill:var(--graph-node-ink); pointer-events:none; }
+.graph-lfo-curve-wrap { position:relative; margin-top:5px; contain:layout style; transform:translateZ(0); backface-visibility:hidden; }
+.graph-lfo-curve-wrap .graph-lfo-curve { margin-top:0; }
+.graph-lfo-curve-wrap > canvas[data-lfo-wave-fade],
+.graph-lfo-curve-wrap > canvas[data-lfo-sweep] { position:absolute; left:.5px; top:.5px; width:calc(100% - 1px); height:calc(100% - 1px); display:block; border-radius:2.5px; pointer-events:none; }
+.graph-lfo-curve-wrap > canvas[data-lfo-wave-fade] { z-index:1; }
+.graph-lfo-curve-wrap > canvas[data-lfo-sweep] { z-index:2; }
+.graph-lfo-curve-overlay { position:absolute; left:.5px; top:.5px; width:calc(100% - 1px); height:calc(100% - 1px); display:block; overflow:visible; pointer-events:none; z-index:3; }
+.graph-lfo-curve-wrap [data-lfo-preview-label] { position:absolute; left:7px; top:7px; z-index:4; pointer-events:none; color:var(--graph-node-dim); font:10px/1.2 var(--font-detail,sans-serif); }
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-scan] { fill:none; stroke:var(--graph-node-ink); stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:none; }
+.graph-node.has-lfo-targets { overflow:visible; }
+.graph-lfo-target::after { background:var(--ink,var(--graph-node-ink)); }
+
+.graph-lfo-target { width:24px; height:24px; touch-action:none; }
+.graph-lfo-links path.graph-lfo-hit { stroke:transparent; stroke-width:12px; stroke-dasharray:none; vector-effect:non-scaling-stroke; pointer-events:stroke; }
+.graph-lfo-links path.is-selected { stroke-width:3px; }
+.graph-lfo-links path.graph-lfo-hit.is-selected { stroke-width:12px; }
+.graph-lfo-wire-label { cursor:pointer; opacity:0; pointer-events:none; outline:none; }
+.graph-lfo-links .is-lfo-label-visible > .graph-lfo-wire-label { opacity:1; pointer-events:all; }
+@media (prefers-reduced-motion:reduce) { .graph-lfo-wire-label { transition:none; } }
+.graph-lfo-wire-label rect { fill:transparent; stroke:none; }
+.graph-lfo-wire-label text { fill:var(--ink); stroke:var(--bg); stroke-width:3px; paint-order:stroke; text-anchor:middle; dominant-baseline:central; font:10px/1.3 var(--font-detail,sans-serif); }
+.graph-lfo-parameter-name text { text-anchor:start; }
+.graph-lfo-parameter-name { outline:none; }
+/* Match the canvas without a separate plate; mask cables beneath the controls. */
+.graph-lfo-wire-hint { position:fixed; display:flex; align-items:center; gap:6px; pointer-events:auto; z-index:1000; max-width:340px; padding:4px 6px 18px; color:var(--ink); background:var(--bg); font:10px/1.3 var(--font-detail,sans-serif); opacity:0; transition:none; }
+.graph-lfo-links .graph-wire-exit, .graph-lfo-links .graph-wire-exit * { pointer-events:none; }
+.graph-lfo-wire-hint.is-visible { opacity:1; }
+.graph-lfo-wire-hint.is-closing { pointer-events:none; }
+@media (prefers-reduced-motion:reduce) { .graph-lfo-wire-hint { transition:none; } }
+.graph-lfo-wire-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.graph-lfo-depth-value { flex:0 0 5ch; width:5ch; margin-left:-3px; text-align:left; visibility:hidden; font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
+.graph-lfo-depth-knob { position:relative; flex:0 0 24px; width:24px; height:24px; padding:0; border:1px solid currentColor; border-radius:50%; color:inherit; background:transparent; cursor:ns-resize; touch-action:none; }
+.graph-lfo-depth-knob::after { content:""; position:absolute; left:10px; top:3px; width:2px; height:6px; background:currentColor; transform-origin:1px 8px; transform:rotate(var(--lfo-depth-angle,0deg)); pointer-events:none; }
+.graph-lfo-depth-knob:focus-visible:not([data-pointer-focus="1"]) { outline:2px solid currentColor; outline-offset:2px; }
+.graph-lfo-depth-knob:is(:focus:not(:focus-visible),[data-pointer-focus="1"]) { outline:none; box-shadow:none; }
+
+.graph-node.is-lfo .graph-lfo-panel input:focus { outline:none; box-shadow:none; }
+
+/* Shared menu behavior, with the LFO's existing surface and type scale. */
+:root[data-theme] .ctx-menu.ctx-lfo-menu, :root[data-theme] .ctx-lfo-menu .ctx-submenu {
+  background:var(--graph-sound-design-surface); color:var(--graph-sound-design-ink);
+  font:var(--fw-medium,500) 12px/1.2 var(--font-detail,sans-serif);
+  border:1px solid var(--graph-sound-design-border); box-shadow:none;
+}
+.ctx-menu.ctx-lfo-menu:not([hidden]) { transform-origin:top left; animation:brand-menu-enter 220ms var(--motion-out); }
+.ctx-lfo-menu button { font:inherit; color:inherit; }
+.ctx-lfo-menu .ctx-hd { font:inherit; color:var(--graph-sound-design-dim); }
+.ctx-lfo-menu button.on { color:var(--graph-sound-design-ink); }
+.ctx-lfo-menu button.is-active:not(:disabled) {
+  color:var(--graph-sound-design-ink);
+  background:color-mix(in srgb,var(--graph-sound-design-accent) 12%,var(--graph-sound-design-surface));
+}
+
+/* Custom editor only: geometry is compensated in JS, all ink uses existing tokens. */
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-tangent] { fill:none; stroke:var(--graph-node-dim); stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
+:is(.graph-lfo-curve,.graph-lfo-curve-overlay) [data-lfo-bezier] { fill:var(--graph-node-surface); stroke:var(--graph-node-ink); stroke-width:1; vector-effect:non-scaling-stroke; }
+
+.graph-lfo-curve[aria-disabled="false"] { overflow:visible; }
+.graph-lfo-panel .graph-lfo-curve:focus-visible:not([data-pointer-focus="1"]) {
+  outline:1.5px solid var(--graph-node-ink,var(--ink)); outline-offset:-2px;
+}
+.graph-lfo-panel .graph-lfo-curve[aria-disabled="false"]:focus-visible:not([data-pointer-focus="1"]) {
+  outline:1px solid var(--graph-node-ink,var(--ink)); outline-offset:-2px;
+}
+.graph-lfo-panel .graph-lfo-curve:is(:focus:not(:focus-visible),[data-pointer-focus="1"]) {
+  outline:none; box-shadow:none;
+}
+
+/* Per-target mapping stays fixed beside the cable; the range occupies its own
+   compact column so switching modes never shifts the Depth knob. */
+.graph-lfo-wire-hint .graph-lfo-wire-name { max-width:100px; }
+.graph-lfo-remote { display:grid; grid-template-columns:repeat(2,auto); gap:2px 4px; flex:none; padding-left:4px; border-left:1px solid color-mix(in srgb,currentColor 25%,transparent); }
+.graph-lfo-mode { grid-column:1 / -1; justify-self:start; padding:0; border:0; outline:0; box-shadow:none; background:transparent; color:inherit; font:inherit; text-decoration:none; cursor:pointer; }
+.graph-lfo-mode::after { content:" ↔"; opacity:.55; }
+.graph-lfo-mode:where(:not(:disabled)):hover { background:var(--flat-fill-2); }
+.graph-lfo-mode[aria-pressed="true"] { background:var(--ctl-fill-on); color:var(--wine); font-weight:var(--fw-bold); }
+:root[data-theme="dark"] .graph-lfo-mode[aria-pressed="true"]:is(:not(:focus-visible),[data-pointer-focus="1"]) { color:var(--dark-text,var(--ink)); }
+.graph-lfo-mode:where(:not(:disabled)):active { background:color-mix(in srgb,var(--wine) 22%,var(--bg)); }
+.graph-lfo-range { display:flex; align-items:center; gap:2px; white-space:nowrap; font-size:9px; }
+.graph-lfo-wire-hint .graph-lfo-range input { width:4ch; padding:0; border:0; border-radius:0; outline:0; box-shadow:none; background:transparent; color:inherit; font:inherit; font-variant-numeric:tabular-nums; text-align:right; cursor:default; caret-color:transparent; touch-action:none; }
+.graph-lfo-range:has(input:disabled), .graph-lfo-depth-knob:disabled { opacity:.4; }
+.graph-lfo-range input[aria-invalid="true"] { text-decoration:underline wavy; }
+.graph-lfo-mode:focus-visible:not([data-pointer-focus="1"]) { background:var(--wine); color:var(--bg); border-radius:3px; outline:1.5px solid var(--wine); outline-offset:1px; }
+.graph-lfo-mode:is(:focus:not(:focus-visible),[data-pointer-focus="1"]) { outline:none; box-shadow:none; }
+.graph-lfo-range input:focus-visible { outline:0; box-shadow:none; background:color-mix(in srgb,currentColor 12%,transparent); border-radius:3px; }
+
+.graph-lfo-depth-caption { font-size:9px; margin-right:-3px; opacity:.7; }
+
+.graph-lfo-depth-control { position:relative; display:flex; align-items:center; flex:0 0 24px; width:24px; }
+.graph-lfo-depth-control .graph-lfo-depth-value { position:absolute; left:50%; top:calc(100% + 2px); transform:translateX(-50%); width:auto; margin:0; text-align:center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ctx-menu.ctx-lfo-menu:not([hidden]) { animation: none; }
+}

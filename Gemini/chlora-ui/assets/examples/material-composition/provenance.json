@@ -3,8 +3,8 @@
   "installed_candidate": "material-composition-lab-v2.13 repair1 exact9runtime/resourcefiles",
   "author": "/root/ui_scope_inventory",
   "independent_reviewer": "/root/skill_guide_audit",
-  "task_root": "$HOME/Projects/mc-patcher/output/chlora-ui-guide-20261103",
-  "source_skill_root": "$HOME/Projects/mc-patcher/.agents/skills/chlora-ui",
+  "task_root": "<repo>/output/chlora-ui-guide-20261103",
+  "source_skill_root": "<repo>/.agents/skills/chlora-ui",
   "current_product_exception": "FILTER-THEME-OBS-01:two independently reviewed actual filter-row clients; other current conditions/native not claimed",
   "exact_rule_authority": [
     "references/components.md",

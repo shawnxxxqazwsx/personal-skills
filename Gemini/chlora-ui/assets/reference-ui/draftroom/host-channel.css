@@ -1,0 +1,713 @@
+:root {
+  --graph-node-builtin-channel: #426147;
+  --sig-lamp-idle: rgba(69, 59, 53, 0.10);
+  --sig-lamp-lo: oklch(86% 0.015 228);
+  --sig-lamp-hi: oklch(62% 0.200 228);
+  --sig-lamp-clip: #e01e18;
+}
+
+:root[data-theme="dark"] {
+  --sig-lamp-idle: rgba(255, 255, 255, 0.07);
+  --sig-lamp-lo: oklch(32% 0.020 205);
+  --sig-lamp-hi: oklch(86% 0.175 205);
+  --sig-lamp-clip: #ff3b30;
+}
+
+.node-library-card.is-channel { --node-library-color: var(--graph-node-builtin-channel); }
+
+/* ==========================================================================
+   1. Align Collapsed Card (.graph-node.is-channel)
+   ========================================================================== */
+
+.graph-node.is-channel {
+  --graph-node-label-color: var(--graph-node-builtin-channel);
+  background: var(--graph-node-builtin-channel);
+  width: 270px;
+  padding: 0;
+  overflow: visible;
+}
+
+.graph-node.is-channel .graph-resize { display: none !important; }
+
+.graph-node.is-channel .graph-node-label {
+  height: 36px;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 0 10px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px 9px 0 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--graph-node-ink, #fff8f0) 16%, transparent);
+}
+
+.graph-node.is-channel .graph-node-label > strong[data-graph-node-title] {
+  margin: 0;
+  font-family: var(--font-title, var(--font, serif));
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--graph-node-ink);
+}
+
+.graph-node.is-channel [data-channel-count] {
+  margin: 0;
+  font: var(--fw-medium, 500) 12px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  letter-spacing: 0;
+  color: var(--graph-node-dim);
+  white-space: nowrap;
+}
+
+.graph-node.is-channel .graph-align-expand-button {
+  margin: 0 0 0 auto;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+.graph-channel-overall {
+  position: relative;
+  z-index: 4;
+  height: 60px;
+  box-sizing: border-box;
+  padding: 6px 12px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: end;
+}
+
+.graph-channel-overall-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.graph-channel-overall-field.is-polarity {
+  align-items: center;
+}
+
+.graph-channel-overall-label {
+  font: var(--fw-medium, 500) 10px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--graph-node-dim);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.graph-channel-overall-control {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.graph-channel-overall-unit {
+  font: var(--fw-medium, 500) 11px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--graph-node-dim);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.graph-node.is-channel input.graph-channel-number[data-channel-field] {
+  position: static;
+  transform: none;
+  height: 24px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 5px;
+  background-color: transparent;
+  color: var(--graph-node-ink);
+  box-shadow: none;
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--fs-value, 13px);
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+  outline: none;
+  text-decoration: none;
+  text-shadow: none;
+  cursor: ns-resize;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    box-shadow var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color 180ms ease;
+}
+
+.graph-channel-overall .graph-channel-gainDb { width: 64px; }
+.graph-channel-overall .graph-channel-delayMs { width: 68px; }
+
+.graph-node.is-channel input.graph-channel-number[data-channel-field]:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--graph-node-ink, var(--ink)) 7%, transparent);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--graph-node-ink, var(--ink)) 16%, transparent);
+  color: var(--graph-node-ink);
+}
+
+.graph-node.is-channel input.graph-channel-number[data-channel-field]:not(:disabled):is(:focus, :focus-visible, :active, [data-sum-gain-editing="1"]) {
+  cursor: default;
+  caret-color: transparent;
+  outline: none;
+  text-decoration: none;
+  color: var(--graph-node-ink);
+}
+
+.graph-node.is-channel input[data-channel-field]:not(:disabled):is(:focus, :active, [data-sum-gain-editing="1"]),
+:root[data-theme] :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-channel input.graph-channel-number[data-channel-field]:not(:disabled):is(:focus, :active, [data-sum-gain-editing="1"]) {
+  --chlora-scrub-shadow: 0 2px 7px color-mix(in srgb, var(--chlora-scrub-ink, var(--graph-node-ink, var(--ink))) 16%, transparent);
+  background-color: color-mix(in srgb, var(--chlora-scrub-ink, var(--graph-node-ink, var(--ink))) 12%, transparent);
+  box-shadow: var(--chlora-scrub-shadow);
+  border-radius: 3px;
+}
+
+.graph-node.is-channel input.graph-channel-number[data-channel-field][data-sum-gain-editing="1"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.graph-node.is-channel input.graph-channel-number[data-channel-field]::selection {
+  background: transparent;
+  color: inherit;
+  text-shadow: none;
+}
+
+.graph-channel-overall .graph-sum-branch-controls {
+  position: static;
+  left: auto;
+  transform: none;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   2. Shared Per-Channel Input Signal Lamp (.chlora-channel-input-led)
+      Clipper-style borderless 8x8px circle with linear OKLCH L+C interpolation.
+   ========================================================================== */
+
+.chlora-channel-input-led {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sig-lamp-idle);
+  box-shadow: none;
+  outline: none;
+  pointer-events: none;
+}
+
+.chlora-channel-input-led[data-sig-band="active"] {
+  background: color-mix(in oklch, var(--sig-lamp-hi) var(--sig-lamp-pct, 0%), var(--sig-lamp-lo));
+}
+
+.chlora-channel-input-led[data-sig-band="clip"] {
+  background: var(--sig-lamp-clip);
+}
+
+/* ==========================================================================
+   3. Shared Window Resize Handle (.chlora-window-resize-handle)
+   ========================================================================== */
+
+.chlora-window-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 10;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--align-dim, var(--router-dim, currentColor));
+  cursor: nwse-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.chlora-window-resize-handle svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.42;
+  pointer-events: none;
+  transition: opacity var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.chlora-window-resize-handle:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  outline: none;
+}
+
+.chlora-window-resize-handle:is(:hover, :focus-visible) svg {
+  opacity: 0.85;
+}
+
+.chlora-window-resize-handle:focus-visible {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* ==========================================================================
+   4. Align Floating Secondary Window (.align-editor-window)
+      1:1 aligned with Router expanded window (.graph-router-matrix):
+      zero backdrop / zero scrim, 16px radius, 320ms/280ms reveal, border: 0.
+   ========================================================================== */
+
+.align-editor-window {
+  --align-panel: var(--router-panel, #e9dfd2);
+  --align-bank: var(--router-bank, #ddd1c1);
+  --align-ink: var(--router-ink, #453b35);
+  --align-dim: var(--router-dim, #63574e);
+  --align-divider: rgba(52, 42, 37, 0.12);
+  --align-row-divider: rgba(52, 42, 37, 0.07);
+  --align-shadow: 0 22px 50px #201a2447, 0 4px 14px #201a2438;
+  --align-phase-bg: var(--router-phase, #b6c8d7);
+  --align-phase-ink: var(--align-ink);
+
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+  background: var(--align-panel);
+  color: var(--align-ink);
+  box-shadow: var(--align-shadow);
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+  contain: layout style paint;
+  container-type: inline-size;
+
+  opacity: 0;
+  --align-reveal-scale: 0.965;
+  transform-origin: center center;
+  transform: scale(var(--align-reveal-scale, 0.965));
+  pointer-events: none;
+  transition:
+    opacity 280ms cubic-bezier(.22, .61, .36, 1),
+    transform 280ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.align-editor-window.is-open {
+  opacity: 1;
+  --align-reveal-scale: 1;
+  pointer-events: auto;
+  transition:
+    opacity 320ms cubic-bezier(.22, .61, .36, 1),
+    transform 320ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.align-editor-window:is(.is-window-dragging, .is-window-resizing) {
+  transition: none !important;
+}
+
+:root:is([data-theme="dark"], [data-theme="oled"]) .align-editor-window {
+  --align-panel: #292622;
+  --align-bank: #35302b;
+  --align-ink: #f0e4d7;
+  --align-dim: #b5a798;
+  --align-divider: rgba(255, 255, 255, 0.10);
+  --align-row-divider: rgba(255, 255, 255, 0.05);
+  --align-shadow:
+    0 22px 50px #000a,
+    0 0 24px color-mix(in srgb, var(--align-ink) 16%, transparent);
+  --align-phase-bg: var(--dark-control, #c5bfb5);
+  --align-phase-ink: var(--dark-well, #1d1d1d);
+}
+
+.align-editor-header {
+  flex: 0 0 44px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--align-panel);
+  border-bottom: 0;
+  cursor: move;
+  touch-action: none;
+}
+
+@container (max-width: 390px) {
+  .align-editor-header {
+    padding: 0 8px 0 12px;
+  }
+}
+
+.align-editor-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.align-editor-window .align-editor-title {
+  display: inline;
+  margin: 0;
+  font-family: var(--font-title, var(--font));
+  font-size: var(--fs-ui, 14px);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--align-ink);
+  pointer-events: none;
+}
+
+.align-editor-window .align-editor-count {
+  display: inline;
+  margin: 0;
+  font: var(--fw-medium, 500) 12px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--align-dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.align-editor-overall {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.align-editor-overall-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.align-editor-overall-unit {
+  font: var(--fw-medium, 500) 11px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--align-dim);
+  white-space: nowrap;
+}
+
+.align-editor-window .align-editor-overall .graph-channel-gainDb { width: 52px; flex: 0 0 52px; }
+.align-editor-window .align-editor-overall .graph-channel-delayMs { width: 56px; flex: 0 0 56px; }
+
+.align-editor-close {
+  position: relative;
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--align-ink);
+  cursor: default;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    box-shadow var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.align-editor-close:hover {
+  background: color-mix(in srgb, var(--align-ink) 14%, var(--align-panel));
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.14);
+}
+
+.align-editor-close:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--align-ink) 14%, var(--align-panel));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.align-editor-close:active {
+  box-shadow: inset 0 2px 3px color-mix(in srgb, var(--align-ink) 16%, transparent);
+}
+
+.align-editor-close .chlora-close-space {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.align-editor-close svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.align-editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 12px;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+
+.align-editor-head,
+.align-editor-row {
+  display: grid;
+  grid-template-columns: 16px minmax(84px, 1fr) 72px 82px 80px;
+  column-gap: 10px;
+  align-items: center;
+  padding: 0 14px;
+  box-sizing: border-box;
+}
+
+.align-editor-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 26px;
+  background: var(--align-panel);
+  border-top: 1px solid var(--align-divider);
+  border-bottom: 1px solid var(--align-divider);
+  font: var(--fw-medium, 500) 11px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--align-dim);
+}
+
+.align-editor-head > span:first-child { text-align: center; }
+.align-editor-head > span.is-center { text-align: center; }
+
+.align-editor-col-format {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 5px;
+  margin-left: -5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--align-dim);
+  font: inherit;
+  cursor: default;
+  outline: none;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.align-editor-col-format:hover {
+  background: color-mix(in srgb, var(--align-ink) 8%, transparent);
+  color: var(--align-ink);
+}
+
+.align-editor-col-format:focus-visible {
+  background: color-mix(in srgb, var(--align-ink) 8%, transparent);
+  color: var(--align-ink);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.align-editor-row {
+  height: 36px;
+  border-bottom: 1px solid var(--align-row-divider);
+}
+
+.align-editor-row:last-child {
+  border-bottom: 0;
+}
+
+.align-editor-row .chlora-channel-input-led {
+  justify-self: center;
+}
+
+.align-editor-ch-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--fw-medium, 500) 12px/1.2 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: var(--align-ink);
+  text-align: left;
+}
+
+.align-ch-idx {
+  color: var(--align-dim);
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+  font-weight: 400;
+}
+
+.align-ch-code {
+  color: var(--align-ink);
+  font-weight: 500;
+}
+
+@container (max-width: 404px) {
+  .align-editor-head,
+  .align-editor-row {
+    grid-template-columns: 16px minmax(52px, 1fr) 62px 76px 66px;
+    column-gap: 6px;
+    padding: 0 10px;
+  }
+}
+
+/* Numeric inputs inside Align editor window (CU-NUMBER 7%/12%/16%) */
+.align-editor-row .graph-channel-number {
+  width: 100%;
+}
+
+.align-editor-window input.graph-channel-number[data-channel-field] {
+  position: static;
+  transform: none;
+  height: 24px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 5px;
+  background-color: transparent;
+  color: var(--align-ink);
+  box-shadow: none;
+  outline: none;
+  text-decoration: none;
+  text-shadow: none;
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--fs-value, 13px);
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+  cursor: ns-resize;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    box-shadow var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color 180ms ease;
+}
+
+.align-editor-window input.graph-channel-number[data-channel-field]:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--align-ink) 7%, transparent);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--align-ink) 16%, transparent);
+  color: var(--align-ink);
+}
+
+.align-editor-window input.graph-channel-number[data-channel-field]:not(:disabled):is(:focus, :focus-visible, :active, [data-sum-gain-editing="1"]) {
+  background-color: color-mix(in srgb, var(--align-ink) 12%, transparent);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--align-ink) 16%, transparent);
+  border-radius: 3px;
+  color: var(--align-ink);
+  cursor: default;
+  caret-color: transparent;
+  outline: none;
+  text-decoration: none;
+}
+
+.align-editor-window input.graph-channel-number[data-channel-field][data-sum-gain-editing="1"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.align-editor-window input.graph-channel-number[data-channel-field]::selection {
+  background: transparent;
+  color: inherit;
+  text-shadow: none;
+}
+
+/* S / M / Polarity circular controls inside Align editor window */
+.align-editor-window .graph-sum-branch-controls {
+  position: static;
+  left: auto;
+  transform: none;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.align-editor-window .graph-sum-branch-controls button {
+  position: relative;
+  isolation: isolate;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--align-dim);
+  box-shadow: none;
+  font: 700 12px/1 var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  cursor: default;
+  outline: none;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    box-shadow var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.align-editor-window .graph-sum-branch-controls button:not(:disabled, .on, [aria-pressed="true"]):hover {
+  background-color: color-mix(in srgb, var(--align-ink) 10%, transparent);
+  color: var(--align-ink);
+}
+
+.align-editor-window .graph-sum-branch-controls button:not(:disabled):focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.align-editor-window .graph-sum-branch-controls button[data-sum-toggle="solo"].on {
+  background: var(--state-solo);
+  color: var(--state-solo-label);
+}
+
+.align-editor-window .graph-sum-branch-controls button[data-sum-toggle="mute"].on {
+  background: var(--state-mute);
+  color: var(--state-mute-label);
+}
+
+.align-editor-window .graph-sum-branch-controls button[data-sum-toggle="polarity"].on {
+  background: var(--align-phase-bg);
+  color: var(--align-phase-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .align-editor-window {
+    transition: none !important;
+  }
+  .graph-node.is-channel input.graph-channel-number[data-channel-field],
+  .align-editor-window input.graph-channel-number[data-channel-field],
+  .align-editor-window .graph-sum-branch-controls button,
+  .align-editor-col-format,
+  .align-editor-close,
+  .chlora-window-resize-handle,
+  .chlora-window-resize-handle svg {
+    transition: none;
+  }
+}

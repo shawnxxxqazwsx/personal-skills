@@ -1,0 +1,557 @@
+/* DraftRoom Stacked Multi-Graph Canvas ("All Graphs")
+ * Equal first-class concurrent live interactive canvases with #instanceMenu integration.
+ */
+
+body.skip-strip-graph-only .mode-group [data-action="mode"][data-value="strip"] {
+  display: none !important;
+}
+
+/* All Graphs toggle inside #instanceMenu > .instance-project-actions */
+#toggleStackedCanvas.stacked-canvas-toggle {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--ctl-h-sm, 20px);
+  padding: 2px 10px;
+  font-size: var(--fs-caption, 12px);
+  white-space: nowrap;
+}
+#toggleStackedCanvas.stacked-canvas-toggle svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+#toggleStackedCanvas.stacked-canvas-toggle.on {
+  color: var(--wine);
+  box-shadow: inset 0 -2px 0 var(--wine);
+  font-weight: var(--fw-bold, 700);
+}
+#stackedCanvasCount.stacked-canvas-count {
+  font-size: var(--fs-micro, 11px);
+  color: var(--dim);
+  font-weight: var(--fw-regular, 400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stacked world overlay inside #graphWorld */
+.stacked-canvas-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Absolute overlay. Defeat UA [hidden]{display:none!important} so WKWebView keeps the
+   backing store hot; visibility hides without tearing the compositing layer down. */
+.stacked-canvas-layer[hidden] {
+  display: block !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.stacked-canvas-layer.is-startup-settling,
+.stacked-canvas-layer.is-startup-settling * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Hide legacy single-graph #graphCanvas while All Graphs is active.
+   Keep it in the render tree (no display:none) so the enter/exit transition
+   does not unmap the WKWebView compositing layer and flash white. */
+body.stacked-canvas-active #graphCanvas {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.stacked-band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  contain: layout style;
+}
+/* Bands are position:absolute (not a flex column), so hiding one does not leave a
+   flow gap. Keep the box mounted and invisible rather than display:none. */
+.stacked-band[hidden] {
+  display: block !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.stacked-band-divider[hidden] {
+  display: flex !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 150ms cubic-bezier(.4, 0, 1, 1), visibility 0s linear 150ms;
+}
+.stacked-band.is-band-culled {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.stacked-band.is-awaiting-measure,
+.stacked-band.is-awaiting-measure * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.stacked-band.is-aoip-switch-exiting,
+.stacked-band.is-aoip-switch-exiting *,
+.stacked-band.is-exiting,
+.stacked-band.is-exiting *,
+.stacked-band-divider.is-exiting,
+.stacked-band-divider.is-exiting * {
+  pointer-events: none !important;
+}
+
+/* Peer static band header (all visible bands are equal live interactive canvases) */
+.stacked-band-header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-body, 15px);
+  font-weight: var(--fw-bold, 700);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--wine) 62%, var(--flat-border));
+  white-space: nowrap;
+  pointer-events: none;
+  cursor: default;
+  z-index: 4;
+  contain: layout style;
+}
+.stacked-band-domain {
+  font-size: var(--fs-micro, 12px);
+  color: var(--mute);
+  letter-spacing: var(--ls-section, .02em);
+  font-weight: var(--fw-regular, 400);
+}
+.stacked-band-title {
+  font-size: var(--fs-body, 15px);
+  font-weight: inherit;
+}
+.stacked-band-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-micro, 12px);
+  color: var(--dim);
+  font-weight: var(--fw-regular, 400);
+  font-variant-numeric: tabular-nums;
+}
+.stacked-band-header.is-aoip-header {
+  gap: 8px;
+}
+.stacked-band.is-aoip-band .stacked-band-header.is-aoip-header .stacked-band-status-pill,
+.stacked-band-header.is-aoip-header .stacked-band-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 124px;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+/* Real Chlora GUI live interactive canvas viewport shell (fixed at top: 36px, full crisp opacity: 1).
+ * Always overflow: visible (no .is-clipped / horizontal clipping); inter-band vertical limits are
+ * enforced as hard boundaries with safeGap instead of clipping/hiding nodes. */
+.stacked-band-canvas {
+  position: absolute;
+  left: 0;
+  top: 36px;
+  opacity: 1;
+  overflow: visible;
+  pointer-events: auto;
+  contain: layout style;
+}
+.stacked-band-canvas.is-canvas-revealing {
+  animation: stackedCanvasReveal 140ms ease-out;
+}
+@keyframes stackedCanvasReveal {
+  from { opacity: 0.96; }
+  to { opacity: 1; }
+}
+
+/* All Graphs compositing discipline:
+ * Keep #graphWorld as the single hardware compositing layer during pan/zoom.
+ * Flatten nested will-change / translateZ(0) / contain:paint surfaces inside
+ * #stackedCanvasLayer so WebKit does not allocate/unmap hundreds of per-node
+ * RemoteLayerBackingStores on zoom or overwhelm WindowServer. */
+body.stacked-canvas-active #graphStage.graph-camera-moving .graph-wires {
+  will-change: auto;
+}
+body.stacked-canvas-active #graphStage.graph-camera-panning #stackedCanvasLayer {
+  pointer-events: none;
+}
+body.stacked-canvas-active #stackedCanvasLayer .graph-node:not(.is-dragging),
+body.stacked-canvas-active #stackedCanvasLayer .graph-group-frame,
+body.stacked-canvas-active #stackedCanvasLayer .graph-parameter-knob,
+body.stacked-canvas-active #stackedCanvasLayer .graph-spatial-meter,
+body.stacked-canvas-active #stackedCanvasLayer .device-io-mapping,
+body.stacked-canvas-active #stackedCanvasLayer .cl-meter-track {
+  contain: layout style;
+}
+body.stacked-canvas-active #stackedCanvasLayer .graph-lfo-curve-wrap,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-clock,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-transport-status,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-source-clock {
+  contain: layout style;
+  transform: none;
+  backface-visibility: visible;
+}
+body.stacked-canvas-active #stackedCanvasLayer .fgp-playhead,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-detail-playhead,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-source-head,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-editor-wave-ghost,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-source-wave-ghost,
+body.stacked-canvas-active #stackedCanvasLayer .fgp-source-loop-ghost {
+  will-change: auto;
+}
+body.stacked-canvas-active #graphStage.graph-camera-moving #stackedCanvasLayer .stacked-band-divider::before {
+  transition: none;
+}
+.stacked-band-canvas[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+.stacked-band-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  pointer-events: auto;
+  z-index: 2;
+  contain: layout style;
+}
+
+.stacked-band-placeholder {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--flat-border);
+  border-radius: var(--radius, 8px);
+  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+  color: var(--dim);
+  font-size: var(--fs-caption, 12px);
+  pointer-events: none;
+}
+
+/* Pure 1px draggable divider between adjacent bands (14px transparent hit envelope, no grip capsule) */
+.stacked-band-divider {
+  position: absolute;
+  left: 0;
+  height: 14px;
+  transform: translateY(-50%) scaleY(var(--graph-view-inverse-scale, 1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: row-resize !important;
+  touch-action: none;
+  user-select: none;
+  z-index: 5;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms cubic-bezier(.4, 0, 1, 1), visibility 0s linear 0s;
+}
+.stacked-band-divider.is-entering,
+.stacked-band-divider.is-exiting,
+.stacked-band-divider.is-dragging {
+  transition: none;
+}
+.stacked-band-divider:focus-visible {
+  outline: none;
+}
+.stacked-band-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--flat-border);
+  border-radius: 0;
+  transform-origin: center;
+  transform: translateY(-0.5px) scaleY(1);
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.stacked-band-divider:hover::before,
+.stacked-band-divider:focus-visible::before,
+.stacked-band-divider.is-dragging::before {
+  transform: translateY(-0.5px) scaleY(2);
+  background: color-mix(in srgb, var(--wine) 72%, var(--flat-border));
+}
+.stacked-band-divider.is-entering::before {
+  transform-origin: left center;
+  transform: translateY(-0.5px) scaleX(var(--divider-enter-scale-x, 1)) scaleY(1);
+  transition: none;
+}
+.stacked-band-divider.is-dragging::before {
+  transition: none;
+}
+.stacked-band-divider-readout {
+  display: inline-block;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scaleX(var(--graph-view-inverse-scale, 1));
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--flat-fill-2, var(--flat-fill));
+  border: 1px solid color-mix(in srgb, var(--wine) 52%, var(--flat-border));
+  color: var(--wine);
+  font-size: var(--fs-micro, 11px);
+  font-weight: var(--fw-bold, 700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease, visibility 0s linear 140ms;
+}
+.stacked-band-divider.is-dragging .stacked-band-divider-readout {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 140ms ease, visibility 0s linear 0s;
+}
+
+/* Left rail transformation inside #pluginBrowser */
+body:not(.stacked-canvas-active) .stacked-rail-tabs,
+body:not(.stacked-canvas-active) #stackedNavPanel {
+  display: none !important;
+}
+body.stacked-canvas-active.stacked-rail-graphs #pluginBrowser .browser-tools,
+body.stacked-canvas-active.stacked-rail-graphs #pluginBrowser .group-row,
+body.stacked-canvas-active.stacked-rail-graphs #pluginBrowser #pluginFormatRow,
+body.stacked-canvas-active.stacked-rail-graphs #pluginBrowser #pluginList,
+body.stacked-canvas-active.stacked-rail-graphs #pluginBrowser #scanLabel {
+  display: none !important;
+}
+body.stacked-canvas-active:not(.stacked-rail-graphs) #stackedNavPanel {
+  display: none !important;
+}
+
+.stacked-rail-tabs {
+  margin-bottom: 6px;
+}
+.stacked-rail-tabs > [role="tab"]:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.stacked-rail-tabs > [role="tab"]:focus-visible,
+.stacked-rail-tabs > [role="tab"].on:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+#stackedNavPanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.stacked-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.stacked-nav-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px 3px;
+  color: var(--dim);
+  font-size: var(--fs-micro, 11px);
+  letter-spacing: var(--ls-section, .02em);
+  font-variant-numeric: tabular-nums;
+}
+.stacked-nav-empty {
+  padding: 4px 8px;
+  color: var(--dim);
+  font-size: var(--fs-micro, 11px);
+}
+.stacked-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-ui, 13px);
+  font-weight: var(--fw-regular, 400);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 220ms cubic-bezier(.22, 1, .36, 1), color 180ms ease, box-shadow 220ms cubic-bezier(.22, 1, .36, 1);
+}
+.stacked-nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--wine);
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(.22, 1, .36, 1), transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.stacked-nav-item:focus:not(:focus-visible) {
+  outline: none;
+}
+.stacked-nav-item:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.stacked-nav-item:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.stacked-nav-item.is-viewport-current {
+  background: var(--ctl-fill-on);
+  font-weight: var(--fw-bold, 700);
+}
+.stacked-nav-item.is-viewport-current::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.stacked-nav-item.is-viewport-current:focus-visible {
+  outline: none;
+  background: var(--ctl-fill-on);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.stacked-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid var(--mute);
+  background: transparent;
+}
+.stacked-nav-dot.is-live {
+  border-color: transparent;
+  background: var(--sage);
+}
+.stacked-nav-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stacked-nav-meta {
+  flex: 0 0 auto;
+  font-size: var(--fs-micro, 11px);
+  color: var(--dim);
+  font-weight: var(--fw-regular, 400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark themes (Graphite / Slate / Carbon) */
+:root[data-theme="dark"] #toggleStackedCanvas.stacked-canvas-toggle.on {
+  color: var(--dark-text);
+  box-shadow: inset 0 -2px 0 var(--dark-accent);
+}
+:root[data-theme="dark"] .stacked-band-header {
+  color: var(--dark-text);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--dark-accent) 62%, var(--dark-border));
+}
+:root[data-theme="dark"] .stacked-band-divider::before {
+  background: var(--dark-border);
+}
+:root[data-theme="dark"] .stacked-band-divider:hover::before,
+:root[data-theme="dark"] .stacked-band-divider:focus-visible::before,
+:root[data-theme="dark"] .stacked-band-divider.is-dragging::before {
+  background: color-mix(in srgb, var(--dark-accent) 72%, var(--dark-border));
+}
+:root[data-theme="dark"] .stacked-band-divider-readout {
+  background: var(--dark-raised);
+  border-color: color-mix(in srgb, var(--dark-accent) 58%, var(--dark-border));
+  color: var(--dark-accent);
+}
+:root[data-theme="dark"] .stacked-band-placeholder {
+  border-color: var(--dark-border);
+  background: color-mix(in srgb, var(--dark-text) 3%, transparent);
+  color: var(--dark-dim);
+}
+:root[data-theme="dark"] .stacked-nav-dot.is-live {
+  background: var(--state-active, #8ec094);
+}
+:root[data-theme="dark"] .stacked-rail-tabs > [role="tab"]:focus-visible,
+:root[data-theme="dark"] .stacked-rail-tabs > [role="tab"].on:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dark-text) 55%, transparent);
+}
+:root[data-theme="dark"] .stacked-nav-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dark-text) 55%, transparent);
+}
+:root[data-theme="dark"] .stacked-nav-item::before {
+  background: color-mix(in srgb, var(--dark-accent) 65%, transparent);
+}
+:root[data-theme="dark"] .stacked-nav-item.is-viewport-current {
+  background: color-mix(in srgb, var(--dark-bg) 90%, var(--dark-dim));
+}
+:root[data-theme="dark"] .stacked-nav-item.is-viewport-current:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--dark-bg) 90%, var(--dark-dim));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dark-text) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stacked-band.is-aoip-band .stacked-band-header.is-aoip-header .stacked-band-status-pill,
+  .stacked-band-header.is-aoip-header .stacked-band-status-pill,
+  .stacked-band-divider,
+  .stacked-band-divider[hidden],
+  .stacked-band-divider::before,
+  .stacked-band-divider-readout,
+  .stacked-rail-tabs > [role="tab"],
+  .stacked-nav-item,
+  .stacked-nav-item::before {
+    transition: none;
+  }
+  .stacked-band-canvas.is-canvas-revealing {
+    animation: none;
+  }
+}

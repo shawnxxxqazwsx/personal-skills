@@ -1,6 +1,6 @@
 interface:
   display_name: "Chlora UI"
-  short_description: "Chlora Strip 与 DraftRoom 的统一设计指南、动效与逐项案例"
-  default_prompt: "使用 $chlora-ui，为 Chlora 的新节点或功能沿用当前布局、控件、配色、图标与动效，并核查 WebView 禁止项。"
+  short_description: "Chlora 全模块 UI 规范、动效圣经、组件与次级菜单图录及 97 张离线 WebKit 样本"
+  default_prompt: "使用 $chlora-ui，按模块与任务矩阵查询 Chlora 宿主壳体、DraftRoom、DarkRoom、Audio Bridge/AoIP 与 Meris 的布局比例、动效曲线、控件与次级菜单规范，并核查 WebView 禁止项。"
 policy:
   allow_implicit_invocation: true

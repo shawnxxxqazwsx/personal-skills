@@ -1,6 +1,6 @@
 # 现行实现参考：未单独批准的源码成熟模式
 
-> 层级：L2 补充（效力低于已批准规则，冲突顺序见 [SKILL.md](../SKILL.md#1-文档分四层按层读取)）。复用时在继承依据中标注“SP-xx 现行实现，未单独批准”并核对当前源码。
+> 层级：L2 补充（效力低于已批准规则，冲突顺序见 [SKILL.md](../SKILL.md#1-文档四层结构与冲突裁决顺序)）。复用时在继承依据中标注“SP-xx 现行实现，未单独批准”并核对当前源码。
 > 缩写：`H`=`host/web-shell/ui/host-surface.html`，`S`=`host/web-shell/ui/host-surface.css`，`D`=`host/web-shell/ui/host-dark-themes.css`，`P`=`draftroom/strip/ui/host-strip-patch.css`。
 
 <a id="cu-chrome-patterns"></a>
@@ -23,6 +23,10 @@
 | SP-13 | `showForm` 快速表单 | H `showForm`；S `.ctx-dialog` | OK/Cancel 等宽，`role=alert`+`aria-invalid/describedby`，首字段聚焦全选，关后还焦，generation+SP-02+`placePopup` | Strip 通道数不走 `showForm` |
 | SP-14 | 三种滚动条策略 | S `.reference-body`、Router 侧栏、Settings、`.cheat-content` | 长文档细滚条+主题 thumb；窄侧栏隐藏仍可滚；变宽分栏 `scrollbar-gutter:stable` | 按内容选型，不强行统一 |
 | SP-15 | 空状态文字 | `.instance/.node-library/.graph-presets/.graph-add/.storage/.cheat-empty` | dim caption 说明原因，无插图 | IR `display:none` 空态不作基准 |
+| SP-16 | DarkRoom 遮罩转场与 Topbar 桥接 | `darkroom/repair/ui/host-file-repair.js` `startEntryVeil`/`mountExitVeil`/`startStageVeil` | `#181a1d` 统一背景，260ms/240ms/220ms `cubic-bezier(.22,1,.36,1)` + 暂停/恢复内联 Metal 绘图；`.darkroom-chrome-transitioning` 仅插值颜色 | 硬编码 `inset: 58px 0 0` 需与动态顶栏高度对齐 |
+| SP-17 | 同源 iframe 节点画布 | `host-file-repair.js` `.fg-repair-canvas` | `/host-repair-canvas.html?repair-canvas=1` 复用 Graph DOM | 需保证父子文档样式表同步加载 |
+| SP-18 | 分割条与分支历史树 | `host-file-repair.js` `.fg-repair-divider` / `.fg-repair-history` | `5px` 分割条支持指针拖拽与 `ArrowUp`/`ArrowDown`（20px 步进）；`2:1` 下半区左侧画布、右侧水平分支 SVG 历史树（方向键/`Delete` 导航） | 窄屏 `<700px` 需同步调整左右 `flex-basis` |
+| SP-19 | AoIP 拓扑与 Meris 向导壳体 | `host-aoip-topology.js`；`meris/ui/` `.meris-modal` | AoIP 抽屉使用 FLIP 260ms + 18ms/90ms stagger；Meris 为 5 步校准弹窗（`50px` 顶栏 + 步进侧栏 + 24 步 Guide） | 遵守各自独立色域与主题边界 |
 
 - **光标与层级现状**：S 末尾 `:root *{cursor:default !important}` 令局部 cursor 失效，新控件勿靠光标表达状态；z-index（20–100000）与阴影无统一 scale，参照同类 owner 取值。
 
@@ -47,9 +51,12 @@ Source Playback 均指 `darkroom/playback-monitor/ui/host-file-playback.js` 的 
 | SP-31 | 选择弹层（listbox） | `host/web-shell/ui/host-typography.js` vs `darkroom/playback-monitor/ui/host-file-monitor.js` | Typography：combobox+`aria-activedescendant`+隐 select+typeahead+上翻；Monitor：roving focus+首次 Escape 关列表 | 无批准基准，新增写明选型理由 |
 | SP-32 | 树形列表与滑动选中块 | `host/web-shell/ui/host-storage.js` `selectionPaint`/`setGroupOpen`/`render` | `role=treeitem`+`aria-selected`、独立选中层 `translateY`+ResizeObserver、busy 禁用、`storage-badge`、展开错开设上限 | 适用带元数据资源列表 |
 | SP-33 | 浮窗几何与视图记忆 | Source Playback `clampBox`、`.is-narrow/.is-compact`、localStorage 视图偏好 | 边缘留距、容器断点类、监听 body zoom 重夹取、偏好带 schema 版本与条数上限 | localStorage 禁存项目状态 |
+| SP-34 | DarkRoom 智能选区 | `host-file-repair.js` | Wand/Harmonics 胶囊 + 按需内联参数条（DeNoise/Fade 暂不纳入当前 UI 参考基线） | 遵循 `FileGraphRepairSmartSelect` 选区边界 |
+| SP-35 | Stack v2 节点与 Analyzers GPU 枢纽 | `draftroom/nodes/ui/host-stack.js`；`draftroom/analyzers/common/chlora-analyzer-gpu-hub.js` | Stack v2 228px 卡片 + 浮动 Inserts/Mixer 编辑器（成熟基准）；Analyzers（Level Meter / Nebula / Spectrogram）共享 GPU Hub 与原生 Metal 绘图 | Analyzer 与 Device I/O 属受限表面，不作通用基准 |
+| SP-36 | Meris 绘图引擎 | `meris/ui/meris-plot-engine.js` | 4096px 画布上限、两级离屏缓存、8 绘图入口 | 仅限 Meris 测量/校准曲线路径 |
 
-- **Canvas 主题重绘**：`ChloraTheme` 不派发事件；新画布将 computed style 纳入绘制签名/缓存 key，不得假设自动重绘。`darkroom/sources/ui/host-file-analysis-packet.js` 仅作 legacy 协议账本，不作 UI 基准。
+- **Canvas 主题重绘**：`ChloraTheme` 不派发事件；新画布将 computed style 纳入绘制签名/缓存 key，不得假设自动重绘。`darkroom/sources/ui/host-file-analysis-packet.js` 为 CFGANLY1/schema2 二进制协议与背压账本，不作 UI 基准。
 
 ## C. 源码中不存在的模式
 
-无 toast、banner、通知、minimap、splitter/resizer、收藏夹、撤销历史面板与通用进度条（Monitor 导出进度仅一行 `role=status`，撤销/重做仅快捷键）。需用时走 [SKILL.md](../SKILL.md#3-找不到规则时的决策阶梯) 第 4–5 级，不宣称沿用现有组件。
+无全局 toast、banner、通知、minimap 与收藏夹（注：DarkRoom 模块内已引入 `.fg-repair-divider` 分割条、`.fg-repair-history` 分支历史树与 `.fg-export-progress` 导出进度条，普通 DraftRoom 节点仍无通用撤销历史面板）。需用时走 [SKILL.md](../SKILL.md#找不到明确规则时的五步决策阶梯) 第 4–5 级，不宣称沿用现有组件。

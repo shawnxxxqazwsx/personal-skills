@@ -1,59 +1,95 @@
-# 布局、材料、文字和主题
+# 布局、材料、文字、令牌与层级地基
 
-> 层级：L2 规则（冲突顺序见 [SKILL.md](../SKILL.md#1-文档分四层按层读取)）。所有尺寸均为逻辑 px；新增功能可按规则扩展，不随意重画已有控件。
+> 层级：L2 规则（冲突顺序见 [SKILL.md](../SKILL.md#1-文档四层结构与冲突裁决顺序)）。所有尺寸均为逻辑 px；新增功能按本规范扩展，不得随意重画已有控件或削弱已批准色板。
 
-## 工作面组织
+---
 
-主界面为 `host/web-shell/ui/host-surface.html`，由 `host/web-shell/HostShell.h` 启用、`host/web-shell/HostWebChrome.h` 解析资源。独立 `host-shell.*`、`host-browser.*` 仅作兼容路径，不与主路径混用。
+## 1. 工作面宏观组织
 
-| 结构 | 现行基准 |
-|---|---|
-| 顶栏 | 44px，连续底板与区域分隔，不加浮动卡片阴影 |
-| 插件栏 | 展开 `clamp(170px,18vw,280px)`，折叠 40px；进 Graph 初始折叠，回 Strip 恢复偏好 |
-| Strip 三段 | Routing `minmax(140px,28%)`；Inserts `minmax(0,1fr)`；Mixer `minmax(130px,35%)` |
-| 通道列距 | 默认 56（可选 48/56/64/80/96/112）；Inserts/Mixer 同轴；余白不触发 flex-grow |
-| 通用控件 | 高 24/20/18（`--ctl-h`/`-sm`/`-xs`）；横 pad 9；圆角 6；连续 plate 不叠卡片 |
-| 节点库 | 底部 drawer（NODES/PRESET → Routing/Modifier）；`Shift+Space` Node Lens |
-| Graph | 世界坐标与 screen chrome 分离；源码节点坐标通常 `/3` 进 CSS 坐标再经 camera transform |
+主界面为 `host/web-shell/ui/host-surface.html`，由 `host/web-shell/HostShell.h` 启用、`host/web-shell/HostWebChrome.h` 解析 16 个活跃模块 `ui/` 目录；独立 `host-shell.*`、`host-browser.*` 为历史遗留文件，不与主路径混用；`host/web-shell/ui-app/`（`CHLORA_BUILD_UI_APP=OFF`）为尚未接入主窗口的 SolidJS 实验壳（宏观排布细则见 [workspace-layouts.md](workspace-layouts.md)）。
 
-来源：`host/web-shell/ui/host-surface.css`、`host/web-shell/ui/host-surface.html`。端口数变化优先调整 owning layout 的内容 envelope，不留无用尾部空白；浮层须明确归属 graph-world 或 screen-fixed（后者须 clamp viewport），不得用布局换算覆盖已保存 geometry/topology。
+| 结构 | 现行源码基准 | 备注 / 漂移实证 |
+|---|---|---|
+| 顶栏 (`.topbar`) | 高 `44px`（`.app` 网格 `44px minmax(0,1fr)`），3 列布局，连续底板无阴影 | `HostLayout.h::kHeaderChromeH=42` 较 WebUI 小 2px |
+| 左侧插件/节点栏 (`#libraryRail`) | 展开 `clamp(170px,18vw,280px)`，折叠 `40px` | `HostLayout.h::kBrowserCollapsedW=18` 与 WebUI 40px 存在漂移；进 Graph 初始折叠 |
+| Strip 三栏 (`.body`) | `Routing` `minmax(140px,28%)` · `Inserts` `minmax(0,1fr)` · `Mixer` `minmax(130px,35%)` + 右侧 I/O Master `clamp(168px,11vw,224px)` | Graph 模式 (`body.surface-graph`) 改为两栏并隐藏 `.io-master` |
+| 通道列距 (`--console-col-w`) | 默认 `56px`（设置可选 `48/56/64/80/96/112`） | Inserts/Mixer 同轴；余白不触发 `flex-grow` |
+| 通用控件尺寸 | `--ctl-h: 24px` / `--ctl-h-sm: 20px` / `--ctl-h-xs: 18px`；横 pad `9px`；圆角 `6px` | 连续 plate 不叠卡片阴影 |
+| 节点库 (`#nodeBrowser`) & Quick Sidebar | `#nodeBrowser` 27px Tab + 218px/60% AoIP；右侧 `.chlora-quick-sidebar` `24px` 脊柱 + `clamp(284px,22vw,320px)` 抽屉 | `Shift+Space` 呼出 Node Lens；`P` 开关左栏、`N` 开关 Quick Sidebar |
+| Graph 世界与 Portal | `#graphWorld` 承载节点（源码坐标通常 `/3` 进 CSS）与相机变换；浮动编辑器挂载于 `#graphRouterWindows`（viewport 夹紧） | 不得用布局换算覆盖已保存 geometry/topology |
 
-## 角色色与批准色板
+---
 
-正式锁定「四层场景色域分工」：主界面暖纸（Light）/三暗色（Graphite/Slate/Carbon）+ Analyzer 零色偏灰 + DarkRoom 纯黑 + VST3（`CLR Router` / `CLR 3D Panner`）`0ms` 瞬切。
+## 2. CSS 令牌体系（785 个唯一变量分组）
 
-| Token / 角色 | Light | Graphite | Slate | Carbon |
+全仓 18 个 UI 目录 / 63 个活跃文件（29 CSS / 30 JS / 4 HTML）共声明 `3,240` 条自定义属性赋值，归并出 **`785` 个唯一 `--*` CSS 变量名**（按前缀域统计）：
+
+| 变量前缀域 | 唯一变量数 | 主要 Owner 与用途 |
+|---|---:|---|
+| `--graph-*` | 116 | `host-surface.css`, `host-dark-themes.css`, `host-stacked-canvas.css`：节点底板、Approved B 身份色、Wire/Pin 线缆、Band/Divider 几何 |
+| `--aoip-*` | 114 | `host-surface.css`, `host-dark-themes.css`, `host-aoip-topology.css`：HW/AVB/AES67/VBAN/WebRTC 五协议表面、边框与字符色阶 |
+| `--meris-*` | 46 | `meris/ui/host-meris.css`：5 步声学校准向导表面、曲线画布与步骤导轨 |
+| `--dark-*` | 38 | `host/web-shell/ui/host-dark-themes.css`：Graphite 暗色基础基底（`--dark-bg`/`--dark-panel`/`--dark-raised`/`--dark-well`/`--dark-text` 等） |
+| `--spectrogram-*` / `--nebula-*` / `--level-*` / `--analyzer-*` | 80 | `draftroom/analyzers/*/ui/*.css`：专用受限分析器画布、阈值线、Band-Pass 滑轨、Neutral 表面 |
+| `--qs-*` | 26 | `host/web-shell/ui/host-quick-sidebar.css`：右侧 Quick Sidebar 脊柱/抽屉/DarkRoom 覆盖色 |
+| `--repair-*` / `--dn-*` / `--fade-*` / `--fgp-*` / `--fs-*` / `--playback-*` | 73 | `darkroom/*/ui/*.css`：DarkRoom 纯黑深灰工作区、DeNoise/Fade OKLCH 节点卡片与 Playback 曲线 |
+| `--stack-*` / `--ir-*` / `--iri-*` / `--router-*` / `--align-*` | 87 | `draftroom/nodes/ui/*`, `ir-loader/ui/*`, `strip/ui/*`：Stack v2、IR Loader/Import、Router Matrix、Align 编辑器与控件 |
+| `--cfb-*` / `--cl-*` / `--ctl-*` / `--motion-*` / `--route-*` / `--meter-*` | 70+ | 公共控件高度、文件浏览器、独立 CLR Router/Panner、动效时长曲线、Strip Meter Taupe/Dark 渐变 |
+
+---
+
+## 3. 四层场景色域、4+2 主题与 Approved B 保护
+
+正式锁定**四层场景色域分工**：**主界面 4 套调色板（Paper Light / Graphite / Slate / Carbon）+ Analyzer 零色偏中性灰 + DarkRoom 深黑灰 + VST3（`CLR Router` / `CLR 3D Panner`）`0ms` 瞬切**。
+
+| Token / 角色 | Paper (Light) | Graphite (Dark) | Slate (Dark, CSS 已定义) | Carbon (Dark, CSS 已定义) |
 |---|---|---|---|---|
-| plate / bg | `#fff7e9` | `#1a1a1a` | 同 | 同 |
-| raised | `#f3e8d6` | `#3d3d3d` | 同 | 同 |
-| well | taupe 透明凹槽 | `#1d1d1d` | 同 | 同 |
-| ink | `#342a25` | `#c5bfb5` | `#c0ccd4` | `#bbc9c3` |
-| dim | `#79665a` | `#98938b` | `#98a1a8` | `#909b96` |
-| mute | `#a18d80` | `#7f7a73` | `#73808a` | `#6e7d76` |
-| accent / wine 映射 | `#7a2e3a` | `#c5bfb5` | `#6b89a4` | `#658c82` |
-| quiet accent | `#8e4f5c` | `#938e84` | `#50667c` | `#425f57` |
-| Solo | `#ffd078` | `#d4ae74` | `#d6b47b` | `#d2b37e` |
-| Mute | `#b34c3f` | `#d48985` | `#df918d` | `#d58b87` |
+| `plate` / `bg` | `#fff7e9` (`--plate-hi`) / `#f2e5d1` (`--plate`) | `#1a1a1a` (`--dark-bg`) | 同基底 + 冷灰蓝 AoIP/Matrix (`#1f242b` HW) | 同基底 + 深碳灰 AoIP/Matrix (`#1c1d1f` HW) |
+| `raised` / `well` | `#f3e8d6` / taupe 透明凹槽 | `#3d3d3d` / `#1d1d1d` | `#3d3d3d` / `#1d1d1d` | `#3d3d3d` / `#1d1d1d` |
+| `ink` / `dim` / `mute` | `#342a25` / `#79665a` / `#a18d80` | `#c5bfb5` / `#98938b` / `#7f7a73` | `#c0ccd4` / `#98a1a8` / `#73808a` | `#bbc9c3` / `#909b96` / `#6e7d76` |
+| `accent` / `quiet` | `#7a2e3a` (`--wine`) / `#8e4f5c` | `#c5bfb5` / `#938e84` | `#6b89a4` / `#50667c` | `#658c82` / `#425f57` |
+| `Solo` / `Mute` | `#ffd078` / `#b34c3f` | `#d4ae74` / `#d48985` | `#d6b47b` / `#df918d` | `#d2b37e` / `#d58b87` |
+| **现行源码运行态事实** | **启用（默认）** | **唯一启用暗色** | ⚠️ **运行时入口锁死**（见 [theme-inheritance.md](theme-inheritance.md)） | ⚠️ **运行时入口锁死**（见 [theme-inheritance.md](theme-inheritance.md)） |
 
-| 节点身份（Approved B） | Light | Graphite | 说明 |
-|---|---|---|---|
-| Snake | `#5b5b36` | `#484723` | Slate/Carbon 完整映射见 `host-dark-themes.css` |
-| Merge（internal sum） | `#634f6e` | `#493e5e` | 退役旧色（Snake `#6A6A3E`/Merge `#5A3E6A`/Fanout `#4A8080`）禁作基准 |
-| Fanout | `#2e6262` | `#204f43` | 新节点颜色批准后显式登记，不按序号随机取色 |
-| Router | `#6f5139` | `#593f24` | — |
-| Stack | `#3c5c75` | `#294860` | — |
-| Align（internal channel） | `#426147` | `#2d4e37` | — |
+- **Node 身份色权威基线（`clara-node-current-design-20261007-v1` & Approved B）**：
+  - Light 统一 OKLCH `L=46%, C=0.055`；Dark 统一 `oklch(39% 0.055 hue)`。
+  - **Snake** `#5b5b36` / `#484723` · **Merge (`isSum`)** `#634f6e` / `#493e5e` · **Fanout** `#2e6262` / `#204f43` · **Router** `#6f5139` / `#593f24` · **Stack** `#3c5c75` / `#294860` · **Align (`isChannel`)** `#426147` / `#2d4e37`。退役旧色（Snake `#6A6A3E` / Merge `#5A3E6A` / Fanout `#4A8080`）禁止回归。保留用户手动指定单节点色。
+- **Modifier 与独立隔离色域**：
+  - **LFO / IR Loader**：低色度 OKLCH 材料（LFO `hue=320`、IR `hue=15`；Light `.91 .024` / `.31 .012`，Dark `.355 .002` / `.87 .024`）。
+  - **Analyzer 家族（受限中性表面）**：Light `#e2dfd2` (`oklch(86% 0 0)`), Dark `#252525` (`:root #484848`)，零色偏不随主题酒红/冷蓝染色。
+  - **DarkRoom 独立深色域（现行实证）**：`.fg-repair` 与 `.chlora-quick-sidebar.is-darkroom` 强锁 `color-scheme: dark`，使用 **`#181a1d` Museum Deep Graphite**（`--repair-shell` / `--qs-surface: #181a1d`、`--repair-surface-l1: #202328`、主墨 `#d5d0c6`），并非纯 `#000000`。
+  - **File Browser (`#chloraFileBrowser`) 4+2 独立色板**：`irLoader` (`#fff7e9`/`#8e344d` vs `#242322`/`#ee9fb5`)、`audioSource` (`#eef0dc`/`#81522b` vs `#3d3d3d`/`#c5bfb5`)、`ir-import` (`#f1dbdc`/`#8e344d` vs `#3d3b3b`/`#ee9fb5`)。
+  - **Foundry（已归档）**：`host/web-shell/ui/host-foundry-themes.css` 明确标记 `ARCHIVED: DISABLED in product builds`，不纳入生产渲染。
 
-来源：`host/web-shell/ui/host-surface.css`、`host/web-shell/ui/host-dark-themes.css`、`draftroom/strip/ui/host-channel.css`。不要把 Light 的酒红强调误推为深色主题也必须显示酒红。
+![Light Paper 主题样本](../assets/samples/themes/theme-light.png)
+![Dark Graphite 主题样本](../assets/samples/themes/theme-graphite.png)
+![Dark Slate 主题令牌样本](../assets/samples/themes/theme-slate.png)
+![Dark Carbon 主题令牌样本](../assets/samples/themes/theme-carbon.png)
 
-Modifier 使用低色度 OKLCH 材料：LFO hue320、IR hue15（light surface `.91 .024` / ink `.31 .012`，dark surface `.355 .002` / ink `.87 .024`）。File Source header 暖棕、surface `#e2dfd2` / dark `#252525`；Monitor Bus header `#2e587a`，body 复用 file surface；Playback 为 neutral hue85。详见 `draftroom/nodes/ui/host-lfo.css`、`draftroom/ir-loader/ui/host-ir-loader.css`、`darkroom/workspace/ui/host-file-graph.css`、`darkroom/playback-monitor/ui/host-file-monitor.css`、`darkroom/playback-monitor/ui/host-file-playback.css`。
+---
 
-## 电平与增益视觉分工
+## 4. 电平表分工、12 套字体排版与四轨 `:focus-visible`
 
-Light console meter 使用不透明 taupe ramp：`#7e6b59 → #9a7d63 → #af9176 → #c3a789`（相对已填充盒，无 alpha 尾羽）。Dark Strip 后置覆盖为单色 `--dark-control`、轨道 `--dark-raised`（`host-dark-themes.css`），不按彩色 ramp 覆盖深色 Strip；Graph 专用 meter 保留各自角色映射。品牌强调不代替电平/故障；S/M 用文字、位置与完整状态块补足颜色；增益设定、信号量与 pending 确认三者不混用。
+- **电平与增益视觉分工**：Light Console Meter 用不透明 taupe 渐变 `#7e6b59 → #9a7d63 → #af9176 → #c3a789`；Dark Strip 由 `host-dark-themes.css` 覆盖为单色 `--dark-control`（轨道 `--dark-raised`）；Graph 专用表保持各自语义映射；S/M 用文字+位置+完整状态块表达，与信号量、pending 状态严格分离。
+- **12 套离线 OFL 字体族（`host-typography.js`）**：默认 Title 为 `Charm`（仅 400/700），Body 为 `original`（正文 Charm，detail 系统无衬线；可选 `Caveat`, `Kalam`, `Courgette`, `Merienda`, `Fraunces`, `Lora`, `Manrope`, `Space Grotesk`, `Barlow Condensed` [真实 600], `System UI`, `System Mono`）。字号阶梯：`micro 12 / caption 13 / ui 14 / body 15 / title 16 / brand 20`；数值启用 `font-variant-numeric: tabular-nums` 并保留单位。
+- **四轨 `:focus-visible` 分治体系（[webview-guardrails.md](webview-guardrails.md)）**：
+  1. **宿主成熟命令 / 列表 / S/M**：局部材料填色或 `2px` 内缘（`currentColor 55%`）+ `180ms ease`（禁用焦点下划线）。
+  2. **直接拖调数字字段**：本地 ink `12%` 填色 + `3px` 圆角（hover 不覆写）。
+  3. **Analyzer 家族**：统一 `1.5px` 外框线宽（不外溢至宿主组件）。
+  4. **DarkRoom / 独立表单 / 特殊 SVG**：保留各自语义焦点环（推子 cap 提亮、LFO 曲线、Router 网格）。
 
-## 字体、材料层级与最终 Cascade
+---
 
-默认 Title 为 Charm，Body 为 original（正文 Charm，detail 系统无衬线）；保留用户字体偏好不强行重置。字号阶梯：micro 12、caption/value 13、ui 14、body 15、title 16、brand 20。数字启用 `font-variant-numeric:tabular-nums` 且不省略单位。Charm 仅用 400/700；S/M 用 `--font-detail`（idle 600 / active 700）；Barlow 有真实 600 资产。来源：`host/web-shell/ui/host-typography.js`、`host-surface.css`。
+## 5. 全栈 `z-index` 层级总表（实测 285 处声明归纳）
 
-连续底板、局部控件凹槽、可抓取 thumb 与细分隔线构成材料层级。**以最终 computed cascade 为准**：现行 hover/selected diffuse elevation（`host-dark-themes.css`）和深色 Strip 单色 meter 均覆盖早期源码注释（如“never halo”），不得据旧注释删改现行效果。保留用户节点色，状态识别不只靠色相。全产品不存在统一全局 tooltip delay，不编造默认延迟常数。
+| 层级 (`z-index`) | 代表容器 / 选择器 | 所属域与源码 Owner |
+|---|---|---|
+| `100000` | `.surface-ink-reveal` | 启动揭幕蒙版 (`host-surface.css:279`) |
+| `20000` / `20001` / `20020` | `.ctx-menu, .ctx-dialog` / `.ctx-submenu` / `.meris-popover` | 全局上下文与二级菜单 (`host-surface.css:389,430`, `host-meris.css:4300`) |
+| `13000–13200` | `.meris-solver-card` (`13000`), `.meris-ctx-menu` (`13100`), `.meris-step2-sublayer` (`13150`), `.meris-cal-preview-popover` (`13200`) | Meris 模态内子层 (`host-meris.css`) |
+| `12000–12100` | `.graph-preset-editor` / `.graph-preset-magnified` / `.nebula-editor-overlay` / `.spectrogram-editor-overlay` / `.meris-backdrop` (`12000`); `.meris-modal` / `.ir-editor-overlay` (`12010`); `.ir-distance-overlay` / `.iri-fallback-dialog` (`12020`); `.iri-menu-surface`/`ctx`/`drag` (`12060–12080`); `.nebula-layout-overlay` (`12100`) | 全屏或模态编辑器覆盖层 (`host-surface.css`, `host-ir-loader.css`, `host-ir-distance.css`, `host-nebula.css`, `host-spectrogram.css`, `host-meris.css`) |
+| `10000–10020` | `.drag-ghost` (`10001`), `.chlora-io-name-hint` (`10020`), `.stack-fallback-menu` / `submenu` (`10000`/`10001`), `.aoip-fallback-menu` (`9999`), `.aoip-slice-popover` (`9998`) | 拖拽残影与组件内置浮层菜单 |
+| `9500–9740` | `.stack-editor` (`9500`, 聚焦 `9501`), `.fgp-editor` (`9500`), `.fg-repair` (`9600`, veil `9590–9610`), `.graph-add-palette.is-stack-mode` (`9650`), `#repairStorageMenu`/`Spectrum` (`9720–9730`), `.repair-denoise-inspector` / `.repair-fade-popover` (`9740`) | 工作室级浮动编辑器与 DarkRoom 全工作区 |
+| `1060` / `1000` | `.qs-picker-list` (`1060`), `.ctx-menu` legacy (`1000`), `.graph-lfo-wire-hint` (`1000`) | 下拉列表与映射提示 |
+| `100` / `90` / `80` / `48` / `46` / `40` | `#storageMenu` (`100`), `.graph-router-matrix` & `.graph-router-window-layer` (`90`), `.graph-add-palette` / `.router-matrix-expanded` / `.ir-routing-expanded` (`80`), `.graph-control-notice` (`48`), `.chlora-quick-sidebar` (`46`, DarkRoom `40`), `.instance-switcher` (`40`), `.topbar` (`10`) | 壳体常驻浮动门户与工具条 |
+| `0 – 20` (`-1` 背景) | `.graph-marquee` (`20`), `.graph-insert-hint` (`12`), `.graph-node.is-selected` (`4`), `.graph-node` (`2`), `.graph-world`/`.graph-canvas`/`.graph-wires` (`1`), `.graph-grid`/`.graph-group-frame` (`0`) | 画布世界内部图元栈 |

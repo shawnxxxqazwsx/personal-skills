@@ -1,68 +1,100 @@
-# 按语义找到规则与生产 Owner
+# 按语义找到规则与生产 Owner（`CU-*` 导航索引）
 
-> 层级：L2 索引（冲突顺序见 [SKILL.md](../SKILL.md#1-文档分四层按层读取)）。`CU-*` 仅作定位标签，精确常数以所链接 L2 规则为单一来源。
+> 层级：L2 索引（冲突权威顺序见 [SKILL.md](../SKILL.md#1-文档四层结构与冲突裁决顺序)）。`CU-*` 仅作定位标签，精确常数与行为以所链接的 L1/L2/L3 规范为单一来源。
 
-## 范围与成熟度
+---
 
-| 对象 | 范围 | 参考资格 |
-|---|---|---|
-| Strip、Graph、公共 chrome、Routing/Modifier、宿主插件外壳、Group / `Stack v2` / `Chloe Input` / Comment / Pin | 纳入 | 成熟参考基准（组合节点不简化为单卡） |
-| File Source、Monitor Bus、Source Playback | 纳入 | 成熟布局与参数 owner（非 Device I/O） |
-| Device I/O、Analyzer 家族（`Jelly`、Spectrogram、LFE Spectrum、Level Meter） | 专用受限表面 | 仅借公共 chrome 与 `1.5px` 焦点边；专用材料/16px 窄轨/画布/预览不外溢 |
-| 独立 CLR Router / CLR 3D Panner | 纳入 | 独立产品，入口见 [cl-router.md](cl-router.md)（不套 Graph Router） |
-| DarkRoom / Repair、第三方插件皮肤、旧 Clone I/O / 独立 shell/browser | 排除 / 兼容路径 | 第三方仅审宿主边框与开关；兼容路径不作新模板 |
+## 表面成熟度与参考资格矩阵
+
+| 表面 / 模块 | 参考资格 | 核心入口 | 约束说明 |
+|---|---|---|---|
+| **Host Chrome / Strip / DraftRoom Graph / `Stack v2` / `Chloe Input` / Group / Comment / Pin / File Source / Monitor Bus / Source Playback** | **成熟参考基准** | [catalog-host-shell.md](catalog-host-shell.md)、[catalog-draftroom-nodes.md](catalog-draftroom-nodes.md)、[workspace-layouts.md](workspace-layouts.md) | 组合节点与完整交互事务不得简化为单卡；复用完整 owner 与生命周期。 |
+| **Device I/O / Analyzer 家族（`Jelly`、Spectrogram、LFE Spectrum、Level Meter）** | **专用受限表面** | [catalog-bridge-aoip-meris.md](catalog-bridge-aoip-meris.md)、[catalog-draftroom-nodes.md](catalog-draftroom-nodes.md) | 仅可复用公共 chrome 与 `1.5px` 焦点边框；专用暗面材料、16px 窄轨、仪器画布与功能预览不反向推广至常规节点。 |
+| **DarkRoom / Repair（`#181a1d` 工作区、DeNoise、Fade）** | **独立隔离工作区** | [catalog-darkroom.md](catalog-darkroom.md) | 现行背景实测 `#181a1d`（Museum Deep Graphite，非历史注释所述纯黑），独占 `z-index: 9600` 空间与 `260ms/240ms/220ms` 遮罩转场，不作为 DraftRoom 默认样式。 |
+| **Meris 5 步校准 & Mic Input 多麦卡** | **独立多步骤扩展系统** | [catalog-bridge-aoip-meris.md](catalog-bridge-aoip-meris.md) | OKLCH `165°` 强调体系 + 三层中英文排版（无斜体），需规避 [current-audit.md](current-audit.md#16-meris-多麦声学测量与校准系统) 所列 Dark 模式头部覆写与焦点缺陷。 |
+| **独立 CLR Router / CLR 3D Panner** | **独立 VST3 插件产品** | [cl-router.md](cl-router.md) | 原生五层 CSS cascade、`0ms` 外观瞬切、不同推子律与 `"Follow Chlora"` 字体覆写，不混入 Graph Router。 |
+| **Zero-JUCE `HostFileBrowserBackend` + `host-file-browser`** | **现行生产文件选择器** | [native-file-pickers.md](native-file-pickers.md) | 已全面替换已删除的 JUCE `HostIrFileChooser*` / `HostIrBrowserMotion.h`，保留 320/220ms smoothstep 与 `ω=30/32` 解析弹簧。 |
+| **`host/web-shell/ui-app/`（SolidJS 1.9）** | **实验性下一代壳体** | [backend-frontend-architecture.md](backend-frontend-architecture.md)、[catalog-host-shell.md](catalog-host-shell.md) | 默认关闭（`CHLORA_BUILD_UI_APP=OFF`），仅作未来多栏壳体演进参考与 SolidJS 契约对照。 |
+| **第三方插件 UI / 遗留 Clone I/O & `host-shell.html` / `host-foundry-themes.css`** | **排除 / 归档不可用** | [current-audit.md](current-audit.md) | 第三方插件内部皮肤不受约束（仅管宿主壳框与旁通开关）；遗留禁用文件严禁作为新设计模板。 |
+
+---
+
+## CU-LAYOUT
+宏观视口骨架、分栏比例、响应式断点、DPI/UI 缩放与 Z-Index 分层栈。
+- **规则与入口**：[workspace-layouts.md](workspace-layouts.md)、[backend-frontend-architecture.md](backend-frontend-architecture.md)、[foundations.md](foundations.md)。
+- **关键实证**：生产 Topbar 实测 `.app` 首行 `44px`（`HostLayout.h` 仍记 `42px`）、Strip 三段纵向 `28% / 1fr / 35%`、Graph `#libraryRail` `40px ↔ clamp(170px,18vw,280px)`、`#nodeBrowser` `27px / 218px / 60%`、Quick Sidebar `24px + clamp(284px,22vw,320px)`、Z-Index `2`（画布层）→ `100000`（表面墨幕）。
 
 ## CU-NODE
-新节点、布局、分区、端口、Group/Stack 或选中反馈。默认扩展已有身份，确需新身份须记录差异与颜色批准。
-- **规则与入口**：[components.md](components.md) 节点/端口章、[foundations.md](foundations.md) 布局章；源码 `host/web-shell/ui/host-surface.html`（节点 renderer、`graphAddDropEngineXY`）、`draftroom/strip/ui/host-channel.js`（`ChloraChannelUI`），其余见 [source-map.md](source-map.md)。
-- **状态与验证**：核对 empty/ready/hover/focus/selected/bypass/disabled/pending/error、多通道、附着 Snake、Graph/UI zoom 与窗口边缘；路由/几何变更按持久化合同验证完整端点与几何。
+新节点卡、布局分区、端口、Group/Stack、All Graphs 带或选中反馈。默认扩展已有身份，确需新身份须记录差异与颜色批准。
+- **规则与入口**：[components.md](components.md)、[foundations.md](foundations.md)、[catalog-draftroom-nodes.md](catalog-draftroom-nodes.md)、[design-recipes.md](design-recipes.md#recipe-node)；源码定位查 [source-map.md](source-map.md)。
+- **状态与验证**：核对 empty/ready/hover/focus/selected/bypass/disabled/pending/error、多通道、附着 Snake、Graph/UI zoom 与持久化拓扑/几何；注意 `Host` 中 `Level Meter` / `Spectrogram` 等非插件节点不得触发 `"Open editor"`（`DRN-01`/`DRN-02`）。
 
 ## CU-COLOR
-布局材料、文字、节点身份色与状态色。先判语义角色再选批准 token。
-- **规则与入口**：[foundations.md](foundations.md) 角色色与电平章、[theme-inheritance.md](theme-inheritance.md)、[strip-roles.md](strip-roles.md)、[components.md](components.md) preview 表。源码 `host/web-shell/ui/host-surface.css`、`host/web-shell/ui/host-dark-themes.css`、`draftroom/strip/ui/host-strip-patch.css`、`host/web-shell/ui/host-theme.js`、`host/web-shell/ui/host-typography.js`。
-- **关键约束**：四层场景色域分工（暖纸/三暗色 + Analyzer 零色偏灰 + DarkRoom 纯黑 + VST3 `0ms` 瞬切）；保留 Approved B 与用户节点色（[COLOR-USER-API-01](current-audit.md#color-user-api-01) 仅底层/MCP 保护，不暴露右键调色盘；`Jelly` 5-stop 相位色为功能色阶）。验证沿元素及祖先查最终 computed style；preview 回归 `tests/host_node_library_preview_webkit_verify.mjs`。
+四色域分工、Approved B 色板、节点身份色、语义状态色与字体角色。
+- **规则与入口**：[foundations.md](foundations.md)、[theme-inheritance.md](theme-inheritance.md)、[strip-roles.md](strip-roles.md)、[brand-logo-palettes.md](brand-logo-palettes.md) 与商标色卡图鉴（`assets/atlas/brand-logo-swatches.html`，仅本地图鉴快照提供）。
+- **关键约束**：四层色域隔离（Warm Paper/三暗色 + Analyzer 零色偏灰 + DarkRoom `#181a1d` + VST3 `0ms` 瞬切）；保留 Approved B、`clara-node-current-design-20261007-v1` 与 `COLOR-USER-API-01`（不暴露 WebUI 右键调色盘）。核实 `Slate` 与 `Carbon` 当前运行时入口锁死现状（`HST-02`）及 DarkRoom 混用 hex 现状（`DKR-05`）。
 
 ## CU-ACTION
 普通瞬时命令与持续状态控件（Browser Scan 为命令参考；成熟 S/M 为状态参考）。
-- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)。正向标记 `data-ui-action="momentary"`，Graph 归 `#graphStage`；排除状态控件（`aria-pressed/checked/selected`、S/M/Ø、Play/Pause、slider/handles）。
-- **状态与验证**：命令按压 180ms 内凹无位移；成熟 S/M 亮灭 180ms，实际状态与命令即时。回归：`tests/host_material_feedback_motion_webkit_verify.mjs`、`tests/host_channel_button_history_webkit_verify.mjs`。
+- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)、[design-recipes.md](design-recipes.md#recipe-boolean)。正向标记 `data-ui-action="momentary"`，排除 `aria-pressed/checked/selected`、S/M/Ø、Play/Pause 与 slider/handles。
+- **验证**：命令按压 `180ms` 内凹无位移；S/M 亮灭 `180ms`；规避 `UIA-01`（分段目标按钮误直触部署）与 `MRS-07`（文本符号替代 SVG）。
 
 ## CU-SWITCH
-Host 真实 Checkbox（含 `role=switch`）或 Matrix 选通格。
-- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)、[六状态四主题图鉴](../assets/atlas/checkbox-refine.html)。源码 `host/web-shell/ui/host-surface.html` 的 `switchPaintValue`、`ChloraCheckboxUI.sync()`、`graphRouterCrosspointPaint`。
-- **状态与验证**：native `checked` 为唯一值源，白内方仅表 checked、按住仅改底板（250ms 真实时钟 smoothstep，无 mixed）。回归：`tests/host_checkbox_theme_webkit_verify.mjs`。
+Host 真实 Checkbox（含 `role="switch"`）、分段滑块或 Matrix 选通格。
+- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)、六状态四主题图鉴（`assets/atlas/checkbox-refine.html`，仅本地图鉴快照提供）；源码 `host-surface.html` 的 `switchPaintValue`、`ChloraCheckboxUI.sync()`、`graphRouterCrosspointPaint`。
+- **关键约束**：native `checked` 为唯一值源（250ms 墙钟 smoothstep）；校验 Checkbox 焦点环不得与选中底色相同（防 `MRS-03` 隐身）。
 
 ## CU-NUMBER
-直接拖调数字、推子、只点击输入与数值表单（不因视觉统一新增 scrub）。
-- **规则与入口**：[numeric-fields.md](numeric-fields.md)、[numeric-validation.md](numeric-validation.md)、[components.md](components.md)。共享材料位于 `host/web-shell/ui/host-dark-themes.css` 明确 scrub 属性选择器；Strip 通道数量 `#insertChannels/#outputChannels` 见 [shared-controls.md](shared-controls.md#channel-settings)。
-- **状态与验证**：Align/Graph 材料 7%/12%/16% + 居中（IR Time 收框保右锚）；连续拖拽 `Escape` 回滚；`STRIP-EDIT-EXCEPTION-01` + `#mixerGrid .channel-well` `role="slider"`；静态框真负号 `U+2212` `−`；非法键入恢复完整原值。回归：`tests/host_source_monitor_fader_style_verify.mjs`、`tests/host_ir_distance_interaction_webkit_verify.mjs`。
+直接拖调数字、推子、只点击输入与数值表单（禁止因视觉统一强加 scrub）。
+- **规则与入口**：[numeric-fields.md](numeric-fields.md)、[numeric-validation.md](numeric-validation.md)、[design-recipes.md](design-recipes.md#recipe-number)、[shared-controls.md](shared-controls.md#channel-settings)。
+- **状态与验证**：Align/Graph `7%/12%/16%` 材料、`STRIP-EDIT-EXCEPTION-01`、连续拖拽 `Escape` 回滚、非法恢复原值、静态负号 `U+2212`；注意 `host-stack.js` `-100 dB` 键盘/ARIA 截断教训（`DRN-03`）与 `ui-app` `:root *` 覆盖 `ns-resize` 光标教训（`UIA-02`）。
 
 ## CU-ICON
-preview07 抽象功能图解与操作符号（互不混用）。
-- **规则与入口**：[components.md](components.md)；源码 `host/web-shell/ui/host-surface.{html,css}`（`.graph-snake-wrap-icon`、`.chlora-window-close`）、冻结基准 `tests/fixtures/host_node_preview_v7.json`。
-- **判定与验证**：先写一句话功能关系，再以三层语法绘制；SVG decorative 不截 pointer/Tab；删除/清除 × 非窗口关闭。回归：`tests/host_node_library_preview_webkit_verify.mjs`。
+`preview07` 抽象功能图解与操作图标（互不混用）。
+- **规则与入口**：[components.md](components.md)、[design-recipes.md](design-recipes.md#recipe-preview)；冻结基准 `tests/fixtures/host_node_preview_v7.json`。
+- **判定**：先写功能关系句再按三层语法绘制；SVG decorative 禁截指针/Tab；关闭按钮统一用 Reference SVG（不用文本 `×`，`LIBANA-SRC-01`）；transport/粉噪键用矢量 SVG 禁 Unicode 字符（`MRS-07`）。
 
 ## CU-WINDOW
-内联展开、Graph 路由窗、小参数窗、大波形窗、菜单与原生 Browser。
-- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)、[design-recipes.md](design-recipes.md#recipe-window)、[preset-workflows.md](preset-workflows.md)、[native-file-pickers.md](native-file-pickers.md)。生产入口：`draftroom/ir-loader/ui/host-ir-distance.js`（`ChloraIrDistanceUI` + `[data-ir-distance-open]`）、`draftroom/ir-loader/ui/host-ir-loader.js`（`ChloraIrLoaderUI.openEditor`）、`darkroom/playback-monitor/ui/host-file-playback.js`（`ChloraSourcePlaybackUI.open`）。
-- **状态与验证**：fresh-open 完整范围、回读/resize 保留手动缩放、关闭 Reference SVG、长内容分页/滚动。回归：`tests/host_router_window_portal_webkit_verify.mjs`、`tests/host_router_window_motion_webkit_verify.mjs`。
+内联展开、Graph 路由浮窗、小参数窗、大波形窗、原生文件浏览器与公共弹窗。
+- **规则与入口**：[design-recipes.md](design-recipes.md#recipe-window)、[native-file-pickers.md](native-file-pickers.md)、[preset-workflows.md](preset-workflows.md)、[motion.md](motion.md)。
+- **关键约束**：区分 Stage portal（`#graphRouterWindows`）、Screen-fixed（Distance `840px` / Fade `360px` / DeNoise `920×680`）、大波形浮窗（IR / Source Playback `1800×1240`）与 `#chloraFileBrowser`（`640×440..1600×1040` / Import IR `960×600`）；新开保完整范围、resize 保手动缩放、关闭执行 `inert` 与焦点归还。
 
 ## CU-MOTION
-材料、按钮、开关、窗口、库栏、弹簧、线缆、meter 与连续手势（完整参数查 [motion.md](motion.md)）。
-- **入口与路由**：[graph-routing-objects.md](graph-routing-objects.md) 区分 Pin 即时坐标与线缆收敛；`--motion-material` / `--motion-theme-material` 仅管各自职责，不覆写 owner 完整 transition。
-- **验证**：覆盖进退、途中反向、快速重复、normal/reduced、hidden/移除、延迟/过期 ACK 与真实 Worker 路径。
+全仓抽屉、节点、弹簧、线缆、流光与电平物理时序模型。
+- **规则与入口**：[motion.md](motion.md)（完整覆盖 Plugin Line Graph WAAPI vs Strip RAF 500ms、Node Bar 160–500ms 比例缩时、Quick Sidebar 500/320ms、DarkRoom 260/240/220ms 遮罩、All Graphs 240/160/260ms + `τ=65ms`、AoIP FLIP 260ms + 18/90ms stagger、Strip 选区解析弹簧 `ω=30/32`）。
+- **关键约束**：命令与参数即时，装饰动效不延迟操作；全部过渡必须纳入 `@media (prefers-reduced-motion: reduce)`；禁用 `transition: all`。
 
 ## CU-WEB
-focus、表单、菜单、键盘、文字选择、WebView 禁用项与公共控件。
-- **规则与入口**：[webview-guardrails.md](webview-guardrails.md)、[shared-controls.md](shared-controls.md)。锁定四轨 `:focus-visible` 分治（成熟材料内缘 180ms / 拖调数值 12% 3px / Analyzer 1.5px 外框 / DarkRoom 与独立表单自绘焦点环）；原生选择器已继承用户 Title/Body 字体；`CLR Router` 与 `CLR 3D Panner` 对称支持 `"Follow Chlora"` 字体覆写。
-- **验证**：真实 Tab/Shift+Tab、Space/Enter/Escape、blur 与菜单焦点归还；回归 `tests/host_keyboard_focus_no_underline_webkit_verify.mjs`。
+WebView 护栏、四轨 `:focus-visible`、键盘导航、右键菜单阻止与双 WebUI 桥接约束。
+- **规则与入口**：[webview-guardrails.md](webview-guardrails.md)、[shared-controls.md](shared-controls.md)、[backend-frontend-architecture.md](backend-frontend-architecture.md)。
+- **关键约束**：全局禁用浏览器原生 outline、选区、右键菜单与 `cursor: pointer` 闪烁（清理 `MRS-06` 32 处违规）；严守四轨 `:focus-visible` 不混用（避免 `UIA-03` DarkRoom 焦点撕裂、`MRS-04/05` 吞焦点/缺焦点）。
+
+## CU-MENU
+上下文右键菜单、品牌菜单、原生 macOS 菜单栏与 Popover 菜单树。
+- **规则与入口**：[design-recipes.md](design-recipes.md#recipe-button-menu)、[catalog-host-shell.md](catalog-host-shell.md)、[catalog-draftroom-nodes.md](catalog-draftroom-nodes.md)、[catalog-darkroom.md](catalog-darkroom.md)、[catalog-bridge-aoip-meris.md](catalog-bridge-aoip-meris.md)。
+- **关键约束**：普通 `.ctx-menu`/`.ctx-submenu` `140ms` 纯 `opacity`（禁止加 `transform` 以免破坏 `fixed` 子菜单定位）；Brand 菜单 `220ms` Y−4；对齐 WebUI 与 `NativeGraphContextMenu` 能力差距（`DRS-05`），避免节点菜单漏项（`DRN-05`）与无效 `"Open editor"`（`DRN-01`）。
 
 ## CU-PLOT
-波形、曲线、时间轴、标尺、可拖 handle、播放头与 canvas/SVG 生命周期。先用 [CU-WINDOW](#cu-window) 选容器。
-- **规则与入口**：[components.md](components.md)、[motion.md](motion.md)、[surface-patterns.md](surface-patterns.md#cu-plot-patterns)（SP-20…SP-33）。生产入口：`ChloraSourcePlaybackUI`（`ChloraSourceWaveModel`）、`host-ir-loader.js`（SVG）、`host-lfo.js`、`host-ir-distance.js`（legacy `ChloraFilePlaybackUI` 与 Analyzer 不作基准）。
-- **要点**：backing store dpr≤2、rAF 合并+绘制签名、handle 命中大于视觉线宽且具 `role=slider`、pointercancel 回滚、切主题确认重绘、resize 核对可见绘图与 handle 坐标。
+频谱图、波形、曲线、瀑布图、时间轴、可拖 Handle 与原生 Metal/WebGPU 叠加。
+- **规则与入口**：[components.md](components.md)、[surface-patterns.md](surface-patterns.md#cu-plot-patterns)、`meris/ui/meris-plot-engine.js`、`host/web-shell/ui/host-inline-plots.js`、`draftroom/analyzers/common/ui/chlora-analyzer-gpu-hub.js`（详见 [source-map.md](source-map.md)）。
+- **要点**：WebKit Canvas2D 背板宽/高硬上限 `4096 px`；Spectrogram 禁 `shadowBlur` 并用两级离屏缓存；原生 Metal `ChloraInlinePlots` 手势期 `suspend()`、释放延迟 `3` 帧、手势后冷却 `650ms`。
+
+## CU-DARKROOM
+DarkRoom 工作区（`#181a1d`）、FileGraph 2:1 下半区、Sources/Playback/Monitor 与频谱修复工作区（DeNoise/Fade 暂不纳入参考基线）。
+- **规则与入口**：[catalog-darkroom.md](catalog-darkroom.md)、[workspace-layouts.md](workspace-layouts.md)、[motion.md](motion.md)。
+- **采样参考**：`../assets/samples/darkroom/darkroom-overview.png`、`darkroom-filegraph-workspace.png`、`darkroom-display-sidebar.png`、`darkroom-playback-monitor.png`、`darkroom-monitor-settings-modal.png`、`darkroom-repair-history-and-export.png`、`darkroom-node-menu.png`。
+
+## CU-MERIS
+Meris 5 步校准弹窗（`min(1464,100%)×min(848,100%)`）、24 步双语向导、Advanced Popover 与 `Mic Input` 多麦节点卡。
+- **规则与入口**：[catalog-bridge-aoip-meris.md](catalog-bridge-aoip-meris.md)、[workspace-layouts.md](workspace-layouts.md)、[foundations.md](foundations.md) 中文三层字体栈（禁止假斜体）。
+- **采样参考**：`../assets/samples/meris/meris-step1-setup.png` 至 `meris-step5-deploy.png`、`meris-advanced-popover.png`。
+
+## CU-AOIP
+5 协议 AoIP（HW/AVB/AES67/NMOS/VBAN/WebRTC）节点、Clock/Streams 拓扑与 WebRTC Listener。
+- **规则与入口**：[catalog-bridge-aoip-meris.md](catalog-bridge-aoip-meris.md)、[catalog-host-shell.md](catalog-host-shell.md)（Quick Sidebar 5 Tab）、[graph-routing-objects.md](graph-routing-objects.md)。
+- **采样参考**：`../assets/samples/draftroom-graph/aoip-topology-drawer.png`、`../assets/samples/network-audio/aoip-node-cards.png`、`webrtc-listener.png`、`../assets/samples/audio-bridge/device-io-card-and-submenu.png`。
 
 ## CU-CHROME
-浮层、拖放、快捷键、框选/缩放、滚动条、空状态、载入/失败/重试、破坏性确认、小表单与尺寸档。
-- **规则与入口**：[foundations.md](foundations.md)、[webview-guardrails.md](webview-guardrails.md)、[shared-controls.md](shared-controls.md)、[surface-patterns.md](surface-patterns.md#cu-chrome-patterns)（SP-01…SP-15）。源码 `host/web-shell/ui/host-surface.html`、`host/web-shell/ui/host-storage.js`。
-- **判定**：新快捷键走 SP-03、跨异步手势走 SP-02、破坏性操作弹层内确认禁 `confirm()`、空状态用 dim caption。无 toast/进度条/splitter 组件，全局 `cursor:default !important` 下不靠光标表达状态。
+浮层、跨区拖放、全局快捷键、框选/缩放、滚动条、空/错/破坏性确认与小表单。
+- **规则与入口**：[foundations.md](foundations.md)、[webview-guardrails.md](webview-guardrails.md)、[shared-controls.md](shared-controls.md)、[surface-patterns.md](surface-patterns.md#cu-chrome-patterns)。
+- **判定**：破坏性操作采用内联确认（如 `.meris-cal-confirm-overlay`、`#storageConfirmation`、DarkRoom Replace 覆盖确认），禁止调用 `window.confirm()` / `prompt()`。

@@ -1,6 +1,6 @@
 # 数值字段：直接拖调的统一反馈
 
-> 层级：L2 规则（冲突顺序见 [SKILL.md](../SKILL.md#1-文档分四层按层读取)）。本规则仅统一**既有可直接拖动数字字段**的视觉反馈与居中契约，不给推子、旋钮、只读值或只点击输入字段新增 scrub，不改变各 owner 的范围、步长、方向或事务。非法键入恢复编辑前完整原值见 [numeric-validation.md](numeric-validation.md)。
+> 层级：L2 规则（冲突顺序见 [SKILL.md](../SKILL.md#1-文档四层结构与冲突裁决顺序)）。本规则仅统一**既有可直接拖动数字字段**的视觉反馈与居中契约，不给推子、旋钮、只读值或只点击输入字段新增 scrub，不改变各 owner 的范围、步长、方向或事务。非法键入恢复编辑前完整原值见 [numeric-validation.md](numeric-validation.md)。
 
 ## 材料与交互规则
 
@@ -38,5 +38,6 @@
 | LFO Remote | `.graph-lfo-wire-hint .graph-lfo-range input`（min/max） |
 | IR 扩展编辑器 | `.ir-editor input[data-ir-direct-value]`（gain/time/fade 等） |
 | IR Distance | `.ir-distance-dialog input[data-ir-distance-depth]`（depth） |
+| Nebula Speaker Angles | `.nebula-angles-editor input`（`76×28px` 透明底、右对齐 `tabular-nums`、hover 浅底+抬升阴影、focus 零原生黑框；`freshFocus` 全选即覆写、`ArrowUp/Down` + `Shift` 0.1 步进与纵向拖拽微调，对齐 `cl-panner-object.js`） |
 
-**严格排除**：禁止用 `.graph-sum-gain` 或全局 `input` 批量匹配（Device 复用 class 但无 scrub）。LFO sync rate（菜单）、depth caption（旋钮）、Strip/File Source/Monitor 点击编辑值、IR 导入、DarkRoom、普通表单及 Device/Analyzer 均不自动接入。保留各 owner 非材料时序（IR color 120ms / row lift 140ms、Distance color/opacity 120ms）与 Remote 非法范围语义波浪线。参考对照：[Merge 居中与动效](../assets/atlas/merge-reference.html)、[居中逐项对照](../assets/atlas/numeric-center.html)。
+**严格排除**：禁止用 `.graph-sum-gain` 或全局 `input` 批量匹配（Device 复用 class 但无 scrub）。LFO sync rate（菜单）、depth caption（旋钮）、Strip/File Source/Monitor 点击编辑值、IR 导入、DarkRoom、普通表单及 Device/Analyzer 均不自动接入。保留各 owner 非材料时序（IR color 120ms / row lift 140ms、Distance color/opacity 120ms）与 Remote 非法范围语义波浪线。参考对照：`assets/atlas/merge-reference.html`、`assets/atlas/numeric-center.html`（仅本地图鉴快照提供）。

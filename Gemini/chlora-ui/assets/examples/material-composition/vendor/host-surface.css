@@ -5728,7 +5728,7 @@ button.settings-brand, .reference-header h2, .reference-body h3,
 :root[data-theme="dark"] .insert-retiring-chip { background: var(--dark-raised); }
 :root[data-theme="dark"] .insert-retiring-chip.selected { background: var(--dark-selected); }
 
-/* Clara interaction feedback stays in the surface; the pointer stays an arrow. */
+/* Chlora interaction feedback stays in the surface; the pointer stays an arrow. */
 :root, :root *, :root *::before, :root *::after { cursor:default !important; }
 
 /* Router Advanced keeps one input's complete destination bank in view. */

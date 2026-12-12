@@ -1,6 +1,6 @@
 # 审查口径与组合页验证要点
 
-> 层级：L3 方法（冲突顺序见 [SKILL.md](../SKILL.md#1-文档分四层按层读取)）。仅在盘点、对比审查或回溯交互失败时使用；普通局部修改直接按 [design-recipes.md](design-recipes.md) 最小验证。
+> 层级：L3 方法（冲突顺序见 [SKILL.md](../SKILL.md#1-文档四层结构与冲突裁决顺序)）。仅在盘点、对比审查或回溯交互失败时使用；普通局部修改直接按 [design-recipes.md](design-recipes.md) 最小验证。
 
 ## 五条核心比较口径
 

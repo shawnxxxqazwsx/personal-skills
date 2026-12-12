@@ -1,0 +1,452 @@
+/* Eight hues at 45 degree steps, the same positions as the Spectrogram.
+   Each stop keeps its own lightness and chroma. Stops sit on the log
+   axis, 20 Hz to 22.05 kHz. Canvas and the cloud blend adjacent stops
+   in encoded sRGB, not OKLCH. Frequency hue stays independent of Phase
+   and Node roles. */
+.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-editor-overlay {
+  --nebula-default-surface:#484848; --nebula-default-ink:#d9d9d9; --nebula-default-dim:#b6b6b6;
+  --nebula-surface:var(--graph-node-surface,var(--nebula-default-surface));
+  --nebula-ink:var(--graph-node-ink,var(--nebula-default-ink));
+  --nebula-dim:var(--graph-node-dim,var(--nebula-default-dim));
+  --nebula-grid:color-mix(in srgb,var(--nebula-ink) 18%,var(--nebula-surface));
+  --nebula-outline-core:#f3eedf; --nebula-outline-casing:#292622;
+  --nebula-outline-fill:#ede6d4; --nebula-outline-fill-alpha:.065;
+  --nebula-border:color-mix(in srgb,var(--nebula-ink) 48%,var(--nebula-surface));
+  --nebula-band-sub:#f8b2c6; --nebula-band-bass:#f6b699;
+  --nebula-band-low-mid:#e7c04a; --nebula-band-mid:#99d476;
+  --nebula-band-presence:#2edcc3; --nebula-band-high:#7ed1f1;
+  --nebula-band-air:#b3c5fa; --nebula-band-ultra:#dfbaf0;
+}
+:root[data-theme="dark"] :is(.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-editor-overlay) {
+  --nebula-default-surface:#252525; --nebula-default-ink:#c9c9c9; --nebula-default-dim:#a5a5a5;
+}
+:root[data-theme="light"] :is(.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-editor-overlay) {
+  --nebula-default-surface:#e2dfd2; --nebula-default-ink:var(--ink); --nebula-default-dim:#68574c; --nebula-grid:#b8beab;
+  --nebula-border:color-mix(in srgb,var(--nebula-ink) 56%,var(--nebula-surface));
+  --nebula-band-sub:#d16e8f; --nebula-band-bass:#d2764a;
+  --nebula-band-low-mid:#b18e16; --nebula-band-mid:#6ea34e;
+  --nebula-band-presence:#21a895; --nebula-band-high:#1fa0c8;
+  --nebula-band-air:#768eda; --nebula-band-ultra:#af78c8;
+  --nebula-outline-core:#fff9e7; --nebula-outline-casing:#575446;
+  --nebula-outline-fill:#425d52; --nebula-outline-fill-alpha:.10;
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-nebula {
+  --graph-node-surface:var(--nebula-default-surface); --graph-node-surface-raised:var(--nebula-default-surface);
+  --graph-node-ink:var(--nebula-default-ink); --graph-node-dim:var(--nebula-default-dim); --graph-node-label-color:var(--nebula-default-surface);
+  background:var(--nebula-surface); color:var(--nebula-ink); border:0; box-shadow:none;
+}
+.graph-node.is-nebula { min-width:400px; min-height:280px; contain:layout style; }
+:root[data-theme] .graph-node.graph-builtin-node.is-nebula[data-viewport-composited="true"],
+.graph-node.is-nebula[data-viewport-composited="true"] { background:transparent; }
+:root[data-theme] .graph-node.graph-builtin-node.is-nebula .graph-node-label {
+  height:36px; display:flex; align-items:center; gap:6px; padding:0 12px; background:var(--nebula-surface); color:var(--nebula-ink);
+}
+.graph-node.is-nebula .graph-node-label strong { flex:1; min-width:0; font-size:var(--graph-node-title-size); line-height:1.25; }
+.graph-node.is-analyzer .graph-node-label > strong[data-graph-node-title] { font-size:var(--graph-node-title-size); line-height:1.25; }
+.nebula-node-header-controls { position:relative; z-index:8; display:inline-flex; align-items:center; gap:6px; flex:none; margin-left:auto; min-width:0; }
+.graph-node.is-nebula .nebula-native-expand { color:inherit; }
+.graph-node.is-nebula .nebula-native-expand[hidden] { display:none; }
+.graph-node.is-nebula .nebula-native-expand:is(:hover,:focus-visible) { color:inherit; opacity:1; }
+.graph-node.is-nebula .nebula-native-expand:focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:2px; }
+/* Unified Chlora button system across header, Detail captions, and bottom controls. */
+.nebula-detail-toggle,.nebula-format-button,.nebula-angles-button,.nebula-solo,.nebula-bp-toggle {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  height:22px; min-height:22px; padding:0 7px; border:1px solid var(--nebula-border); border-radius:3px;
+  background:transparent; color:var(--nebula-ink);
+  font:var(--fw-medium,500) calc(11px * var(--nebula-detail-scale,1))/1.2 var(--font-detail,sans-serif);
+  cursor:pointer; white-space:nowrap;
+  transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease;
+}
+.nebula-detail-toggle,.nebula-bp-toggle { font-size:11px; }
+.nebula-bp-toggle { flex:none; min-width:28px; padding:0 6px; color:var(--nebula-dim); }
+.nebula-format-button { max-width:180px; overflow:hidden; text-overflow:ellipsis; justify-content:flex-start; }
+.nebula-solo { color:var(--nebula-dim); }
+:is(.nebula-detail-toggle,.nebula-format-button,.nebula-angles-button,.nebula-solo,.nebula-bp-toggle):hover:not(:disabled):not([aria-pressed="true"]) {
+  background:color-mix(in srgb,var(--nebula-ink) 10%,var(--nebula-surface)); color:var(--nebula-ink);
+}
+:is(.nebula-detail-toggle,.nebula-solo,.nebula-bp-toggle)[aria-pressed="true"] {
+  background:var(--nebula-ink); color:var(--nebula-surface); border-color:var(--nebula-ink);
+}
+:is(.nebula-detail-toggle,.nebula-format-button,.nebula-angles-button,.nebula-solo,.nebula-bp-toggle):disabled { opacity:.45; cursor:default; }
+:is(.nebula-detail-toggle,.nebula-format-button,.nebula-angles-button,.nebula-solo,.nebula-bp-toggle):focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:2px; text-decoration:none; }
+.nebula-node-header-controls .nebula-details-toggle { font-size:11px; gap:4px; }
+.nebula-node-header-controls .nebula-choice-control button { height:20px; min-height:20px; padding:0 7px; font-size:11px; }
+.graph-node.is-nebula .graph-resize { width:calc(24px * var(--graph-view-inverse-scale,1)); height:calc(24px * var(--graph-view-inverse-scale,1)); touch-action:none; }
+.graph-node.is-nebula .graph-resize.nw { left:calc(-12px * var(--graph-view-inverse-scale,1)); top:calc(-12px * var(--graph-view-inverse-scale,1)); }
+.graph-node.is-nebula .graph-resize.ne { right:calc(-12px * var(--graph-view-inverse-scale,1)); top:calc(-12px * var(--graph-view-inverse-scale,1)); }
+.graph-node.is-nebula .graph-resize.sw { left:calc(-12px * var(--graph-view-inverse-scale,1)); bottom:calc(-12px * var(--graph-view-inverse-scale,1)); }
+.graph-node.is-nebula .graph-resize.se { right:calc(-12px * var(--graph-view-inverse-scale,1)); bottom:calc(-12px * var(--graph-view-inverse-scale,1)); }
+.graph-nebula {
+  position:absolute; inset:38px 6px 6px;
+  display:grid; grid-template-rows:minmax(0,1fr) auto auto auto auto; gap:3px; min-width:0; min-height:0;
+  font:var(--fw-medium,500) calc(12px * var(--nebula-detail-scale,1))/1.2 var(--font-detail,sans-serif); color:var(--nebula-ink); font-variant-numeric:tabular-nums;
+}
+@keyframes nebula-view-enter { from { opacity:0; transform:scale(1.012); } to { opacity:1; transform:scale(1); } }
+@keyframes nebula-view-exit { from { opacity:1; transform:scale(1); } to { opacity:0; transform:scale(.988); } }
+.nebula-plots.is-entering,.nebula-analysis.is-entering { transform-origin:center center; animation:nebula-view-enter 520ms cubic-bezier(.16,1,.3,1) both; }
+.nebula-view-transition-ghost { position:absolute; left:0; top:0; pointer-events:none; z-index:3; display:block; transform-origin:center center; animation:nebula-view-exit 480ms cubic-bezier(.16,1,.3,1) both; }
+.nebula-plots { grid-row:1; grid-column:1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px; min-height:0; min-width:0; }
+.nebula-plots[hidden],.nebula-analysis[hidden],.nebula-details-toggle[hidden],.nebula-header-links[hidden] { display:none; }
+.nebula-projection { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:0; margin:0; overflow:hidden; }
+.nebula-gl-stage,.nebula-gl-stage-host { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; display:block; transform:translateZ(0); backface-visibility:hidden; }
+.nebula-projection figcaption { display:flex; justify-content:space-between; align-self:stretch; padding:0 4px; font-size:calc(12px * var(--nebula-detail-scale,1)); }
+.nebula-projection figcaption span { color:var(--nebula-dim); }
+/* Both backing canvases occupy squares, even in a wide, short Graph node.
+   OffscreenCanvas surfaces stay stably promoted without toggling layer hints
+   during #graphWorld pan/zoom motion. */
+.nebula-projection canvas { display:block; width:100%; height:100%; min-height:0; max-width:100%; object-fit:contain; transform:translateZ(0); backface-visibility:hidden; }
+.nebula-projection canvas[data-nebula-phase-view="true"] { cursor:crosshair; }
+.nebula-projection canvas[data-nebula-phase-view="true"]:focus-visible:not([data-pointer-focus="1"]) { outline:1.5px solid var(--nebula-ink); outline-offset:-1.5px; border-radius:3px; }
+.nebula-projection canvas[data-nebula-phase-view="true"][data-pointer-focus="1"]:focus-visible { outline:none; box-shadow:none; }
+.nebula-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px 6px; min-width:0; }
+.nebula-controls-left { display:flex; align-items:center; gap:5px; min-width:0; flex:0 1 auto; }
+.nebula-controls-right { display:flex; align-items:center; gap:5px 6px; min-width:0; flex-wrap:wrap; }
+.nebula-controls label { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; min-height:22px; font-size:calc(11px * var(--nebula-detail-scale,1)); }
+.nebula-controls select {
+  height:22px; min-height:22px; box-sizing:border-box; border:1px solid var(--nebula-border); border-radius:3px;
+  padding:0 6px; background:transparent; color:var(--nebula-ink); font:inherit; min-width:0; max-width:100%; flex:1;
+}
+.nebula-controls input { accent-color:var(--nebula-ink); margin:0; width:13px; height:13px; }
+.nebula-controls :is(button,select,input:not([type="checkbox"])):focus-visible,.nebula-expand:focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:2px; text-decoration:none; }
+.nebula-controls :disabled { opacity:.45; }
+.nebula-phase { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); align-items:center; gap:4px 8px; padding:1px 0 2px; color:var(--nebula-dim); font-size:calc(12px * var(--nebula-detail-scale,1)); contain:layout style paint; }
+.nebula-phase-title { display:none; }
+.nebula-phase-pair { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; white-space:nowrap; overflow:hidden; }
+.nebula-phase-rail { display:block; position:relative; width:100%; height:1px; background:var(--nebula-grid); container-type:inline-size; }
+.nebula-phase-rail::after { content:""; position:absolute; left:50%; top:-2px; height:5px; border-left:1px solid var(--nebula-border); }
+.nebula-phase-rail b { position:absolute; left:0; top:-2px; width:5px; height:5px; transform:translateX(-50%); background:var(--nebula-ink); border-radius:50%; }
+.nebula-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--nebula-dim); font-size:calc(12px * var(--nebula-detail-scale,1)); min-width:0; contain:layout style paint; }
+.nebula-footer[hidden] { display:none; }
+.nebula-status { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-frequency { display:flex; align-items:center; gap:5px; flex:none; font-size:10px; }
+.nebula-frequency i { width:48px; height:3px; background:linear-gradient(in oklch shorter hue to right,var(--nebula-band-sub) 0%,var(--nebula-band-bass) 15.682507595%,var(--nebula-band-low-mid) 36.054356078%,var(--nebula-band-mid) 45.948916730%,var(--nebula-band-presence) 65.738038035%,var(--nebula-band-high) 81.420545629%,var(--nebula-band-air) 91.315106282%,var(--nebula-band-ultra) 100%); }
+:root[data-theme] .node-library-card.is-nebula { --graph-node-surface:var(--nebula-default-surface); --graph-node-ink:var(--nebula-default-ink); --graph-node-dim:var(--nebula-default-dim); --node-library-color:var(--nebula-default-surface); color:var(--nebula-default-ink); }
+:root[data-theme] .node-library-card.is-nebula :is(.node-library-label,.node-library-body) { color:var(--nebula-default-ink); background:var(--nebula-default-surface); }
+/* Modal overlay chrome used by Speaker angles & Phase ramp dialogs. */
+.nebula-editor-overlay { position:fixed; inset:0; z-index:12000; pointer-events:none; background:transparent; }
+.nebula-editor-header { box-sizing:border-box; height:40px; min-height:40px; max-height:40px; padding:0 10px 0 14px; display:flex; align-items:center; gap:10px; flex:none; touch-action:none; user-select:none; }
+.nebula-editor-header strong { flex:none; min-width:36px; white-space:nowrap; font-size:13px; }
+.nebula-editor-close { border:0; border-radius:7px; background:transparent; color:inherit; font-size:22px; width:28px; height:28px; cursor:pointer; margin-left:auto; transition:background-color 120ms ease,opacity 120ms ease; }
+.nebula-editor-close:hover { background:color-mix(in srgb,var(--nebula-ink) 12%,var(--nebula-surface)); opacity:1; }
+
+/* Source is an independent-node analysis tap; listening geometry is owned by that output. */
+.nebula-controls > label:not(.nebula-source-label):not(.nebula-mapping-label) { min-height:24px; align-items:center; }
+.nebula-mapping-label select:disabled { opacity:1; cursor:default; }
+
+.nebula-ring-key { display:flex; align-items:center; justify-content:center; gap:7px; color:var(--nebula-dim); font-size:10px; letter-spacing:.02em; }
+.nebula-ring-key i { display:block; width:22px; height:1px; background:var(--nebula-grid); }
+.nebula-projection figcaption { font-weight:var(--fw-semibold,600); letter-spacing:.015em; }
+.nebula-projection figcaption span { font-size:calc(12px * var(--nebula-detail-scale,1)); font-weight:var(--fw-medium,500); letter-spacing:0; }
+
+.nebula-controls .nebula-smooth-label { grid-row:2; grid-column:1 / 3; justify-content:flex-start; color:var(--nebula-dim); font-size:calc(12px * var(--nebula-detail-scale,1)); }
+.nebula-smooth-label select { flex:0 1 92px; }
+
+/* Phase palette: current factory colors (#E5484D / #8A8A8A / #3E8BFF), independent of frequency. */
+:is(.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-editor-overlay) {
+  --nebula-phase-negative:#E5484D;
+  --nebula-phase-neutral:#8A8A8A;
+  --nebula-phase-positive:#3E8BFF;
+}
+:root[data-theme="light"] :is(.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-editor-overlay) {
+  --nebula-phase-negative:#E5484D;
+  --nebula-phase-neutral:#8A8A8A;
+  --nebula-phase-positive:#3E8BFF;
+}
+.nebula-phase[hidden],.nebula-smooth-label[hidden],.nebula-frequency[hidden] { display:none; }
+
+/* Inline 5-slice Detail view inside the Graph node. */
+.nebula-analysis { grid-row:1; grid-column:1; display:grid; grid-template-rows:minmax(0,1fr); min-height:0; min-width:0; }
+.nebula-details[hidden] { display:none; }
+.nebula-details { position:relative; display:grid; grid-template-rows:minmax(0,1.18fr) minmax(0,1fr); gap:4px; padding:0; border-top:0; min-height:0; min-width:0; contain:layout style; }
+.nebula-detail-top,.nebula-detail-elevation { display:grid; gap:4px; min-height:0; min-width:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.nebula-detail-elevation { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.nebula-detail canvas { flex:1; height:0; min-height:0; transform:translateZ(0); backface-visibility:hidden; }
+.nebula-detail figcaption { flex:none; min-height:22px; align-items:center; padding:0 4px; gap:4px; line-height:1.1; font-size:calc(12px * var(--nebula-detail-scale,1)); }
+.nebula-details-toggle { display:inline-flex; align-items:center; gap:5px; flex:none; font:var(--fw-medium,500) 11px/1.2 var(--font-detail,sans-serif); cursor:pointer; white-space:nowrap; }
+.nebula-details-toggle input { accent-color:var(--nebula-ink); margin:0; width:13px; height:13px; }
+.nebula-header-links { display:inline-flex; align-items:center; flex:none; font:var(--fw-medium,500) 11px/1.2 var(--font-detail,sans-serif); transition:opacity 320ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s; }
+.nebula-header-links[data-nebula-links-visible="false"] { visibility:hidden; opacity:0; pointer-events:none; transition:opacity 320ms cubic-bezier(.16,1,.3,1),visibility 0s linear 320ms; }
+.nebula-detail figcaption span { margin-left:auto; }
+
+@keyframes nebula-angles-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes nebula-angles-backdrop-out { from { opacity:1; } to { opacity:0; } }
+@keyframes nebula-angles-card-in { from { opacity:0; transform:translate(-50%,-50%) translateY(8px) scale(.975); } to { opacity:1; transform:translate(-50%,-50%); } }
+@keyframes nebula-angles-card-out { from { opacity:1; transform:translate(-50%,-50%); } to { opacity:0; transform:translate(-50%,-50%) translateY(6px) scale(.985); } }
+
+.nebula-layout-overlay { z-index:12100; pointer-events:auto; background:rgb(0 0 0 / .15); opacity:0; transition:opacity 180ms cubic-bezier(.2,.7,.3,1); }
+.nebula-layout-overlay.is-open { opacity:1; }
+.nebula-layout-overlay.is-closing { opacity:0; pointer-events:none; transition:opacity 140ms ease-in; }
+.nebula-layout-editor { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) translateY(8px) scale(.975); opacity:0; width:440px; max-width:min(calc(100% - 24px),calc(var(--chlora-ui-vw, 100vw) - 24px)); max-height:min(calc(100% - 32px),calc(var(--chlora-ui-vh, 100vh) - 32px)); display:flex; flex-direction:column; box-sizing:border-box; border:1px solid var(--nebula-border); border-radius:5px; background:var(--nebula-surface); color:var(--nebula-ink); --ui-action-ink:var(--nebula-ink); box-shadow:0 8px 28px rgb(0 0 0 / .2); font:12px/1.4 var(--font-detail,sans-serif); transition:opacity 180ms cubic-bezier(.2,.7,.3,1),transform 180ms cubic-bezier(.2,.7,.3,1); }
+.nebula-layout-overlay.is-open .nebula-layout-editor { opacity:1; transform:translate(-50%,-50%) translateY(0) scale(1); }
+.nebula-layout-overlay.is-closing .nebula-layout-editor { opacity:0; transform:translate(-50%,-50%) translateY(4px) scale(.985); pointer-events:none; transition:opacity 140ms ease-in,transform 140ms ease-in; }
+.nebula-layout-editor .nebula-editor-header { cursor:default; }
+.nebula-layout-editor input[type="number"] { appearance:textfield; -moz-appearance:textfield; }
+.nebula-layout-editor input[type="number"]::-webkit-inner-spin-button,
+.nebula-layout-editor input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+.nebula-layout-note { margin:0 14px 10px; color:var(--nebula-dim); }
+.nebula-layout-scroll { overflow:auto; min-height:0; margin:0 14px; }
+.nebula-layout-scroll table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.nebula-layout-scroll th { text-align:left; font-weight:500; }
+.nebula-layout-scroll td,.nebula-layout-scroll th { padding:5px 4px; }
+.nebula-layout-scroll thead { position:sticky; top:0; background:var(--nebula-surface); }
+.nebula-layout-scroll tbody tr+tr { border-top:1px solid color-mix(in srgb,var(--nebula-border) 25%,transparent); }
+.nebula-layout-scroll input { box-sizing:border-box; width:100%; min-height:30px; background:transparent; color:inherit; border:1px solid var(--nebula-border); border-radius:3px; padding:3px 6px; font:inherit; font-variant-numeric:tabular-nums; }
+.nebula-layout-actions { display:flex; gap:8px; padding:12px 14px; }
+.nebula-layout-actions button { min-height:30px; padding:4px 10px; border:1px solid var(--nebula-border); border-radius:3px; background:transparent; color:inherit; font:inherit; cursor:pointer; transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease; }
+.nebula-layout-actions button:hover:not(:disabled) { background:color-mix(in srgb,var(--nebula-ink) 10%,var(--nebula-surface)); }
+.nebula-layout-actions button:first-child { margin-right:auto; }
+.nebula-layout-editor:not(.nebula-angles-editor) :not(input[type="checkbox"]):focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:2px; text-decoration:none; }
+
+/* Speaker angles modal synced with CL 3D Panner Speaker placement dialog. */
+.nebula-layout-overlay.nebula-angles-overlay {
+  background:rgba(52,42,37,.22); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  opacity:0; transition:none;
+}
+:root[data-theme="dark"] .nebula-layout-overlay.nebula-angles-overlay { background:rgba(0,0,0,.58); }
+.nebula-layout-overlay.nebula-angles-overlay.is-open {
+  opacity:1; animation:nebula-angles-backdrop-in 260ms var(--motion-out,cubic-bezier(.16,1,.3,1)) both;
+}
+.nebula-layout-overlay.nebula-angles-overlay.is-open .nebula-angles-editor {
+  opacity:1; transform:translate(-50%,-50%); animation:nebula-angles-card-in 260ms var(--motion-out,cubic-bezier(.16,1,.3,1)) both;
+}
+.nebula-layout-overlay.nebula-angles-overlay.is-closing {
+  animation:nebula-angles-backdrop-out 200ms cubic-bezier(.4,0,.2,1) forwards; pointer-events:none; transition:none;
+}
+.nebula-layout-overlay.nebula-angles-overlay.is-closing .nebula-angles-editor {
+  animation:nebula-angles-card-out 200ms cubic-bezier(.4,0,.2,1) forwards; pointer-events:none; transition:none;
+}
+.nebula-layout-editor.nebula-angles-editor {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); opacity:0; transition:none;
+  width:540px; max-width:min(calc(100% - 24px),calc(var(--chlora-ui-vw, 100vw) - 24px));
+  max-height:min(calc(100% - 32px),calc(var(--chlora-ui-vh, 100vh) - 32px));
+  display:flex; flex-direction:column; gap:12px; padding:20px 22px; box-sizing:border-box;
+  background:var(--plate-hi,#fff7e9); color:var(--ink,#342a25); --ui-action-ink:var(--ink,#342a25);
+  border:1px solid #d9cab8; border-radius:16px;
+  box-shadow:0 18px 70px #342a2526;
+  font:12px/1.4 var(--font-detail,var(--font,sans-serif));
+}
+:root[data-theme="dark"] .nebula-layout-editor.nebula-angles-editor {
+  background:var(--dark-panel,var(--dark-raised,#1a1a1a));
+  color:var(--dark-text,var(--ink,#c5bfb5)); --ui-action-ink:var(--dark-text,var(--ink,#c5bfb5));
+  border-color:var(--dark-border-strong,var(--dark-border,#727272));
+  box-shadow:0 18px 70px var(--dark-shadow,#000a);
+}
+.nebula-angles-editor .nebula-editor-header {
+  height:auto; min-height:0; max-height:none; padding:0; gap:10px;
+}
+.nebula-angles-editor .nebula-editor-header strong {
+  font:16px/1.25 var(--font-title,var(--font,sans-serif)); font-weight:var(--fw-regular,400); color:var(--wine,#7a2e3a);
+}
+:root[data-theme="dark"] .nebula-angles-editor .nebula-editor-header strong { color:var(--dark-text,#c5bfb5); }
+.nebula-angles-editor .nebula-editor-close {
+  color:var(--dim,#79665a); width:26px; height:26px; border-radius:var(--ctl-radius,6px); opacity:.78;
+}
+.nebula-angles-editor .nebula-editor-close:hover {
+  background:color-mix(in srgb,var(--ink) 7%,transparent); color:var(--ink); opacity:1;
+}
+.nebula-angles-editor .nebula-layout-note { margin:0; color:var(--dim,#79665a); }
+.nebula-angles-editor .nebula-layout-status { min-height:14px; margin:0; color:var(--state-mute,#b34c3f); }
+.nebula-angles-editor .nebula-layout-scroll { overflow:auto; min-height:0; max-height:52vh; margin:0; }
+.nebula-angles-editor .nebula-layout-scroll table { width:100%; border-collapse:collapse; table-layout:auto; text-align:left; }
+.nebula-angles-editor .nebula-layout-scroll thead { position:sticky; top:0; z-index:1; background:var(--plate-hi,#fff7e9); }
+:root[data-theme="dark"] .nebula-angles-editor .nebula-layout-scroll thead { background:var(--dark-panel,var(--dark-raised,#1a1a1a)); }
+.nebula-angles-editor .nebula-layout-scroll th,
+.nebula-angles-editor .nebula-layout-scroll td {
+  padding:6px 8px; border-bottom:1px solid var(--flat-border); white-space:nowrap;
+}
+.nebula-angles-editor .nebula-layout-scroll thead th {
+  font-size:11px; letter-spacing:.02em; font-weight:var(--fw-regular,400); color:var(--dim,#79665a);
+}
+.nebula-angles-editor .nebula-layout-scroll tbody tr+tr { border-top:0; }
+.nebula-angles-editor .nebula-layout-scroll tbody th {
+  font-size:12px; font-weight:var(--fw-regular,400); color:var(--ink,#342a25);
+}
+:root[data-theme="dark"] .nebula-angles-editor .nebula-layout-scroll tbody th { color:var(--dark-text,var(--ink,#c5bfb5)); }
+.nebula-angles-editor .nebula-layout-scroll input {
+  width:76px; height:28px; min-height:28px; box-sizing:border-box;
+  appearance:none; -webkit-appearance:none;
+  border:0; border-radius:5px; outline:none; box-shadow:none; text-shadow:none;
+  background:transparent; background-color:transparent; background-image:none;
+  color:var(--ink,#342a25); font:inherit; font-variant-numeric:tabular-nums;
+  text-align:right; padding:0 8px; caret-color:transparent !important;
+  transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease;
+}
+.nebula-angles-editor .nebula-layout-scroll input:not(:disabled):not(:focus):hover {
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+  box-shadow:0 2px 7px color-mix(in srgb,var(--ink) 16%,transparent);
+}
+.nebula-angles-editor .nebula-layout-scroll input:is(:focus,:focus-visible) {
+  outline:none; border:0; background:transparent; background-color:transparent;
+  box-shadow:none; caret-color:transparent !important;
+}
+.nebula-angles-editor .nebula-layout-scroll input:not(:disabled):focus-visible:not([data-pointer-focus="1"]) {
+  background:color-mix(in srgb,var(--ink) 10%,transparent);
+  border-radius:5px; outline:none; box-shadow:none;
+}
+.nebula-angles-editor .nebula-layout-scroll input::selection { background:transparent; color:inherit; }
+.nebula-angles-editor .nebula-layout-scroll input[aria-invalid="true"] {
+  box-shadow:inset 0 0 0 1px var(--state-mute,#b34c3f);
+  color:var(--state-mute,#b34c3f);
+}
+.nebula-angles-editor .nebula-layout-actions {
+  display:flex; gap:8px; justify-content:flex-end; align-items:center; padding:0;
+}
+.nebula-angles-editor .nebula-layout-actions button {
+  appearance:none; -webkit-appearance:none;
+  font-family:var(--font-title,var(--font,sans-serif)); font-weight:var(--fw-regular,400);
+  min-height:28px; font-size:12px; padding:4px 10px; border:0; border-radius:var(--ctl-radius,6px);
+  background:transparent; background-image:none; color:var(--ink,#342a25); box-shadow:none;
+  cursor:default; transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease;
+}
+.nebula-angles-editor .nebula-layout-actions button:not(:disabled):is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+}
+.nebula-angles-editor .nebula-layout-actions button:disabled { opacity:.42; box-shadow:none; }
+.nebula-angles-editor .nebula-layout-actions button:first-child { margin-right:auto; }
+.nebula-angles-editor .nebula-layout-actions .nebula-angles-apply {
+  background:var(--wine,#7a2e3a); color:#fff8f0; padding:4px 14px; border-radius:var(--ctl-radius,6px);
+}
+.nebula-angles-editor .nebula-layout-actions .nebula-angles-apply:not(:disabled):hover {
+  background:color-mix(in srgb,var(--wine,#7a2e3a) 88%,#fff8f0);
+}
+:root[data-theme="dark"] .nebula-angles-editor .nebula-layout-actions .nebula-angles-apply {
+  background:var(--ctl-fill-on,#3d3d3d); color:var(--dark-text,#c5bfb5);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wine,#c5bfb5) 62%,var(--dark-text,#c5bfb5));
+}
+:root[data-theme="dark"] .nebula-angles-editor .nebula-layout-actions .nebula-angles-apply:not(:disabled):hover {
+  background:color-mix(in srgb,var(--ctl-fill-on,#3d3d3d) 85%,var(--dark-text,#c5bfb5));
+}
+.nebula-angles-editor :is(button,[tabindex]):focus-visible {
+  outline:none;
+  box-shadow:inset 0 0 0 2px var(--cl-focus-ring,var(--wine,#7a2e3a));
+  text-decoration:none;
+}
+
+/* Editable Phase mapping; isolated from Graph node colors and cloud geometry. */
+.nebula-ramp-editor { width:480px; overflow:auto; }
+.nebula-ramp-band { position:relative; height:26px; margin:12px 26px 0; border:1px solid var(--nebula-border); border-radius:3px; touch-action:none; }
+.nebula-ramp-stop { position:absolute; top:19px; width:15px; height:23px; transform:translateX(-50%); padding:0; background:var(--phase-stop-color); border:2px solid var(--nebula-surface); border-radius:3px; box-shadow:0 0 0 1px var(--nebula-border); cursor:ew-resize; touch-action:none; }
+.nebula-ramp-stop[aria-pressed="true"] { box-shadow:0 0 0 2px var(--nebula-ink); z-index:1; }
+.nebula-ramp-scale { display:flex; justify-content:space-between; margin:20px 23px 14px; color:var(--nebula-dim); font-variant-numeric:tabular-nums; }
+.nebula-ramp-fields { display:flex; gap:12px; margin:0 14px 12px; flex-wrap:wrap; }
+.nebula-ramp-fields label { display:flex; align-items:center; gap:6px; }
+.nebula-ramp-fields input { box-sizing:border-box; height:30px; width:116px; min-width:0; border:1px solid var(--nebula-border); border-radius:3px; background:transparent; color:inherit; padding:3px 6px; font:inherit; font-variant-numeric:tabular-nums; }
+.nebula-phase-color-preview { display:block; width:28px; height:28px; box-sizing:border-box; border:1px solid var(--nebula-border); border-radius:3px; }
+.nebula-ramp-fields input[data-phase-hex] { width:82px; }
+.nebula-ramp-fields input:disabled { opacity:.55; }
+.nebula-phase-rgb { display:grid; gap:8px; margin:0 14px 12px; }
+.nebula-phase-rgb-row { display:grid; grid-template-columns:14px minmax(80px,1fr) 62px; gap:8px; align-items:center; min-width:0; }
+.nebula-phase-rgb input[type="number"] { box-sizing:border-box; min-width:0; width:100%; height:30px; padding:3px 6px; border:1px solid var(--nebula-border); border-radius:3px; background:transparent; color:inherit; font:inherit; font-variant-numeric:tabular-nums; }
+.nebula-phase-rgb input[type="range"] { appearance:none; -webkit-appearance:none; box-sizing:border-box; width:100%; min-width:0; height:14px; padding:0; border:1px solid var(--nebula-border); border-radius:3px; background:var(--phase-rgb-track); cursor:ew-resize; touch-action:none; }
+.nebula-phase-rgb input[type="range"]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:12px; height:22px; border:2px solid var(--nebula-surface); border-radius:3px; background:var(--nebula-ink); box-shadow:0 0 0 1px var(--nebula-border); }
+.nebula-phase-rgb input[type="range"]::-moz-range-thumb { box-sizing:border-box; width:12px; height:22px; border:2px solid var(--nebula-surface); border-radius:3px; background:var(--nebula-ink); box-shadow:0 0 0 1px var(--nebula-border); }
+.nebula-ramp-editor [aria-invalid="true"] { outline:2px solid var(--nebula-ink); outline-offset:2px; }
+
+/* Small exclusive settings stay directly reachable in the owning Nebula view. */
+.nebula-controls .nebula-smooth-label { display:flex; align-items:center; gap:6px; grid-column:1 / -1; }
+.nebula-controls .nebula-smooth-label[hidden] { display:none; }
+.nebula-choice-control { display:inline-flex; align-items:stretch; gap:0; max-width:100%; border:1px solid var(--nebula-border); border-radius:3px; overflow:hidden; }
+.nebula-choice-control button {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  height:20px; min-height:20px; padding:0 7px; border:0; border-radius:0; background:transparent; color:var(--nebula-ink);
+  font:var(--fw-medium,500) calc(11px * var(--nebula-detail-scale,1))/1.2 var(--font-detail,sans-serif);
+  white-space:nowrap; cursor:pointer; transition:background-color 180ms ease,color 180ms ease;
+}
+.nebula-choice-control button+button { border-left:1px solid color-mix(in srgb,var(--nebula-border) 50%,transparent); }
+.nebula-choice-control button[aria-checked="true"] { background:color-mix(in srgb,var(--nebula-ink) 18%,var(--nebula-surface)); }
+.nebula-choice-control button:hover { background:color-mix(in srgb,var(--nebula-ink) 10%,var(--nebula-surface)); }
+.nebula-choice-control button[aria-checked="true"]:hover { background:color-mix(in srgb,var(--nebula-ink) 22%,var(--nebula-surface)); }
+.nebula-choice-control button:active,.nebula-choice-control button[aria-checked="true"]:active { background:color-mix(in srgb,var(--nebula-ink) 25%,var(--nebula-surface)); }
+.nebula-choice-control button:focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:1px; text-decoration:none; }
+.nebula-smooth-custom { font-size:10px; color:var(--nebula-dim); white-space:nowrap; }
+.nebula-layout-scroll input[aria-invalid="true"] { border-color:var(--nebula-ink); }
+
+/* Frequency-hue 24 dB/oct band-pass filter slider along the bottom of Jelly. */
+.nebula-bandpass {
+  display:flex; align-items:center; gap:6px; min-width:0; min-height:22px;
+  font:var(--fw-medium,500) 11px/1.2 var(--font-detail,sans-serif);
+  color:var(--nebula-ink); font-variant-numeric:tabular-nums; user-select:none;
+}
+.nebula-bp-track {
+  position:relative; flex:1 1 auto; min-width:80px; height:22px;
+  display:flex; align-items:center; cursor:pointer; touch-action:none; border-radius:3px;
+}
+.nebula-bp-bar {
+  position:relative; width:100%; height:18px; box-sizing:border-box;
+  border:1px solid var(--nebula-border); border-radius:3px; overflow:hidden;
+  background:var(--nebula-surface);
+}
+.nebula-bp-gradient {
+  position:absolute; inset:0;
+  background:linear-gradient(to right,
+    var(--nebula-band-sub) 0%,
+    var(--nebula-band-bass) 15.682507595%,
+    var(--nebula-band-low-mid) 36.054356078%,
+    var(--nebula-band-mid) 45.948916730%,
+    var(--nebula-band-presence) 65.738038035%,
+    var(--nebula-band-high) 81.420545629%,
+    var(--nebula-band-air) 91.315106282%,
+    var(--nebula-band-ultra) 100%);
+  opacity:.42;
+  transition:opacity 180ms ease;
+}
+.nebula-bandpass[data-bp-enabled="true"] .nebula-bp-gradient { opacity:1; }
+.nebula-bp-track:hover .nebula-bp-gradient { opacity:.68; }
+.nebula-bandpass[data-bp-enabled="true"] .nebula-bp-track:hover .nebula-bp-gradient { opacity:1; }
+.nebula-bp-scrim {
+  position:absolute; top:0; bottom:0; pointer-events:none; opacity:0;
+  transition:opacity 180ms ease;
+}
+.nebula-bandpass[data-bp-enabled="true"] .nebula-bp-scrim { opacity:1; }
+.nebula-bp-scrim-low {
+  left:0; width:var(--bp-low,0%);
+  background:linear-gradient(to right,
+    color-mix(in srgb,var(--nebula-surface) 84%,transparent) 0%,
+    color-mix(in srgb,var(--nebula-surface) 84%,transparent) max(0px,calc(100% - 6px)),
+    color-mix(in srgb,var(--nebula-surface) 40%,transparent) 100%);
+}
+.nebula-bp-scrim-high {
+  right:0; width:calc(100% - var(--bp-high,100%));
+  background:linear-gradient(to left,
+    color-mix(in srgb,var(--nebula-surface) 84%,transparent) 0%,
+    color-mix(in srgb,var(--nebula-surface) 84%,transparent) max(0px,calc(100% - 6px)),
+    color-mix(in srgb,var(--nebula-surface) 40%,transparent) 100%);
+}
+.nebula-bp-window {
+  position:absolute; top:2px; bottom:2px;
+  left:var(--bp-low,0%); width:calc(var(--bp-high,100%) - var(--bp-low,0%));
+  min-width:8px; box-sizing:border-box; border-radius:3px;
+  border:1.5px solid var(--nebula-ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nebula-surface) 45%,transparent);
+  opacity:0; pointer-events:none; cursor:grab;
+  transition:opacity 180ms ease;
+}
+.nebula-bandpass[data-bp-enabled="true"] .nebula-bp-window { opacity:1; pointer-events:auto; }
+.nebula-bandpass.is-dragging .nebula-bp-window,.nebula-bandpass.is-dragging .nebula-bp-track { cursor:grabbing; }
+.nebula-bandpass.is-resizing .nebula-bp-window,.nebula-bandpass.is-resizing .nebula-bp-track { cursor:ew-resize; }
+.nebula-bp-handle {
+  position:absolute; top:-2px; bottom:-2px; width:10px;
+  display:flex; align-items:center; justify-content:center; cursor:ew-resize;
+}
+.nebula-bp-handle-low { left:-5px; }
+.nebula-bp-handle-high { right:-5px; }
+.nebula-bp-handle::before {
+  content:""; width:2px; height:8px; border-radius:1px;
+  background:var(--nebula-ink);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--nebula-surface) 65%,transparent);
+}
+.nebula-bp-readout {
+  flex:none; width:70px; text-align:right; font-size:10.5px;
+  color:var(--nebula-dim); font-variant-numeric:tabular-nums;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:color 180ms ease;
+}
+.nebula-bandpass[data-bp-enabled="true"] .nebula-bp-readout { color:var(--nebula-ink); }
+
+.nebula-editor-close { opacity:.78; }
+.nebula-editor-close:focus-visible { opacity:1; }
+:is(.graph-node.is-nebula,.node-library-card.is-nebula,.nebula-layout-editor:not(.nebula-angles-editor)) :is(button,input:not([type="checkbox"]),select,[tabindex]):focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:2px; text-decoration:none; }
+.graph-node.is-nebula .nebula-choice-control[role="radiogroup"] button:focus-visible { outline:1.5px solid var(--nebula-ink); outline-offset:-1.5px; }
+.graph-node.is-nebula .nebula-projection canvas[data-nebula-phase-view="true"]:focus-visible:not([data-pointer-focus="1"]) { outline:1.5px solid var(--nebula-ink); outline-offset:-1.5px; border-radius:3px; }
+.graph-node.is-nebula .nebula-projection canvas[data-nebula-phase-view="true"][data-pointer-focus="1"]:focus-visible { outline:none; box-shadow:none; }
+@media (prefers-reduced-motion:reduce) { .nebula-plots.is-entering,.nebula-analysis.is-entering,.nebula-view-transition-ghost,.nebula-editor-overlay,.nebula-editor-close,.nebula-detail-toggle,.nebula-header-links,.nebula-format-button,.nebula-angles-button,.nebula-solo,.nebula-bp-toggle,.nebula-bp-gradient,.nebula-bp-scrim,.nebula-bp-window,.nebula-bp-readout,.nebula-choice-control button,.nebula-layout-overlay,.nebula-layout-editor,.nebula-layout-actions button,.nebula-angles-overlay,.nebula-angles-overlay.is-open,.nebula-angles-overlay.is-closing,.nebula-angles-editor,.nebula-angles-editor input,.nebula-angles-editor button { animation:none !important; transition:none !important; } }

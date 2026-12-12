@@ -1,0 +1,177 @@
+.fg-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px 10px;border-bottom:1px solid var(--border,#9c927f);font-size:11px;z-index:4;background:var(--panel,#fff7e9)}
+.fg-toolbar[hidden],.fg-file-panel[hidden],.fg-node-tools[hidden]{display:none}
+.fg-toolbar button,.fg-file-panel button{font:inherit;padding:4px 7px;border:1px solid var(--border,#9c927f);border-radius:4px;background:var(--panel,#fff7e9);color:inherit;cursor:pointer}
+.fg-toolbar label{display:flex;gap:4px;align-items:center}.fg-toolbar select{max-width:150px;font:inherit;background:var(--panel,#fff7e9);color:inherit}
+#fgStatus{flex:1;min-width:140px;text-align:right;overflow-wrap:anywhere}.fg-error{color:var(--state-mute,#b34231)}
+.fg-file-node .graph-node-body{position:relative}.fg-file-node:not(.fg-audio-file-node):not(.fg-monitor-node) .graph-node-body>:not(.fg-file-panel){visibility:hidden}
+.fg-file-panel{position:absolute;inset:5px;display:flex;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:5px;overflow:auto;font-size:11px;pointer-events:auto}
+.fg-file-description{display:block;width:100%;overflow-wrap:anywhere;line-height:1.4}
+.graph-node.graph-io-node .fg-file-panel .fg-file-description{position:static;margin:0}
+.fg-extra-output-body{height:calc(100% - 40px);min-height:0;margin-top:5px}.fg-extra-output-body[hidden]{display:none}
+.fg-file-node .graph-parameters,.fg-file-node>.graph-channel-summary{display:none}
+.file-graph-active [data-action="mode"][data-value="strip"]{display:none}
+
+html[data-theme="dark"] .fg-toolbar,html[data-theme="dark"] .fg-toolbar button,html[data-theme="dark"] .fg-file-panel button,html[data-theme="dark"] .fg-toolbar select{background:var(--dark-panel,#232323);color:var(--dark-text,#eee);border-color:var(--dark-border,#555)}
+
+/* Owner refinement, 2026-10-25: retain Audio Source's gold header and original
+   I/O controls; only its body adopts the Nebula/Spectrogram neutral surface. */
+:root{
+  --graph-node-file-surface:#484848;
+  --graph-node-file-header:hsl(26.923076923077 50% 33.7%);
+  --graph-node-file-title:#fff8f0;
+  --graph-node-file-ink:var(--ink);
+  --graph-node-file-dim:var(--dim);
+  --graph-node-file-control:var(--graph-node-io-surface);
+  --graph-node-file-meter:color-mix(in srgb,var(--graph-node-file-header) 82%,var(--ink));
+  --graph-node-file-line:color-mix(in srgb,var(--graph-node-file-header) 58%,var(--graph-node-io-surface));
+  --graph-node-file-track:color-mix(in srgb,var(--graph-node-file-header) 24%,var(--graph-node-io-surface));
+  --graph-node-file-selection:color-mix(in srgb,var(--graph-node-file-header) 14%,var(--graph-node-io-surface));
+}
+:root[data-theme="light"]{
+  --graph-node-file-surface:#e2dfd2;
+}
+/* Dark mode uses the same neutral meter, well and control roles as Chloe I/O. */
+:root[data-theme="dark"]{
+  --graph-node-file-surface:#252525;
+  --graph-node-file-title:var(--dark-text);
+  --graph-node-file-control:var(--dark-panel);
+  --graph-node-file-meter:var(--dark-control);
+  --graph-node-file-line:var(--dark-border-strong);
+  --graph-node-file-track:var(--dark-well);
+  --graph-node-file-selection:var(--dark-selected);
+}
+.graph-node.graph-io-node.fg-audio-file-node{--graph-node-surface:var(--graph-node-file-surface);--graph-node-surface-raised:var(--graph-node-file-control);--graph-node-border:var(--flat-border);--graph-node-ink:var(--graph-node-file-ink);--graph-node-dim:var(--graph-node-file-dim);--graph-node-accent:var(--graph-node-file-header);--graph-node-accent-deep:var(--graph-node-file-meter);--graph-node-accent-mid:var(--graph-node-file-line);--graph-node-accent-soft:var(--graph-node-file-track);--graph-node-accent-pale:var(--graph-node-file-selection);background:var(--graph-node-file-surface);color:var(--graph-node-file-ink)}
+:root[data-theme="dark"] .graph-node.graph-io-node.fg-audio-file-node{--graph-node-accent-mid:color-mix(in srgb,var(--graph-node-file-header) 58%,var(--graph-node-io-surface))}
+.graph-node.graph-io-node.fg-audio-file-node .graph-node-hd{background:var(--graph-node-label-color,var(--graph-node-file-header));color:var(--graph-node-file-title)}
+:root[data-theme="dark"] .graph-node.graph-io-node.fg-audio-file-node .graph-node-hd{color:var(--graph-node-file-title)}
+.graph-node.graph-io-node.fg-audio-file-node .graph-node-body{padding-bottom:12px}
+.fg-audio-file-node .graph-channel-summary{display:none}
+.fg-source-panel{position:static;flex:0 0 auto;margin-bottom:8px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;overflow:visible;color:var(--graph-node-ink)}
+.fg-source-file-row{display:flex;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:29px;padding-bottom:3px;border:0;border-bottom:1px solid var(--graph-node-border);border-radius:0;background:transparent}
+.fg-source-name{flex:1;min-width:0;padding:0 6px 0 0;font:var(--fw-regular,400) var(--fs-caption,12px)/28px var(--font-detail,system-ui);color:var(--graph-node-file-ink);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.fg-source-metadata{font-size:var(--fs-micro,11px);line-height:1.5;color:var(--graph-node-dim);overflow-wrap:anywhere;flex-shrink:0;transition:opacity 180ms ease}
+.fg-source-metadata.fg-error{color:var(--state-mute,#b34c3f)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--graph-node-file-dim);cursor:pointer;transition:background-color var(--motion-material) var(--motion-material-easing),color .16s ease,opacity 180ms ease}
+.fg-source-load::before,.fg-card-load::after{content:"";width:16px;height:16px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' d='M3 7V5h6l2 3h10v3M3 7v13h16l3-10H7l-4 10'/%3E%3C/svg%3E") center/contain no-repeat}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load:hover:not(:disabled){background:var(--graph-node-file-selection);color:var(--graph-node-file-ink)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load:active:not(:disabled){background:var(--graph-node-file-track);color:var(--graph-node-file-ink)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load:focus-visible{background:var(--graph-node-file-selection);box-shadow:inset 0 0 0 2px var(--graph-node-file-meter)}
+.node-library-card.is-audio-file:focus-visible{outline:2px solid var(--graph-node-file-dim);outline-offset:3px}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load:disabled{opacity:.6;cursor:wait}
+.node-library-card.is-audio-file{--node-library-color:var(--graph-node-file-header);flex:0 0 178px;width:178px;height:176px;cursor:grab}
+.node-library-card.is-audio-file[hidden]{display:none}
+.node-library-card.is-audio-file .node-library-file-body{display:grid;grid-template-columns:1fr 18px;grid-template-rows:28px minmax(0,1fr);align-items:stretch;gap:8px;height:148px;padding:8px 12px 12px;border-radius:0 0 9px 9px;background:var(--graph-node-file-surface);color:var(--graph-node-file-ink)}
+.node-library-file-body>.fg-card-load{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 3px 0;border-bottom:1px solid var(--flat-border);color:var(--graph-node-file-dim);font:var(--fw-regular,400) var(--fs-micro,11px)/1 var(--font-detail,system-ui)}
+.fg-card-meters{display:flex;flex-direction:column;justify-content:space-evenly;gap:5px;padding:5px 0}.fg-card-meters i{display:block;height:12px;background:var(--graph-node-file-track);box-shadow:inset 0 0 0 1px var(--graph-node-file-line)}
+.fg-card-fader{position:relative;display:block;width:16px;justify-self:end}.fg-card-fader:before{content:"";position:absolute;inset:2px 7px;background:var(--graph-node-file-header)}.fg-card-fader:after{content:"";position:absolute;left:0;right:0;top:35%;height:15px;border:1px solid var(--graph-node-file-header);border-radius:3px;background:var(--graph-node-file-control)}
+.node-library-card.is-audio-file:disabled{opacity:.6;cursor:wait}
+.file-graph-active .graph-view{display:flex;flex-direction:column}.file-graph-active .graph-stage{flex:1;min-height:0}
+.graph-node .fg-playback-pending button{pointer-events:auto}
+
+/* Monitor is a standalone routing node; the native window owns transport. */
+[data-file-graph-monitor-card][hidden]{display:none}
+.node-library-card.is-monitor{--node-library-color:var(--graph-node-builtin-router)}
+#fgAuditionStatus{font-size:var(--fs-micro,11px);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+#fgAuditionStatus.fg-error{color:var(--state-mute,#b34c3f)}
+.graph-node.fg-monitor-node{--graph-node-label-color:var(--graph-node-builtin-router)!important;--graph-node-accent:var(--graph-node-builtin-router);--graph-node-ink:#fff8f0;--graph-node-dim:color-mix(in srgb,#fff8f0 76%,transparent);background:var(--graph-node-builtin-router);padding:0}
+.fg-monitor-node .graph-node-label{height:30px;margin:0;padding:6px 12px 5px;border-radius:9px 9px 0 0;box-shadow:inset 0 -1px 0 color-mix(in srgb,#fff8f0 20%,transparent)}
+.fg-monitor-node .graph-parameter-config{display:none}
+.fg-monitor-node .graph-node-body{position:absolute;inset:30px 0 6px}
+.fg-monitor-node .graph-node-body>:not(.fg-monitor-panel){display:none}
+.fg-monitor-node .graph-parameters{display:none}
+.fg-monitor-panel{position:absolute;inset:7px 12px;display:flex;flex-direction:column;gap:7px;overflow:auto;font-size:var(--fs-micro,11px);color:var(--graph-node-ink)}
+.fg-monitor-description{line-height:1.4;color:var(--graph-node-dim)}
+.fg-monitor-routing{display:flex;flex-direction:column;gap:5px}
+.fg-monitor-route{display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,42%);gap:7px;align-items:center}
+.fg-monitor-route>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fg-monitor-panel{--graph-monitor-control-line:#bebbb0;--graph-monitor-control-surface:#faf9f2;--graph-monitor-control-ink:#37362f}
+html[data-theme="dark"] .fg-monitor-panel{--graph-monitor-control-line:#777368;--graph-monitor-control-surface:#47453e;--graph-monitor-control-ink:#f2f0e7}
+.fg-monitor-route select,.fg-monitor-panel button{font:inherit;min-height:26px;padding:3px 5px;border:1px solid var(--graph-monitor-control-line);border-radius:4px;background:var(--graph-monitor-control-surface);color:var(--graph-monitor-control-ink)}
+.fg-monitor-panel button{align-self:flex-start;cursor:pointer}
+.fg-monitor-route select:focus-visible,.fg-monitor-panel button:focus-visible{outline:2px solid var(--graph-node-dim);outline-offset:2px}
+
+/* Independent projects share the existing top instance switcher and Graph. */
+.instance-project-row{display:flex;align-items:center;min-width:0;min-height:var(--ctl-h,24px);gap:2px}.instance-project-row .instance-item{flex:1;min-width:0}
+.instance-type-mark{flex:0 0 14px;text-align:center;color:var(--dim);font-family:system-ui,sans-serif}.instance-item .instance-id{flex:1}
+.instance-project-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;padding:6px 8px 2px;border-top:1px solid var(--instance-divider,var(--flat-border,#d0c5b5))}.instance-project-actions button{flex:0 0 auto;min-height:var(--ctl-h-sm,20px);padding:2px 10px;font-size:var(--fs-caption,12px)}
+.instance-project-form{margin-top:4px;padding:6px 8px 2px;border-top:1px solid var(--instance-divider,var(--flat-border,#d0c5b5))}.instance-project-form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}.instance-project-form[hidden],.instance-project-error[hidden]{display:none}
+.instance-project-form label{margin:0;color:var(--dim);font-size:var(--fs-caption,12px);white-space:nowrap}.instance-project-form input{width:184px;flex:0 1 200px;box-sizing:border-box;background:var(--flat-fill,#fff7e9);color:var(--ink);border:var(--ctl-border,1px solid #9c927f);border-radius:var(--ctl-radius,4px);padding:2px 8px;font:var(--fs-ui,13px)/1.3 var(--font-detail,system-ui);min-height:var(--ctl-h,24px);height:var(--ctl-h,24px)}.instance-project-form input:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--wine)}
+.instance-project-form-actions{display:inline-flex;align-items:center;gap:6px;margin:0}.instance-project-form-actions button{min-height:var(--ctl-h-sm,20px);padding:2px 10px;font-size:var(--fs-caption,12px)}
+.instance-project-error{margin-left:auto;max-width:min(420px,100%);padding:4px 8px 2px;text-align:right;color:var(--state-mute,#b34c3f);font-size:var(--fs-caption,12px);line-height:1.35;overflow-wrap:anywhere}
+
+/* The real input tap keeps ordinary Snake endpoints with a full instrument card. */
+.graph-node.fg-playback-node{padding:0}
+.graph-node.fg-playback-node .graph-node-label{height:30px;box-sizing:border-box;margin:0;padding:4px 40px 4px;border-radius:9px 9px 0 0;gap:5px}
+.fg-playback-node .graph-node-label>strong{flex:1}
+.fg-playback-node .fg-playback-body{position:absolute;inset:64px 22px 16px;display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:0;overflow:auto;color:var(--graph-node-ink)}
+.fg-playback-description{font:var(--fw-medium,500) var(--fs-caption,12px)/1.4 var(--font-detail,system-ui);color:var(--graph-node-dim);overflow-wrap:anywhere}
+.fg-playback-node .fg-playback-pending button{width:100%;min-height:32px;padding:6px 8px;color:var(--graph-node-ink);background:var(--graph-node-surface-raised);border:1px solid var(--graph-node-border);border-radius:7px;font:var(--fw-medium,500) var(--fs-caption,12px)/1.3 var(--font-detail,system-ui);cursor:pointer}
+.fg-playback-pending button:focus-visible{outline:2px solid var(--graph-node-accent);outline-offset:2px}
+
+/* Candidate workflow parity: existing nodes/ports keep their saved geometry. */
+.fg-workflow-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px;width:100%;min-width:0;flex:none}
+.fg-workflow-status{display:block;flex:none;width:100%;font:var(--fw-medium,500) var(--fs-micro,11px)/1.4 var(--font-detail,system-ui);overflow-wrap:anywhere;color:var(--graph-node-dim)}
+.graph-node .fg-workflow-actions button,.graph-node .fg-file-panel>button{pointer-events:auto;max-width:100%;white-space:normal;font:var(--fw-medium,500) var(--fs-caption,12px)/1.3 var(--font-detail,system-ui)}
+.fg-export-progress{grid-column:1 / -1;flex:none;width:100%;height:4px;margin-top:2px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,currentColor 14%,transparent);opacity:0;transform:translateY(3px);transition:opacity 220ms cubic-bezier(.16,1,.3,1),transform 220ms cubic-bezier(.16,1,.3,1);pointer-events:none}
+.fg-export-progress.is-active{opacity:1;transform:translateY(0)}
+.fg-export-progress-fill{display:block;width:100%;height:100%;border-radius:inherit;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform 180ms linear}
+.fg-export-progress.is-indeterminate .fg-export-progress-fill{width:32%;animation:fg-export-scan 1400ms ease-in-out infinite alternate}
+@keyframes fg-export-scan{from{transform:translateX(-100%)}to{transform:translateX(315%)}}
+@media(prefers-reduced-motion:reduce){.fg-export-progress,.fg-export-progress-fill{transition:none}.fg-export-progress.is-indeterminate .fg-export-progress-fill{animation:none;transform:translateX(100%)!important}}
+.fg-workflow-actions button:disabled{opacity:.55;cursor:default}
+.fg-workflow-actions button:focus-visible{outline:2px solid var(--graph-node-accent);outline-offset:2px}
+.fg-source-panel{max-height:48%;overflow:auto;min-height:0}
+.graph-node.graph-io-node.fg-audio-file-node .fg-source-panel .fg-source-metadata{position:static;margin:0;color:var(--graph-node-file-dim)}
+.graph-node.graph-io-node.fg-audio-file-node .fg-source-panel .fg-source-metadata.fg-error{color:var(--state-mute,#b34c3f)}
+.fg-audio-file-node .graph-io-input-meters .meter-row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fg-audio-file-node .graph-io-input-meters:not(.is-vertical) .meter-row{grid-template-columns:56px minmax(100px,1fr) 44px}
+.fg-audio-file-node .graph-io-input-meters.is-vertical .meter-row{flex-basis:36px;grid-template-columns:36px;width:36px}
+.fg-audio-file-node .graph-io-input-meters.is-vertical .meter-sm{justify-self:center}
+:root:not([data-theme="dark"]) .fg-audio-file-node .graph-io-input-meters .meter-sm button:not(.on){background:var(--graph-node-file-control);color:var(--graph-node-file-dim);box-shadow:inset 0 0 0 1px var(--graph-node-file-line)}
+:root:not([data-theme="dark"]) .fg-audio-file-node .graph-io-input-meters .meter-sm button:not(.on):hover{background:var(--graph-node-file-selection);color:var(--graph-node-file-ink)}
+.node-library-card.is-audio-file .node-library-label{color:var(--graph-node-file-title)}
+.fg-workflow-status.fg-error{color:var(--state-mute,#b34c3f)}
+
+/* Independent sources reuse the Input instrument without singleton DOM IDs. */
+.graph-node.fg-independent-source .graph-io-fader .channel-thumb{transform:translate(-50%,-50%)}
+.graph-node.fg-independent-source .graph-io-fader[aria-disabled="true"]{opacity:.6;cursor:wait}
+.graph-node.fg-independent-source .graph-io-input-meters .meter-fill{width:100%;transform-origin:left center}
+.graph-node.fg-independent-source .meter-sm button[data-fg-source-solo].on{background:var(--state-solo);color:var(--graph-node-ink)}
+.graph-node.fg-independent-source .meter-sm button[data-fg-source-mute].on{background:var(--state-mute);color:var(--graph-node-ink)}
+.graph-node.fg-independent-source .meter-sm button:focus-visible{outline:1px solid var(--graph-node-accent);outline-offset:1px}
+/* Solo shares Strip's 2px material inset; its compact geometry stays local. */
+.graph-node.fg-independent-source .meter-sm button[data-fg-source-solo]:focus-visible{outline:none}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;min-width:28px;height:28px;min-height:28px;box-sizing:border-box;padding:0;margin:0;border:0;border-radius:4px;background:transparent;color:var(--graph-node-file-dim);cursor:pointer}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback .fg-source-playback-icon{display:block;width:16px;height:16px;flex:none;pointer-events:none}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback:hover:not(:disabled){background:var(--graph-node-file-selection);color:var(--graph-node-file-ink)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback:active:not(:disabled){background:var(--graph-node-file-track);color:var(--graph-node-file-ink)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback:focus-visible{background:var(--graph-node-file-selection);box-shadow:inset 0 0 0 2px var(--graph-node-file-meter)}
+.graph-node.fg-audio-file-node .fg-source-panel .fg-source-playback:disabled{opacity:.4;cursor:default}
+.fg-source-metadata{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%}
+
+/* Unified horizontal File Source meters + right-side vertical GAIN fader
+   (1:1 match with .node-library-card.is-audio-file & Device I/O horizontal rows). */
+.graph-node.graph-io-node.fg-audio-file-node .fg-source-panel{flex:0 0 61px;max-height:61px;overflow:auto;}
+.graph-node.graph-io-node.fg-audio-file-node .graph-io-input-layout{display:grid;grid-template-columns:minmax(0,1fr) 52px;flex:1 1 auto;min-height:0;width:100%;max-width:100%;gap:10px;align-items:start;}
+.graph-node.graph-io-node .chlora-file-source-meters.chlora-io-scroll{display:block;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:0 2px 0 0;width:100%;max-width:100%;height:var(--source-meters-h,auto);min-height:0;max-height:var(--source-meters-h,none);}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-banks{display:block;height:auto;min-height:0;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-bank{--cl-input-ink:var(--graph-node-label-color,var(--graph-node-file-header));display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;height:auto;flex:none;padding:0;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel.cl-input-meter{display:grid;grid-template-columns:42px minmax(120px,1fr) 64px;grid-template-rows:1fr;align-items:center;gap:6px;flex:none;width:100%;height:18px;min-height:18px;padding:0 2px 0 0;border:0;box-sizing:border-box;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-sm{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr;width:42px;height:18px;gap:2px;justify-self:stretch;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-sm button{height:18px;min-height:18px;line-height:18px;font-size:10px;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-track{grid-column:2;grid-row:1;width:100%;height:12px;min-height:12px;align-self:center;justify-self:stretch;border-radius:0;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-fill{transform:scaleX(var(--meter-level,0));transform-origin:left center;}
+.graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-name{grid-column:3;grid-row:1;display:block;width:100%;height:18px;line-height:18px;padding:0 2px;text-align:left;font:normal 11px/18px var(--font-ui,var(--font));color:var(--graph-node-file-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:horizontal-tb;transform:none;}
+:root[data-theme="dark"] .graph-node.graph-io-node .chlora-file-source-meters .chlora-io-channel .cl-meter-name{color:var(--dark-text);}
+.graph-node.graph-io-node.fg-audio-file-node .graph-node-body:has(.chlora-io-bank) .graph-io-gain{grid-template-rows:16px minmax(72px,1fr) 24px;height:var(--source-meters-h,100%);padding-top:0;padding-bottom:0;align-self:start;}
+.graph-node.graph-io-node.fg-audio-file-node .fg-source-master{width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+.graph-node.graph-io-node.fg-audio-file-node .fg-source-master .graph-io-value{width:100%;min-width:0;box-sizing:border-box;}
+.graph-node.graph-io-node.fg-audio-file-node .graph-pin.out:not(.bundle)::before{height:var(--graph-io-pin-hit-h,13px);}
+/* An empty Source shows only its file row; loading reveals the channel instrument. */
+.graph-node.graph-io-node.fg-audio-file-node.fg-source-closed .graph-io-input-layout{opacity:0;transform:translateY(3px)}
+.graph-node.graph-io-node.fg-audio-file-node.fg-source-morphing .graph-io-input-layout{transition:opacity 250ms cubic-bezier(.42,0,.58,1),transform 250ms cubic-bezier(.42,0,.58,1)}
+.graph-node.graph-io-node.fg-audio-file-node.fg-source-empty .graph-io-input-layout{visibility:hidden}
+.graph-node.fg-audio-file-node .chlora-file-source-meters{transition:opacity 200ms cubic-bezier(.22,1,.36,1)}
+.graph-node.fg-audio-file-node.is-source-loading .fg-source-metadata{opacity:.72}
+.graph-node.fg-audio-file-node.is-source-loading .chlora-file-source-meters{opacity:.48}
+@media(prefers-reduced-motion:reduce){.graph-node.graph-io-node.fg-audio-file-node.fg-source-morphing .graph-io-input-layout,.fg-source-metadata,.graph-node.fg-audio-file-node .fg-source-panel .fg-source-load,.graph-node.fg-audio-file-node .chlora-file-source-meters{transition:none}.graph-node.graph-io-node.fg-audio-file-node.fg-source-closed .graph-io-input-layout{transform:none}}

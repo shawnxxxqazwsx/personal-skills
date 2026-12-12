@@ -1,0 +1,283 @@
+/* Analyzer material is inherited from the Spectrogram owner via is-spectrogram. */
+.graph-node.is-level-meter {
+  min-width:480px; min-height:310px; contain:layout style;
+}
+:root[data-theme] .graph-node.graph-builtin-node.is-level-meter[data-viewport-composited="true"],
+.graph-node.is-level-meter[data-viewport-composited="true"] { background:transparent; }
+.graph-node.is-level-meter,
+.level-meter-embedded {
+  /* Studio Cerulean accent aligned in luminance/chroma with Nebula & Spectrogram bands (dark L~77%, C~0.105). */
+  --level-meter-color:oklch(77% 0.105 232);
+  --analyzer-target-idle:#f0b854;
+  --analyzer-target-idle-shadow:0 0 3px rgb(0 0 0 / .72),0 0 3px rgb(240 184 84 / .42);
+  --analyzer-target-hover-shadow:0 0 6px 1.5px rgb(240 184 84 / .58);
+  --analyzer-tol-opacity:.56;
+  --analyzer-tol-hover-shadow:0 0 4px 1px rgb(240 184 84 / .45);
+  --level-meter-target-idle:var(--analyzer-target-idle);
+  --level-meter-target-idle-shadow:var(--analyzer-target-idle-shadow);
+  --level-meter-target-band-idle:linear-gradient(180deg,rgb(240 184 84 / .22) 0%,rgb(240 184 84 / .10) 42%,rgb(240 184 84 / .02) 100%);
+  --level-meter-target-band-alert:linear-gradient(180deg,rgb(255 107 43 / .34) 0%,rgb(255 107 43 / .15) 42%,rgb(255 107 43 / .03) 100%);
+  --spectrogram-alert-color:#ff6b2b;
+  --spectrogram-alert-glow:rgb(255 107 43 / .72);
+  --spectrogram-alert-ink:#ff8247;
+  --spectrogram-band-sub:#f8b2c7;
+  --spectrogram-band-bass:#f7b699;
+  --spectrogram-band-low-mid:#e8c04b;
+  --spectrogram-band-mid:#98d576;
+  --spectrogram-band-presence:#31ddc3;
+  --spectrogram-band-high:#7ed2f2;
+  --spectrogram-band-air:#b3c5fa;
+  --spectrogram-band-ultra:#e7b3ff;
+}
+:root[data-theme="light"] :is(.graph-node.is-level-meter, .level-meter-embedded) {
+  --level-meter-color:oklch(50% 0.118 236);
+  --analyzer-target-idle:#b86c0e;
+  --analyzer-target-idle-shadow:0 0 0 0.5px rgb(255 250 240 / .68),0 0 3px rgb(184 108 14 / .34);
+  --analyzer-target-hover-shadow:0 0 5px 1.25px rgb(184 108 14 / .44);
+  --analyzer-tol-opacity:.62;
+  --analyzer-tol-hover-shadow:0 0 4px 1px rgb(184 108 14 / .35);
+  --level-meter-target-idle:var(--analyzer-target-idle);
+  --level-meter-target-idle-shadow:var(--analyzer-target-idle-shadow);
+  --level-meter-target-band-idle:linear-gradient(180deg,rgb(184 108 14 / .18) 0%,rgb(184 108 14 / .08) 42%,rgb(184 108 14 / .02) 100%);
+  --level-meter-target-band-alert:linear-gradient(180deg,rgb(179 51 6 / .28) 0%,rgb(179 51 6 / .12) 42%,rgb(179 51 6 / .025) 100%);
+  --spectrogram-alert-color:#b33306;
+  --spectrogram-alert-glow:rgb(179 51 6 / .52);
+  --spectrogram-alert-ink:#a62f04;
+  --spectrogram-band-sub:#d16e8f;
+  --spectrogram-band-bass:#d2764a;
+  --spectrogram-band-low-mid:#b18d15;
+  --spectrogram-band-mid:#6ea34e;
+  --spectrogram-band-presence:#22a895;
+  --spectrogram-band-high:#00a1cb;
+  --spectrogram-band-air:#748de2;
+  --spectrogram-band-ultra:#b078c8;
+}
+.graph-node.is-level-meter .graph-node-label > strong[data-graph-node-title] {
+  font-size:var(--graph-node-title-size); line-height:1.25;
+}
+.graph-node.is-level-meter .level-meter-panel {
+  position:absolute; inset:43px 18px 10px; display:grid;
+  grid-template-rows:24px minmax(0,1fr) 16px; gap:9px;
+  --level-num-size:calc(16px * var(--spectrogram-detail-scale,1));
+  --level-lbl-size:calc(13.5px * var(--spectrogram-detail-scale,1));
+  --level-target-size:calc(13px * var(--spectrogram-detail-scale,1));
+  color:var(--spectrogram-ink); font:var(--fw-medium,500) calc(12px * var(--spectrogram-detail-scale,1))/1.2 var(--font-detail,sans-serif);
+  font-variant-numeric:tabular-nums;
+}
+.level-meter-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:6px; min-width:0; }
+.level-meter-modes { display:flex; align-items:center; flex-wrap:nowrap; gap:4px; min-width:0; flex:1 1 auto; overflow:hidden; }
+.graph-node.is-level-meter .level-meter-modes button,
+.graph-node.is-level-meter .level-meter-target-toggle {
+  min-height:24px; height:24px; padding:2px 7px; border:0; border-radius:3px;
+  color:var(--spectrogram-dim); background:transparent; font:inherit; cursor:pointer; white-space:nowrap;
+}
+.graph-node.is-level-meter .level-meter-modes button[aria-pressed="true"],
+.graph-node.is-level-meter .level-meter-target-toggle[aria-pressed="true"] {
+  color:var(--spectrogram-ink); background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent);
+}
+.graph-node.is-level-meter .level-meter-modes button:focus-visible,
+:root[data-theme] .graph-stage .graph-node.is-level-meter .level-meter-modes button:focus-visible,
+.graph-node.is-level-meter .level-meter-target-toggle:focus-visible,
+:root[data-theme] .graph-stage .graph-node.is-level-meter .level-meter-target-toggle:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:2px; background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); }
+:root[data-theme] .graph-node.is-level-meter .level-meter-reset,
+.graph-node.is-level-meter .level-meter-reset { margin-left:auto; color:var(--spectrogram-dim); --ui-action-ink:var(--spectrogram-ink); }
+:root[data-theme] .graph-node.is-level-meter .level-meter-reset:hover,
+.graph-node.is-level-meter .level-meter-reset:hover { color:var(--spectrogram-ink); }
+#graphStage .graph-node.is-level-meter .level-meter-reset:focus-visible,
+.graph-node.is-level-meter .level-meter-reset:focus-visible { outline:1.5px solid var(--spectrogram-ink) !important; outline-offset:2px; background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); color:var(--spectrogram-ink); }
+.level-meter-modes > span { color:var(--spectrogram-dim); margin-left:2px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.level-meter-target-tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:nowrap; gap:5px; flex:0 0 auto; min-width:0; }
+.level-meter-target-control[hidden] { display:none; }
+.level-meter-target-control input { width:4.4ch; }
+.level-meter-tolerance-control input { width:3.8ch; }
+.level-meter-target-control > span { color:var(--spectrogram-dim); }
+.level-meter-content { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:14px; min-height:0; min-width:0; }
+.level-meter-instruments { min-width:0; min-height:0; }
+.level-meter-scroll {
+  position:relative; height:100%; overflow:hidden;
+  --spectrogram-target-hit-up:10px; --spectrogram-target-hit-down:4px;
+  --spectrogram-tol-hit-up:4px; --spectrogram-tol-hit-down:11px;
+}
+.graph-node.is-level-meter .level-meter-bank {
+  position:relative; width:100%; height:100%; min-width:0; min-height:0;
+}
+.level-meter-embedded {
+  position:relative; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden;
+  --spectrogram-target-hit-up:10px; --spectrogram-target-hit-down:4px;
+  --spectrogram-tol-hit-up:4px; --spectrogram-tol-hit-down:11px;
+}
+.level-meter-scroll .level-meter-target-band[hidden],
+.level-meter-scroll .spectrogram-threshold-line[hidden],
+.level-meter-scroll .spectrogram-threshold-label[hidden],
+.level-meter-scroll .spectrogram-tolerance-line[hidden],
+.level-meter-scroll .spectrogram-tolerance-label[hidden],
+.level-meter-embedded .level-meter-target-band[hidden],
+.level-meter-embedded .spectrogram-threshold-line[hidden],
+.level-meter-embedded .spectrogram-threshold-label[hidden],
+.level-meter-embedded .spectrogram-tolerance-line[hidden],
+.level-meter-embedded .spectrogram-tolerance-label[hidden] { display:none; }
+.level-meter-scroll .level-meter-target-band,
+.level-meter-embedded .level-meter-target-band {
+  position:absolute; pointer-events:none; z-index:1;
+  background:var(--level-meter-target-band-idle);
+  box-shadow:none;
+  transition:opacity 180ms ease-out;
+}
+.level-meter-scroll .level-meter-target-band.is-alert,
+.level-meter-embedded .level-meter-target-band.is-alert {
+  background:var(--level-meter-target-band-alert);
+  box-shadow:none;
+  transition-duration:70ms;
+}
+/* Unified amber target bar (2px) and strictly thinner default-visible tolerance line (1px). */
+.level-meter-scroll .spectrogram-threshold-line,
+.level-meter-embedded .spectrogram-threshold-line {
+  height:2px;
+  margin-top:-1px;
+  z-index:3;
+  background:var(--analyzer-target-idle,#f0b854);
+  opacity:.95;
+  box-shadow:var(--analyzer-target-idle-shadow,0 0 3px rgb(0 0 0 / .72),0 0 3px rgb(240 184 84 / .42));
+}
+.level-meter-scroll .level-meter-tolerance-line,
+.level-meter-embedded .level-meter-tolerance-line {
+  height:1px;
+  margin-top:-0.5px;
+  background:color-mix(in srgb,var(--analyzer-target-idle,#f0b854) 82%,var(--spectrogram-ink));
+  opacity:var(--analyzer-tol-opacity,.56);
+  box-shadow:none;
+  z-index:2;
+}
+.level-meter-scroll:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line,
+.level-meter-scroll .level-meter-tolerance-line:hover,
+.level-meter-embedded:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line,
+.level-meter-embedded .level-meter-tolerance-line:hover {
+  opacity:.95; box-shadow:var(--analyzer-tol-hover-shadow,0 0 4px 1px rgb(240 184 84 / .45));
+}
+.level-meter-scroll .level-meter-tolerance-line.is-alert,
+.level-meter-scroll:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line.is-alert,
+.level-meter-embedded .level-meter-tolerance-line.is-alert,
+.level-meter-embedded:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line.is-alert {
+  height:1px;
+  margin-top:-0.5px;
+  background:var(--spectrogram-alert-color,#ff6b2b);
+  opacity:.78;
+  box-shadow:0 0 5px 1px color-mix(in srgb,var(--spectrogram-alert-glow,rgb(255 107 43 / .72)) 60%,transparent);
+  transition-duration:70ms,70ms,70ms;
+}
+.level-meter-scroll .level-meter-tolerance-label,
+.level-meter-embedded .level-meter-tolerance-label {
+  font-size:calc(10.5px * var(--spectrogram-detail-scale,1));
+  line-height:1.2;
+}
+.level-meter-scroll:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-label,
+.level-meter-embedded:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-label { opacity:1; }
+.level-meter-scroll:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line,
+.level-meter-embedded:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line {
+  opacity:1; box-shadow:var(--analyzer-target-hover-shadow,0 0 6px 1.5px rgb(240 184 84 / .58));
+}
+.level-meter-scroll:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-label,
+.level-meter-embedded:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-label {
+  background-color:color-mix(in srgb,var(--spectrogram-ink) 12%,var(--spectrogram-surface));
+  box-shadow:0 2px 7px color-mix(in srgb,var(--spectrogram-ink) 16%,transparent);
+}
+.level-meter-scroll .spectrogram-threshold-line.is-alert,
+.level-meter-embedded .spectrogram-threshold-line.is-alert,
+.level-meter-scroll:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line.is-alert,
+.level-meter-embedded:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line.is-alert {
+  height:2.5px;
+  margin-top:-1.25px;
+  background:var(--spectrogram-alert-color,#ff6b2b);
+  opacity:1;
+  box-shadow:0 0 9px 2.5px var(--spectrogram-alert-glow,rgb(255 107 43 / .72)),0 0 2px 0 var(--spectrogram-alert-color,#ff6b2b);
+  transition-duration:70ms,70ms,70ms;
+}
+.level-meter-scroll .spectrogram-threshold-label,
+.level-meter-embedded .spectrogram-threshold-label {
+  font-size:calc(10.5px * var(--spectrogram-detail-scale,1));
+  line-height:1.2;
+}
+/* Canvas carries browser-resolved semantic colours for Worker OffscreenCanvas rendering. */
+.graph-node.is-level-meter .level-meter-gl-canvas,
+.level-meter-embedded .level-meter-gl-canvas {
+  display:block;
+  transform:translateZ(0); backface-visibility:hidden;
+}
+.graph-node.is-level-meter .level-meter-canvas,
+.level-meter-embedded .level-meter-canvas {
+  display:block; width:100%; height:100%;
+  transform:translateZ(0); backface-visibility:hidden;
+  border:0 none transparent; outline:0 none transparent;
+  background-color:transparent;
+  color:var(--level-meter-color);
+  caret-color:var(--spectrogram-ink);
+  border-top-color:var(--state-mute);
+  border-right-color:var(--spectrogram-dim);
+  border-bottom-color:color-mix(in srgb,var(--spectrogram-ink) 24%,var(--spectrogram-surface));
+  border-left-color:color-mix(in srgb,var(--spectrogram-ink) 58%,var(--spectrogram-surface));
+  outline-color:color-mix(in srgb,var(--spectrogram-ink) 42%,var(--spectrogram-surface));
+  font-family:var(--font-detail,sans-serif);
+}
+:root[data-theme="light"] :is(.graph-node.is-level-meter, .level-meter-embedded) .level-meter-canvas {
+  border-bottom-color:color-mix(in srgb,var(--spectrogram-ink) 14%,var(--spectrogram-surface));
+  border-left-color:color-mix(in srgb,var(--spectrogram-ink) 56%,var(--spectrogram-surface));
+}
+.level-meter-statistics { min-width:0; align-self:stretch; display:flex; flex-direction:column; justify-content:flex-start; gap:4px; }
+.level-meter-statistics header { display:flex; align-items:center; justify-content:space-between; min-height:22px; font-size:var(--level-lbl-size); font-weight:var(--fw-semibold,600); }
+.graph-node.is-level-meter .level-meter-statistics [data-level-target] { border:0; border-radius:3px; background:transparent; color:var(--spectrogram-ink); font:inherit; font-size:var(--level-target-size); line-height:1.15; cursor:pointer; padding:1px 4px; }
+.level-meter-statistics [data-level-target] { width:100%; min-height:20px; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.level-meter-statistics [data-level-target]:hover { background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); }
+.level-meter-statistics [data-level-target]:focus-visible,
+:root[data-theme] .graph-stage .graph-node.is-level-meter .level-meter-statistics [data-level-target]:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:2px; background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); }
+.level-meter-readouts { margin:0; display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0; align-self:start; padding-top:0; contain:layout style paint; }
+.level-meter-readout { display:grid; grid-template-columns:4.5em minmax(0,1fr); align-items:baseline; column-gap:0.55em; font-size:var(--level-lbl-size); line-height:1.1; }
+.level-meter-readout dt { color:color-mix(in srgb,var(--spectrogram-ink) 80%,transparent); white-space:nowrap; font-size:inherit; font-weight:var(--fw-medium,500); }
+.level-meter-readout dd { display:grid; grid-template-columns:calc(8 * 0.62em) calc(3.6 * var(--level-lbl-size)); align-items:baseline; column-gap:0.5em; margin:0; font-size:var(--level-num-size); line-height:1.1; }
+.level-meter-readout dd > span { display:inline-flex; justify-content:flex-end; align-items:baseline; width:calc(8 * 0.62em); white-space:nowrap; color:var(--spectrogram-ink); font-weight:var(--fw-semibold,600); letter-spacing:0; }
+.level-meter-character { display:inline-block; box-sizing:border-box; flex:0 0 0.62em; width:0.62em; line-height:1.1; text-align:center; }
+.level-meter-readout small { display:block; width:3.6em; white-space:nowrap; text-align:left; color:var(--spectrogram-dim); font-size:var(--level-lbl-size); line-height:1.1; }
+/* Numeric typography follows the shared detail preference, including live changes. */
+:root[data-theme] .graph-node.is-level-meter [data-level-value] {
+  font-family:var(--font-detail,sans-serif); font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1; font-size:var(--level-num-size); font-style:normal; line-height:1.1;
+}
+:root[data-theme] .graph-node.is-level-meter .level-meter-readout small { color:var(--spectrogram-dim); font-size:var(--level-lbl-size); }
+.level-meter-footer { display:flex; align-items:center; gap:8px; justify-content:space-between; min-width:0; color:var(--spectrogram-dim); font-size:calc(12px * var(--spectrogram-detail-scale,1)); }
+.level-meter-footer > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.level-meter-bandpass-badge {
+  display:inline-flex; align-items:center; gap:4px; padding:0 6px; height:16px; line-height:14px;
+  border-radius:3px; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:calc(10.5px * var(--spectrogram-detail-scale,1)); font-variant-numeric:tabular-nums;
+  color:var(--spectrogram-ink);
+  border:1px solid color-mix(in srgb,var(--level-bp-hue,var(--spectrogram-band-low-mid,#e8c04b)) 58%,transparent);
+  background:color-mix(in srgb,var(--level-bp-hue,var(--spectrogram-band-low-mid,#e8c04b)) 15%,transparent);
+}
+.level-meter-bandpass-badge::before {
+  content:""; width:5px; height:5px; border-radius:50%; flex:none;
+  background:var(--level-bp-hue,var(--spectrogram-band-low-mid,#e8c04b));
+}
+.level-meter-bandpass-badge[hidden] { display:none; }
+.level-meter-footer [data-level-format] { min-width:0; max-width:55%; border:0; padding:0 4px; border-radius:3px; background:transparent; color:var(--spectrogram-ink); font:inherit; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.level-meter-footer [data-level-format]:focus-visible,
+:root[data-theme] .graph-stage .graph-node.is-level-meter .level-meter-footer [data-level-format]:focus-visible { outline:1.5px solid var(--spectrogram-ink); outline-offset:2px; background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); }
+.level-meter-footer [data-level-format]:hover { background:color-mix(in srgb,var(--spectrogram-ink) 12%,transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .level-meter-scroll .level-meter-target-band,
+  .level-meter-scroll .level-meter-target-band.is-alert,
+  .level-meter-embedded .level-meter-target-band,
+  .level-meter-embedded .level-meter-target-band.is-alert,
+  .level-meter-scroll .level-meter-tolerance-line,
+  .level-meter-scroll .level-meter-tolerance-line.is-alert,
+  .level-meter-scroll:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line.is-alert,
+  .level-meter-embedded .level-meter-tolerance-line,
+  .level-meter-embedded .level-meter-tolerance-line.is-alert,
+  .level-meter-embedded:is(.is-tolerance-hovered,.is-tolerance-dragging) .level-meter-tolerance-line.is-alert,
+  .level-meter-scroll .spectrogram-threshold-line,
+  .level-meter-embedded .spectrogram-threshold-line,
+  .level-meter-scroll .spectrogram-threshold-line.is-alert,
+  .level-meter-embedded .spectrogram-threshold-line.is-alert,
+  .level-meter-scroll:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line.is-alert,
+  .level-meter-embedded:is(.is-target-hovered,.is-target-dragging) .spectrogram-threshold-line.is-alert {
+    transition:none;
+  }
+}

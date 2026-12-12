@@ -1,0 +1,75 @@
+/* Shared CLR Router / Chlora Strip / CLR 3D Panner patch controls.
+   User-approved 2026-11-01: Router idle material, input blue, process yellow,
+   output red; smaller jacks and outline-only mixer selection. Scope is Strip
+   patching only: no Graph node palette or audio state is changed. */
+:root {
+  --cl-patch-idle:#c9bcab;
+  --cl-patch-idle-ink:#453b35;
+  --cl-patch-input:#465966;
+  --cl-patch-process:var(--state-solo,#ffd078);
+  --cl-patch-output:#7a2e3a;
+  --cl-patch-output-ink:#fff8f0;
+  --cl-patch-process-ink:#342a25;
+  --cl-patch-ring:color-mix(in srgb,var(--cl-patch-output) 62%,transparent);
+}
+:root[data-theme="dark"] {
+  --cl-patch-idle:var(--dark-control);
+  --cl-patch-idle-ink:var(--dark-bg);
+  --cl-patch-input:var(--dark-in);
+  --cl-patch-process:var(--dark-warn);
+  --cl-patch-output:var(--dark-node-out);
+  --cl-patch-output-ink:var(--dark-text);
+  --cl-patch-process-ink:var(--dark-bg);
+}
+#routing #routeInput {--cl-patch-active:var(--cl-patch-input);--cl-patch-active-ink:#fff8f0}
+#routing #routeProcess {--cl-patch-active:var(--cl-patch-process);--cl-patch-active-ink:var(--cl-patch-process-ink)}
+#routing #routeOutput {--cl-patch-active:var(--cl-patch-output);--cl-patch-active-ink:var(--cl-patch-output-ink)}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port {
+  border:0;border-radius:50%;background:var(--cl-patch-idle);color:var(--cl-patch-idle-ink);
+  box-shadow:none;outline:none;text-decoration:none;font-weight:var(--fw-regular);
+  /* The label below owns glyph sizing independently of the 28px hit area. */
+  font-size:10px;font-variant-numeric:tabular-nums;
+  box-sizing:border-box;padding:0 1px;
+  transform-origin:0 0;scale:1;
+  transition:box-shadow 180ms ease-out,scale 100ms ease-out;
+}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port > .cl-port-label {
+  /* 20px laid out at half scale keeps a 10px visual label at every UI zoom,
+     without WebKit's small-font enlargement at 75%. Keep 1px side clearance. */
+  position:absolute;left:50%;top:50%;width:calc(200% - 4px);
+  font-size:20px;line-height:1;font-variation-settings:"opsz" 10;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  pointer-events:none;transform:translate(-50%,-50%) scale(.5);transform-origin:50% 50%;
+}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port:not(:disabled,[aria-disabled="true"]):is(:hover,:focus-visible,.selected,.drag-src,.drop-ok,.drop-target,.pending) {
+  background:var(--cl-patch-active);border-color:var(--cl-patch-active);color:var(--cl-patch-active-ink);
+  box-shadow:0 0 10px color-mix(in srgb,var(--cl-patch-active) 55%,transparent),0 3px 7px #0004;
+  outline:none;text-decoration:none;
+}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port:is(.selected,:focus-visible) {font-weight:var(--fw-bold)}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port:not(:disabled,[aria-disabled="true"]):hover {scale:1.05}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port:not(:disabled,[aria-disabled="true"]):active {scale:.95}
+:root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port.drop-invalid {outline:2px dashed var(--state-mute);outline-offset:4px}
+/* Cable widths and free-drag dashes share the Router's measured primitives.
+   Endpoints and the existing routing/cable-colour owners stay intact. */
+:root[data-theme] body #routing #routeWires path.under {stroke-width:5}
+:root[data-theme] body #routing #routeWires path.core {stroke-width:2}
+:root[data-theme] body #routing #routeWires path.core:is(.selected,.related) {stroke-width:2.5}
+:root[data-theme] body #routing #routeDragPreview path {stroke-width:2;stroke-dasharray:4 4;stroke-linecap:round}
+/* The motion frame is the selection indicator; signal controls retain their
+   own material and the thin permanent column divider. */
+:root[data-theme] body #mixerGrid .channel:is(.selected,.route-related) {background-color:transparent;box-shadow:none;border-radius:0}
+:root[data-theme] body #mixerGrid .channel.selected .channel-head {background-color:transparent;box-shadow:none;text-decoration:none;font-weight:var(--fw-regular)}
+:root[data-theme] body :is(.cl-selection-frame,.strip-selection-layer[data-selection-kind="mixer"] .strip-selection-frame) rect {fill:none;stroke:var(--cl-patch-ring);stroke-width:1.5}
+/* Router's input top marker is retained; no whole-column selection wash. */
+:root[data-theme] body #inputMeters .cl-input-meter.route-related {background-color:transparent;box-shadow:inset 0 2px 0 var(--cl-patch-input);border-radius:7px}
+/* Panner uses the same destination signal ink as Router, in every palette. */
+:root[data-theme] body #pannerApp #mixerGrid .channel-meter {
+  background-image:none;background:color-mix(in srgb,var(--cl-patch-output) 82%,var(--ink));
+}
+:root[data-theme] body #pannerApp #mixerGrid .channel-well::before {
+  background:color-mix(in srgb,var(--cl-patch-output) 24%,var(--graph-node-io-surface));
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-theme] body #routing :is(#routeInput,#routeProcess,#routeOutput) .port {transition:none}
+}

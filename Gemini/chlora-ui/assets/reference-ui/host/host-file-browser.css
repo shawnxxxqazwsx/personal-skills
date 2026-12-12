@@ -1,0 +1,1529 @@
+/* Chlora Built-in File Browser — 1:1 faithful restoration of original HostIrFileBrowser (857ccb40e~1)
+ * - Top-layer <dialog id="chloraFileBrowser" class="cfb-dialog"> (transparent backdrop, 20px radius, 1px rim)
+ * - Exact 4 original HostIrBrowserTheme palettes (irLoader Light/Dark, audioSource Light/Dark)
+ * - Zero host override variables (--dark-bg etc.), uniform paper across all 3 columns, no vertical dividers
+ * - Exact typography roles:
+ *   --font-title (dialog title, Locations/Quick Access/Current path headings, sidebar place items,
+ *     Name column header, File name label, primary & inline action buttons),
+ *   --font-detail (path/name inputs, file rows, Size/Modified headers & cells, path tree items,
+ *     empty state, status bar, context menu items)
+ */
+
+#chloraFileBrowser [hidden] {
+  display: none !important;
+}
+
+#chloraFileBrowser.cfb-dialog:not([open]) {
+  display: none;
+}
+
+/* ============================================================================
+ * 1. Exact 4 Original HostIrBrowserTheme Palettes (HostIrFileBrowser.cpp:37-73)
+ * ============================================================================ */
+
+/* Default: irLoader Light */
+#chloraFileBrowser.cfb-dialog,
+#chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"] {
+  --cfb-paper: #fff7e9;
+  --cfb-control: #fffaf0;
+  --cfb-ink: #342a25;
+  --cfb-dim: #6f5d52;
+  --cfb-line: rgba(120, 96, 74, 0.18);
+  --cfb-accent: #8e344d;
+  --cfb-selection: #e7c0ca;
+  --cfb-secondary: #276b57;
+  --cfb-nav-selection: #bddccd;
+  --cfb-rim: rgba(120, 96, 74, 0.25);
+  --cfb-primary-bg: color-mix(in srgb, #8e344d 12%, #fff7e9);
+  --cfb-shadow: 0 12px 38px rgba(52, 42, 37, 0.14), 0 2px 10px rgba(52, 42, 37, 0.06);
+  --cfb-menu-shadow: 0 8px 24px rgba(52, 42, 37, 0.14), 0 1px 4px rgba(52, 42, 37, 0.08);
+}
+
+/* audioSource Light */
+#chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"] {
+  --cfb-paper: #eef0dc;
+  --cfb-control: #eef0dc;
+  --cfb-ink: #342a25;
+  --cfb-dim: #79665a;
+  --cfb-line: #af9475;
+  --cfb-accent: #81522b;
+  --cfb-selection: #d4cab2;
+  --cfb-secondary: #79665a;
+  --cfb-nav-selection: #dfdac3;
+  --cfb-rim: #af9475;
+  --cfb-primary-bg: color-mix(in srgb, #81522b 12%, #eef0dc);
+  --cfb-shadow: 0 12px 38px rgba(52, 42, 37, 0.14), 0 2px 10px rgba(52, 42, 37, 0.06);
+  --cfb-menu-shadow: 0 8px 24px rgba(52, 42, 37, 0.14), 0 1px 4px rgba(52, 42, 37, 0.08);
+}
+
+/* irLoader Dark */
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog,
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog,
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"],
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"] {
+  --cfb-paper: #242322;
+  --cfb-control: #3d3d3d;
+  --cfb-ink: #c5bfb5;
+  --cfb-dim: #a39e96;
+  --cfb-line: #545454;
+  --cfb-accent: #ee9fb5;
+  --cfb-selection: #613e4b;
+  --cfb-secondary: #83d0ad;
+  --cfb-nav-selection: #345342;
+  --cfb-rim: rgba(224, 214, 198, 0.24);
+  --cfb-primary-bg: color-mix(in srgb, #ee9fb5 12%, #242322);
+  --cfb-shadow: 0 16px 46px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.20);
+  --cfb-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.46), 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+
+/* audioSource Dark */
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"],
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"] {
+  --cfb-paper: #3d3d3d;
+  --cfb-control: #1a1a1a;
+  --cfb-ink: #c5bfb5;
+  --cfb-dim: #98938b;
+  --cfb-line: #727272;
+  --cfb-accent: #c5bfb5;
+  --cfb-selection: #1d1d1d;
+  --cfb-secondary: #98938b;
+  --cfb-nav-selection: #1d1d1d;
+  --cfb-rim: #727272;
+  --cfb-primary-bg: color-mix(in srgb, #c5bfb5 12%, #3d3d3d);
+  --cfb-shadow: 0 16px 46px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.20);
+  --cfb-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.46), 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+
+/* ============================================================================
+ * 1b. IR Import View Theme Tokens (hostIrImportTheme — Light & 3 Dark Themes)
+ * ============================================================================ */
+
+#chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+#chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"][data-view="ir-import"],
+#chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"][data-view="ir-import"] {
+  --iri-paper: #f1dbdc;
+  --iri-control: #f1dbdc;
+  --iri-ink: #362e2e;
+  --iri-dim: #4f4a4a;
+  --iri-line: rgba(54, 46, 46, 0.16);
+  --iri-accent: #8e344d;
+  --iri-selection: #e7c0ca;
+  --iri-secondary: #276b57;
+  --iri-nav-selection: #bddccd;
+  --iri-rim: rgba(120, 96, 74, 0.25);
+  --iri-primary-bg: color-mix(in srgb, #8e344d 12%, #f1dbdc);
+  --iri-menu-shadow: 0 8px 24px rgba(54, 46, 46, 0.16), 0 1px 4px rgba(54, 46, 46, 0.08);
+  --iri-drag-shadow: 0 3px 8px rgba(54, 46, 46, 0.22);
+  --cfb-paper: var(--iri-paper);
+  --cfb-control: var(--iri-control);
+  --cfb-ink: var(--iri-ink);
+  --cfb-dim: var(--iri-dim);
+  --cfb-line: var(--iri-line);
+  --cfb-accent: var(--iri-accent);
+  --cfb-selection: var(--iri-selection);
+  --cfb-secondary: var(--iri-secondary);
+  --cfb-nav-selection: var(--iri-nav-selection);
+  --cfb-rim: var(--iri-rim);
+  --cfb-primary-bg: var(--iri-primary-bg);
+  --cfb-menu-shadow: var(--iri-menu-shadow);
+  width: min(1140px, calc(var(--chlora-ui-vw, 100vw) - 28px));
+  height: min(700px, calc(var(--chlora-ui-vh, 100vh) - 28px));
+  min-width: min(620px, calc(var(--chlora-ui-vw, 100vw) - 28px));
+  min-height: min(420px, calc(var(--chlora-ui-vh, 100vh) - 28px));
+  max-width: min(1600px, calc(var(--chlora-ui-vw, 100vw) - 16px));
+  max-height: min(1040px, calc(var(--chlora-ui-vh, 100vh) - 16px));
+  background: var(--iri-paper);
+  color: var(--iri-ink);
+  border-color: var(--iri-rim);
+}
+
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"][data-view="ir-import"],
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="irLoader"][data-view="ir-import"],
+html[data-theme="dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"][data-view="ir-import"],
+html[data-theme="foundry-dark"] #chloraFileBrowser.cfb-dialog[data-palette-role="audioSource"][data-view="ir-import"],
+html[data-theme="dark"][data-dark-palette="graphite"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="dark"][data-dark-palette="slate"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="dark"][data-dark-palette="carbon"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="foundry-dark"][data-dark-palette="graphite"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="foundry-dark"][data-dark-palette="slate"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"],
+html[data-theme="foundry-dark"][data-dark-palette="carbon"] #chloraFileBrowser.cfb-dialog[data-view="ir-import"] {
+  --iri-paper: #3d3b3b;
+  --iri-control: #3d3b3b;
+  --iri-ink: #e4cecf;
+  --iri-dim: #e4cecf;
+  --iri-line: rgba(228, 206, 207, 0.16);
+  --iri-accent: #ee9fb5;
+  --iri-selection: #613e4b;
+  --iri-secondary: #83d0ad;
+  --iri-nav-selection: #345342;
+  --iri-rim: rgba(224, 214, 198, 0.24);
+  --iri-primary-bg: color-mix(in srgb, #ee9fb5 12%, #3d3b3b);
+  --iri-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.46), 0 1px 4px rgba(0, 0, 0, 0.24);
+  --iri-drag-shadow: 0 3px 8px rgba(0, 0, 0, 0.38);
+  --cfb-paper: var(--iri-paper);
+  --cfb-control: var(--iri-control);
+  --cfb-ink: var(--iri-ink);
+  --cfb-dim: var(--iri-dim);
+  --cfb-line: var(--iri-line);
+  --cfb-accent: var(--iri-accent);
+  --cfb-selection: var(--iri-selection);
+  --cfb-secondary: var(--iri-secondary);
+  --cfb-nav-selection: var(--iri-nav-selection);
+  --cfb-rim: var(--iri-rim);
+  --cfb-primary-bg: var(--iri-primary-bg);
+  --cfb-menu-shadow: var(--iri-menu-shadow);
+}
+
+#chloraFileBrowser.cfb-dialog[data-view="ir-import"] .cfb-titlebar {
+  background: var(--iri-paper);
+  color: var(--iri-ink);
+  border-bottom: none;
+}
+
+#chloraFileBrowser.cfb-dialog[data-view="ir-import"] .cfb-title {
+  color: var(--iri-ink);
+}
+
+.cfb-ir-import-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--iri-paper, var(--cfb-paper));
+  color: var(--iri-ink, var(--cfb-ink));
+}
+
+.cfb-dissolve-overlay.cfb-view-dissolve {
+  top: 44px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+}
+
+/* ============================================================================
+ * 2. Top-Layer Dialog Window Frame (PickerWindow)
+ * ============================================================================ */
+
+#chloraFileBrowser.cfb-dialog {
+  --cfb-font-heading: var(--font-title, "Charm", sans-serif);
+  --cfb-font-body: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  inset: auto;
+  width: min(1140px, calc(var(--chlora-ui-vw, 100vw) - 28px));
+  height: min(700px, calc(var(--chlora-ui-vh, 100vh) - 28px));
+  min-width: min(620px, calc(var(--chlora-ui-vw, 100vw) - 28px));
+  min-height: min(420px, calc(var(--chlora-ui-vh, 100vh) - 28px));
+  max-width: min(1600px, calc(var(--chlora-ui-vw, 100vw) - 16px));
+  max-height: min(1040px, calc(var(--chlora-ui-vh, 100vh) - 16px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--cfb-paper);
+  color: var(--cfb-ink);
+  border: 1px solid var(--cfb-rim);
+  border-radius: 20px;
+  box-shadow: var(--cfb-shadow);
+  overflow: hidden;
+  outline: none;
+  font-family: var(--cfb-font-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#chloraFileBrowser.cfb-dialog::backdrop {
+  background: transparent;
+}
+
+#chloraFileBrowser.cfb-dialog *,
+#chloraFileBrowser.cfb-dialog *::before,
+#chloraFileBrowser.cfb-dialog *::after {
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+ * 3. Independent 44px Title Bar (unified across browser & ir-import)
+ * ============================================================================ */
+
+.cfb-titlebar {
+  position: relative;
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 50px 0 22px;
+  background: var(--cfb-paper);
+  border-bottom: none;
+  cursor: default;
+  touch-action: none;
+}
+
+.cfb-title {
+  margin: 0;
+  font-family: var(--cfb-font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--cfb-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cfb-close-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cfb-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-close-btn:hover {
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+}
+
+.cfb-close-btn:active {
+  background: color-mix(in srgb, var(--cfb-selection) 75%, transparent);
+}
+
+.cfb-close-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+  border-radius: 999px;
+}
+
+.cfb-close-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* ============================================================================
+ * 4. Main Content Area
+ * ============================================================================ */
+
+.cfb-content {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  background: var(--cfb-paper);
+}
+
+/* Navigation bar (32px height, 14px bottom gap) */
+.cfb-nav {
+  height: 32px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.cfb-icon-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cfb-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+}
+
+.cfb-icon-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cfb-selection) 75%, transparent);
+}
+
+.cfb-icon-btn:disabled {
+  color: color-mix(in srgb, var(--cfb-dim) 38%, transparent);
+  cursor: default;
+}
+
+.cfb-icon-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+  border-radius: 999px;
+}
+
+.cfb-icon-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+#cfbBackBtn {
+  margin-right: 10px;
+}
+
+#cfbRefreshBtn {
+  margin-left: 8px;
+}
+
+/* HostIrPathEditor — transparent background + U-shaped rounded accent underline */
+.cfb-editor-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.cfb-editor-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  border-left: 1px solid var(--cfb-accent);
+  border-right: 1px solid var(--cfb-accent);
+  border-bottom: 1px solid var(--cfb-accent);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.cfb-editor-wrap:focus-within::after {
+  border-left-width: 1.5px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  opacity: 0.9;
+}
+
+.cfb-text-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--cfb-ink);
+  caret-color: var(--cfb-ink);
+  font-family: var(--cfb-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0;
+  outline: none;
+  user-select: text;
+}
+
+.cfb-text-input::placeholder {
+  color: var(--cfb-dim);
+  opacity: 1;
+}
+
+.cfb-text-input::selection {
+  background: color-mix(in srgb, var(--cfb-accent) 22%, transparent);
+  color: var(--cfb-ink);
+}
+
+/* Save File Name row (32px height, 12px bottom gap, directly below nav bar) */
+.cfb-save-row {
+  height: 32px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.cfb-save-label {
+  width: 96px;
+  flex: 0 0 96px;
+  font-family: var(--cfb-font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 25px;
+  letter-spacing: 0;
+  color: var(--cfb-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================================
+ * 5. Three-Column Main Body (Uniform Paper, Zero Vertical Dividers)
+ * ============================================================================ */
+
+.cfb-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  background: var(--cfb-paper);
+}
+
+/* Left Sidebar: Locations + Quick Access */
+.cfb-sidebar {
+  width: 192px;
+  flex: 0 0 192px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cfb-paper);
+}
+
+#chloraFileBrowser.cfb-dialog.is-compact-side .cfb-sidebar {
+  width: 142px;
+  flex-basis: 142px;
+}
+
+#chloraFileBrowser.cfb-dialog.is-compact-side .cfb-place-btn {
+  font-size: 14.5px;
+  padding: 0 8px 0 31px;
+}
+
+.cfb-pane-heading {
+  height: 30px;
+  flex: 0 0 30px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  font-family: var(--cfb-font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: var(--cfb-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Scrollable Pane Wrapper with Auto-Hiding 6px Scrollbar */
+.cfb-scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cfb-scroll-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.cfb-scroll-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.cfb-scroll-content {
+  position: relative;
+  min-height: 100%;
+  padding-right: 6px;
+}
+
+.cfb-scrollbar-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.cfb-scrollbar-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--cfb-dim);
+  opacity: 0;
+  pointer-events: auto;
+  cursor: default;
+  will-change: opacity, transform;
+}
+
+/* Sidebar Items */
+.cfb-quick-heading {
+  height: 26px;
+  margin-top: 14px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  font-family: var(--cfb-font-heading);
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--cfb-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cfb-place-btn {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 33px;
+  margin-bottom: 5px;
+  padding: 0 12px 0 36px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 33px;
+  letter-spacing: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.cfb-place-btn.is-current {
+  font-weight: 700;
+}
+
+.cfb-place-btn:disabled {
+  color: color-mix(in srgb, var(--cfb-dim) 50%, transparent);
+  cursor: default;
+}
+
+.cfb-place-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-secondary);
+  border-radius: 13px;
+}
+
+.cfb-place-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--cfb-secondary);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cfb-place-btn:disabled .cfb-place-icon {
+  color: color-mix(in srgb, var(--cfb-dim) 40%, transparent);
+}
+
+.cfb-place-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.cfb-place-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+ * 6. Center Column: File List
+ * ============================================================================ */
+
+.cfb-list-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cfb-paper);
+  --cfb-size-col: 86px;
+  --cfb-mod-col: 148px;
+}
+
+.cfb-list-pane.is-mid-cols {
+  --cfb-size-col: 72px;
+  --cfb-mod-col: 120px;
+}
+
+.cfb-list-pane.is-narrow-cols {
+  --cfb-size-col: 58px;
+  --cfb-mod-col: 92px;
+}
+
+.cfb-list-head {
+  height: 30px;
+  flex: 0 0 30px;
+  margin-bottom: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cfb-size-col) var(--cfb-mod-col);
+  align-items: center;
+  padding-right: 6px;
+  border-bottom: 1px solid var(--cfb-line);
+  background: var(--cfb-paper);
+}
+
+.cfb-col-btn {
+  height: 25px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cfb-dim);
+  font-family: var(--cfb-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 25px;
+  letter-spacing: 0.015em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  min-width: 0;
+  overflow: hidden;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-col-btn:hover {
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+}
+
+.cfb-col-btn:active {
+  background: color-mix(in srgb, var(--cfb-selection) 75%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 42%, transparent);
+}
+
+.cfb-col-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+  border-radius: 999px;
+}
+
+.cfb-col-btn.cfb-col-name {
+  margin-left: 4px;
+  margin-right: 8px;
+  padding: 0 10px;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 25px;
+  letter-spacing: 0;
+}
+
+.cfb-col-btn.cfb-col-size {
+  margin-left: -10px;
+  margin-right: 8px;
+  padding: 0 10px;
+}
+
+.cfb-col-btn.cfb-col-modified {
+  margin-left: -10px;
+  margin-right: 4px;
+  padding: 0 10px;
+}
+
+.cfb-col-btn.is-active {
+  color: var(--cfb-accent);
+}
+
+.cfb-sort-arrow {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  display: inline-block;
+}
+
+.cfb-list-content {
+  position: relative;
+  min-height: 100%;
+  padding-right: 6px;
+}
+
+.cfb-row {
+  position: relative;
+  z-index: 2;
+  height: 32px;
+  margin-bottom: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cfb-size-col) var(--cfb-mod-col);
+  align-items: center;
+  cursor: default;
+}
+
+.cfb-row.is-disabled {
+  opacity: 0.45;
+}
+
+#cfbListViewport:focus-visible .cfb-row.is-focused::after {
+  content: "";
+  position: absolute;
+  inset: 1px 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cfb-accent);
+  pointer-events: none;
+}
+
+.cfb-cell-name {
+  position: relative;
+  min-width: 0;
+  padding: 0 10px 0 40px;
+  font-family: var(--cfb-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0;
+  color: var(--cfb-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.cfb-name-text {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfb-copy-badge {
+  flex: 0 0 auto;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--cfb-accent) 16%, var(--cfb-paper));
+  color: var(--cfb-accent);
+  font-family: var(--cfb-font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-row.is-selected .cfb-copy-badge {
+  background: var(--cfb-paper);
+  border-color: color-mix(in srgb, var(--cfb-accent) 38%, transparent);
+}
+
+.cfb-copy-badge:hover {
+  border-color: color-mix(in srgb, var(--cfb-accent) 60%, transparent);
+}
+
+.cfb-copy-badge:focus-visible {
+  box-shadow: 0 0 0 1.5px var(--cfb-accent);
+}
+
+.cfb-row-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--cfb-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cfb-row.is-dir:not(.is-package) .cfb-row-icon {
+  color: var(--cfb-secondary);
+}
+
+.cfb-row-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.cfb-cell-size,
+.cfb-cell-modified {
+  font-family: var(--cfb-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0;
+  color: var(--cfb-dim);
+  text-align: left;
+  padding-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfb-row.is-selected .cfb-cell-size,
+.cfb-row.is-selected .cfb-cell-modified {
+  color: var(--cfb-ink);
+}
+
+/* Empty & TCC Access Prompt inside File List */
+.cfb-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 12.5px;
+  color: var(--cfb-dim);
+  pointer-events: none;
+}
+
+.cfb-empty.has-action {
+  pointer-events: auto;
+}
+
+/* ============================================================================
+ * 7. Right Column: Current Path Ancestor Tree
+ * ============================================================================ */
+
+.cfb-tree-pane {
+  width: clamp(176px, calc(24% - 10px), 330px);
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cfb-paper);
+}
+
+.cfb-tree-content {
+  position: relative;
+  min-height: 100%;
+  padding-right: 6px;
+}
+
+.cfb-tree-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cfb-tree-btn {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 30px;
+  margin-bottom: 4px;
+  padding: 0 8px 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  display: block;
+}
+
+.cfb-tree-btn.is-current {
+  font-weight: 600;
+}
+
+.cfb-tree-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-secondary);
+  border-radius: 13px;
+}
+
+/* ============================================================================
+ * 8. Analytical Spring Motion Layers (SelectionLayer & HoverBubble)
+ * ============================================================================ */
+
+.cfb-motion-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.cfb-sel-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 12px;
+  background: var(--cfb-selection);
+  will-change: transform, width, height, opacity;
+}
+
+.cfb-sel-pill.is-nav {
+  background: var(--cfb-nav-selection);
+}
+
+.cfb-sel-pill.has-stripe::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 5px;
+  width: 2px;
+  height: calc(100% - 10px);
+  border-radius: 1px;
+  background: var(--cfb-accent);
+}
+
+.cfb-hover-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+
+.cfb-hover-bubble.is-nav {
+  background: color-mix(in srgb, var(--cfb-nav-selection) 40%, transparent);
+  border-color: color-mix(in srgb, var(--cfb-secondary) 32%, transparent);
+}
+
+/* Directory Dissolve Snapshot Overlay */
+.cfb-dissolve-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: var(--cfb-paper);
+  pointer-events: auto;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+/* ============================================================================
+ * 9. Inline Rows Above Footer (New Folder & Overwrite Confirmation)
+ * ============================================================================ */
+
+.cfb-inline-row {
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  background: var(--cfb-paper);
+}
+
+.cfb-btn-flat {
+  height: 32px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-btn-flat:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+}
+
+.cfb-btn-flat:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cfb-selection) 75%, transparent);
+}
+
+.cfb-btn-flat:disabled {
+  color: color-mix(in srgb, var(--cfb-dim) 50%, transparent);
+  cursor: default;
+}
+
+.cfb-btn-flat:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+  border-radius: 999px;
+}
+
+#cfbNewFolderBtn {
+  min-width: 104px;
+}
+
+#cfbCreateFolderBtn {
+  min-width: 148px;
+}
+
+#cfbCancelFolderBtn {
+  min-width: 80px;
+}
+
+#cfbKeepEditingBtn {
+  min-width: 118px;
+}
+
+#cfbConfirmExistingBtn {
+  min-width: 156px;
+}
+
+#cfbGrantAccessBtn {
+  height: 32px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--cfb-primary-bg);
+  color: var(--cfb-accent);
+  font-family: var(--cfb-font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.005em;
+}
+
+/* ============================================================================
+ * 10. Footer Bar (34px height, 12px top gap)
+ * ============================================================================ */
+
+.cfb-footer {
+  height: 34px;
+  flex: 0 0 34px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cfb-paper);
+}
+
+.cfb-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--cfb-font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--cfb-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfb-status.is-error {
+  color: var(--cfb-accent);
+}
+
+/* Primary Action Button */
+.cfb-primary-btn {
+  min-width: 88px;
+  height: 32px;
+  padding: 0 18px;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cfb-primary-bg) 50%, transparent);
+  color: var(--cfb-accent);
+  font-family: var(--cfb-font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cfb-primary-btn.is-wide {
+  min-width: 112px;
+}
+
+.cfb-primary-btn.is-copies {
+  min-width: 104px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfb-primary-btn:hover:not(:disabled) {
+  background: var(--cfb-primary-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 32%, transparent);
+}
+
+.cfb-primary-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cfb-selection) 70%, transparent);
+}
+
+.cfb-primary-btn:disabled {
+  background: transparent;
+  color: color-mix(in srgb, var(--cfb-dim) 50%, transparent);
+  cursor: default;
+}
+
+.cfb-primary-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+  border-radius: 999px;
+}
+
+/* ============================================================================
+ * 11. Context Menu (HostIrContextMenu: 240px, paper bg, 1px line, 8px radius)
+ * ============================================================================ */
+
+.cfb-ctx-menu {
+  position: absolute;
+  z-index: 30;
+  width: 236px;
+  padding: 4px;
+  background: var(--cfb-paper);
+  border: 1px solid var(--cfb-line);
+  border-radius: 8px;
+  box-shadow: var(--cfb-menu-shadow);
+  outline: none;
+  will-change: transform, opacity;
+}
+
+.cfb-ctx-items {
+  position: relative;
+  z-index: 2;
+}
+
+.cfb-ctx-item {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+}
+
+.cfb-ctx-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+}
+
+.cfb-ctx-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfb-ctx-meta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cfb-ctx-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cfb-accent);
+}
+
+.cfb-ctx-chevron {
+  width: 10px;
+  height: 10px;
+  color: var(--cfb-dim);
+  display: block;
+}
+
+.cfb-ctx-item:disabled {
+  color: color-mix(in srgb, var(--cfb-dim) 62%, transparent);
+}
+
+.cfb-ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--cfb-line);
+}
+
+@keyframes cfbSubmenuReveal {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cfb-ctx-submenu {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  z-index: 32;
+  width: 144px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--cfb-line);
+  background: var(--cfb-paper);
+  box-shadow: var(--cfb-menu-shadow);
+  outline: none;
+  animation: cfbSubmenuReveal 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cfb-ctx-submenu.is-custom-open {
+  width: 178px;
+}
+
+.cfb-ctx-submenu.is-flip-left {
+  left: auto;
+  right: calc(100% + 4px);
+}
+
+.cfb-ctx-subitem {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cfb-ink);
+  font-family: var(--cfb-font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+
+.cfb-ctx-subitem:hover,
+.cfb-ctx-subitem.is-armed {
+  background: color-mix(in srgb, var(--cfb-selection) 40%, transparent);
+}
+
+.cfb-ctx-subitem.is-current {
+  background: color-mix(in srgb, var(--cfb-selection) 65%, transparent);
+  color: var(--cfb-ink);
+  font-weight: 600;
+}
+
+.cfb-ctx-subitem.is-current::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--cfb-accent);
+}
+
+.cfb-ctx-subitem:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--cfb-accent);
+}
+
+.cfb-ctx-custom-row {
+  height: 28px;
+  margin-top: 2px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cfb-ctx-custom-prefix {
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cfb-accent);
+  flex: 0 0 auto;
+}
+
+.cfb-ctx-custom-input {
+  width: 56px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--cfb-line);
+  background: var(--cfb-control);
+  color: var(--cfb-ink);
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  user-select: text;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.cfb-ctx-custom-input:focus,
+.cfb-ctx-custom-input:focus-visible {
+  border-color: var(--cfb-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cfb-accent) 45%, transparent);
+}
+
+.cfb-ctx-custom-input.is-invalid {
+  border-color: var(--cfb-accent);
+  box-shadow: 0 0 0 1.5px var(--cfb-accent);
+}
+
+.cfb-ctx-custom-ok {
+  height: 22px;
+  padding: 0 10px;
+  margin-left: auto;
+  border: 1px solid color-mix(in srgb, var(--cfb-accent) 36%, transparent);
+  border-radius: 999px;
+  background: var(--cfb-primary-bg);
+  color: var(--cfb-accent);
+  font-family: var(--font-detail, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.cfb-ctx-custom-ok:hover {
+  background: color-mix(in srgb, var(--cfb-selection) 55%, transparent);
+}
+
+.cfb-ctx-custom-ok:focus-visible {
+  box-shadow: 0 0 0 1.5px var(--cfb-accent);
+}
+
+/* ============================================================================
+ * 12. Window Resize Handles (edges & bottom-right corner)
+ * ============================================================================ */
+
+.cfb-resize-handle {
+  position: absolute;
+  z-index: 15;
+  touch-action: none;
+}
+
+.cfb-resize-e {
+  top: 20px;
+  right: 0;
+  bottom: 20px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.cfb-resize-w {
+  top: 20px;
+  left: 0;
+  bottom: 20px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.cfb-resize-s {
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.cfb-resize-se {
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+
+.cfb-resize-sw {
+  left: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nesw-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chloraFileBrowser.cfb-dialog *,
+  #chloraFileBrowser.cfb-dialog *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

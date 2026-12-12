@@ -1,0 +1,100 @@
+/* This screen-space surface shares the approved IR node role tokens. */
+.ir-distance-overlay {
+  --ir-surface:oklch(var(--graph-sound-design-light-surface-lc) var(--graph-ir-loader-hue));
+  --ir-ink:oklch(var(--graph-sound-design-light-ink-lc) var(--graph-ir-loader-hue));
+  --ir-dim:oklch(var(--graph-sound-design-light-dim-lc) var(--graph-ir-loader-hue));
+  --ir-well:var(--ir-surface);--ir-accent:var(--ir-ink);
+  --ir-border:color-mix(in srgb,var(--ir-ink) 48%,var(--ir-surface));
+  --ir-distance-hover:color-mix(in srgb,var(--ir-ink) 9%,var(--ir-surface));
+  position:fixed;inset:0;z-index:12020;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  padding:12px;background:rgba(0,0,0,.35);color:var(--ir-ink);
+  font:var(--fw-medium,500) 13px/1.3 var(--font-detail,sans-serif);
+  animation:ir-distance-scrim-in 160ms ease-out both;
+}
+:root[data-theme="dark"] .ir-distance-overlay {
+  --ir-surface:oklch(.355 .016 var(--graph-ir-loader-hue));
+  --ir-ink:oklch(var(--graph-sound-design-light-surface-lc) var(--graph-ir-loader-hue));--ir-dim:var(--ir-ink);
+}
+.ir-distance-dialog {
+  /* Percentages resolve against the fixed overlay's zoom-adjusted content box.
+     Viewport units here would be enlarged again by the Host's CSS zoom. */
+  box-sizing:border-box;width:840px;max-width:100%;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--ir-border);border-radius:16px;padding:16px 18px 14px;background:var(--ir-surface);color:var(--ir-ink);
+  animation:ir-distance-panel-in 180ms cubic-bezier(.2,.7,.3,1) both;
+}
+.ir-distance-overlay.is-closing {pointer-events:none;animation:ir-distance-scrim-out 140ms ease-in both;}
+.ir-distance-overlay.is-closing .ir-distance-dialog {animation:ir-distance-panel-out 140ms ease-in both;}
+@keyframes ir-distance-scrim-in {from {opacity:0;}to {opacity:1;}}
+@keyframes ir-distance-scrim-out {to {opacity:0;}}
+@keyframes ir-distance-panel-in {from {opacity:0;transform:translateY(6px);}to {opacity:1;transform:translateY(0);}}
+@keyframes ir-distance-panel-out {to {opacity:0;transform:translateY(4px);}}
+.ir-distance-dialog header {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.ir-distance-dialog header > div {display:flex;flex-direction:column;gap:4px;}
+.ir-distance-dialog header strong {font:var(--fw-bold,700) 20px/1.2 var(--font-title,var(--font-ui,sans-serif));}
+.ir-distance-dialog button {box-sizing:border-box;min-height:28px;min-width:28px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.ir-distance-dialog button:hover:not(:disabled) {background:var(--ir-distance-hover);}
+.ir-distance-dialog button[aria-pressed="true"] {border-color:var(--ir-border);}
+.ir-distance-dialog [data-ir-distance-enabled] {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;padding:5px;}
+.ir-distance-dialog [data-ir-distance-enabled] svg {display:block;pointer-events:none;}
+.ir-distance-dialog [data-ir-distance-close] {font-size:20px;line-height:1;}
+.ir-distance-dialog :is(button,input,[tabindex="0"]:not(.ir-distance-handle)):focus-visible {outline:1.5px solid var(--ir-accent);outline-offset:2px;}
+.ir-distance-dialog :disabled {opacity:.5;cursor:default;}
+.ir-distance-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ir-distance-toolbar label {display:flex;align-items:baseline;gap:5px;margin-left:auto;}
+.ir-distance-toolbar input {box-sizing:border-box;width:5ch;height:28px;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:inherit;text-align:right;font:inherit;font-variant-numeric:tabular-nums;cursor:ns-resize;touch-action:none;}
+.ir-distance-toolbar input.is-editing {cursor:text;background:var(--ir-distance-hover);}
+.ir-distance-toolbar input:disabled {cursor:default;pointer-events:none;}
+.ir-distance-toolbar small {font-size:11px;color:var(--ir-dim);}
+.ir-distance-plot {display:block;width:100%;height:300px;overflow:visible;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none;}
+.ir-distance-plot text {fill:var(--ir-dim);font:var(--fw-medium,500) 11px var(--font-detail,sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;}
+.ir-distance-grid {stroke:var(--ir-border);stroke-opacity:.3;stroke-width:1;vector-effect:non-scaling-stroke;}
+.ir-distance-curve {fill:none;stroke:var(--ir-accent);stroke-width:2.3;vector-effect:non-scaling-stroke;pointer-events:none;}
+.ir-distance-tangent {fill:none;stroke:var(--ir-accent);stroke-width:1;stroke-opacity:.45;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;pointer-events:none;}
+.ir-distance-endpoint {fill:var(--ir-ink);pointer-events:none;}
+.ir-distance-grip-leader {stroke:var(--ir-accent);stroke-width:1;stroke-opacity:.6;vector-effect:non-scaling-stroke;pointer-events:none;}
+.ir-distance-anchor {fill:var(--ir-ink);pointer-events:none;}
+.ir-distance-handle {fill:var(--ir-surface);stroke:var(--ir-accent);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:move;touch-action:none;}
+.ir-distance-active-grip {pointer-events:none;fill:var(--ir-distance-hover);stroke-width:2.5;}
+.ir-distance-tick-level {opacity:.8;}
+.ir-distance-handle-focus {fill:none;stroke:var(--ir-accent);stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none;opacity:0;}
+.ir-distance-handle:hover,.ir-distance-handle:focus-visible {fill:var(--ir-distance-hover);stroke-width:2.5;outline:none;}
+.ir-distance-handle:focus-visible + .ir-distance-handle-focus {opacity:1;}
+.ir-distance-overlay.is-bypassed .ir-distance-curve {stroke-dasharray:5 4;stroke-opacity:.65;}
+.ir-distance-overlay.is-readonly .ir-distance-plot {cursor:default;}
+.ir-distance-overlay.is-readonly .ir-distance-curve {stroke-dasharray:5 4;stroke-opacity:.55;}
+.ir-distance-overlay.is-readonly :is(.ir-distance-tangent,.ir-distance-grip-leader) {stroke-opacity:.28;}
+.ir-distance-overlay.is-readonly :is(.ir-distance-endpoint,.ir-distance-anchor) {opacity:.55;}
+.ir-distance-overlay.is-readonly .ir-distance-handle {opacity:.45;cursor:default;pointer-events:none;stroke-width:1.6;fill:var(--ir-surface);}
+.ir-distance-presets {display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid color-mix(in srgb,var(--ir-border) 45%,transparent);padding-top:12px;}
+.ir-distance-status {margin:12px 0 4px;font-size:12px;}
+.ir-distance-status:not(.is-error) {color:var(--ir-dim);}
+:root[data-theme="dark"] .ir-distance-overlay .ir-distance-status:not(.is-error) {color:color-mix(in srgb,var(--ir-ink) 68%,var(--ir-surface));}
+.ir-distance-status.is-error {color:var(--state-mute,#b34c3f);}
+.ir-distance-status:empty {margin:0;height:0;overflow:hidden;}
+.graph-node.is-ir-loader .ir-distance-open {position:relative;z-index:8;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:inherit;line-height:0;cursor:pointer;}
+.graph-node.is-ir-loader .ir-distance-open svg {width:16px;height:16px;display:block;flex:none;pointer-events:none;}
+.graph-node.is-ir-loader .ir-distance-open:hover:not(:disabled) {background:color-mix(in srgb,currentColor 10%,transparent);}
+.graph-node.is-ir-loader .ir-distance-open[aria-expanded="true"] {border-color:currentColor;opacity:1;}
+.graph-node.is-ir-loader .ir-distance-open:focus-visible {outline:1.5px solid currentColor;outline-offset:1px;}
+.graph-node.is-ir-loader .ir-distance-open:disabled {opacity:.45;cursor:default;}
+.graph-node.is-ir-loader .ir-distance-open[hidden] {display:none;}
+/* The Host's global press/hover rules must not move or raise these controls. */
+:root[data-theme] .ir-distance-dialog :is(button,input,[role="slider"]),
+:root[data-theme] .graph-node.is-ir-loader .ir-distance-open {
+  transform:none!important;translate:none!important;scale:1!important;rotate:none!important;box-shadow:none!important;filter:none!important;
+  transition:background-color var(--motion-material) var(--motion-material-easing),color 120ms ease,opacity 120ms ease!important;
+}
+@media (prefers-reduced-motion:reduce) {.ir-distance-overlay,.ir-distance-dialog,.ir-distance-overlay.is-closing,.ir-distance-overlay.is-closing .ir-distance-dialog {animation:none;}}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme] .ir-distance-dialog :is(button,input,[role="slider"]),
+  :root[data-theme] .graph-node.is-ir-loader .ir-distance-open { transition:none!important; }
+}
+@media (max-width:440px) {.ir-distance-dialog {padding:14px 10px;}.ir-distance-toolbar {gap:4px;}.ir-distance-toolbar label {font-size:11px;}.ir-distance-dialog header strong {font-size:18px;}.ir-distance-presets {gap:2px;}.ir-distance-presets button {font-size:11px;padding-inline:5px;}}
+
+/* Ordinary Reset/close use the shared inset material without changing scalar grips. */
+:root[data-theme] .ir-distance-dialog button[data-ui-action="momentary"] {
+  transition:background-color var(--motion-material) var(--motion-material-easing),box-shadow var(--motion-material) var(--motion-material-easing),color 120ms ease,opacity 120ms ease!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-theme] .ir-distance-dialog button[data-ui-action="momentary"] { transition:none!important; }
+}

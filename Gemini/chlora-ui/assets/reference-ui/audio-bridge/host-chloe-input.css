@@ -1,0 +1,182 @@
+/* Standalone Chloe Input node — directly reuses Chloe Instance mode's
+   compact Graph Input instrument (.graph-node.graph-io-node.is-in) plus one
+   Instance selector button and Chlora UI's Instance popup motion contract. */
+
+.node-library-card.is-chloe-input {
+  --node-library-color: var(--graph-node-input-header);
+  --node-preview-accent: #a1d9ff;
+}
+
+[data-chloe-input-card][hidden] {
+  display: none;
+}
+
+.chloe-input-node .graph-parameters,
+.chloe-input-node .graph-parameter-config,
+.is-chloe-input .graph-parameters,
+.is-chloe-input .graph-parameter-config {
+  display: none;
+}
+
+.graph-node.chloe-input-node .chloe-input-body {
+  gap: 6px;
+}
+
+/* Single Instance selector button above the shared Chloe Input meters + GAIN */
+.chloe-input-instance-bar {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.chloe-input-instance-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--graph-node-ink, var(--ink));
+  box-shadow: inset 0 -2px 0 var(--graph-node-accent-deep);
+  font: var(--fw-bold, 700) var(--fs-micro, 11px)/1.2 var(--font-detail, system-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-appearance: none;
+  appearance: none;
+  scale: 1;
+  transform: none;
+  transition:
+    background-color var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    box-shadow var(--motion-material, 180ms) var(--motion-material-easing, ease),
+    color var(--motion-material, 180ms) var(--motion-material-easing, ease);
+}
+
+.chloe-input-instance-btn:hover {
+  background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.chloe-input-instance-btn:focus-visible,
+.chloe-input-instance-btn.menu-open,
+.chloe-input-instance-btn[aria-expanded="true"] {
+  outline: none;
+  text-decoration: none;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow:
+    inset 0 -2px 0 var(--graph-node-accent-deep),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.chloe-input-instance-btn.live .chloe-input-instance-label {
+  color: color-mix(in srgb, var(--sage) 45%, #162912);
+}
+
+.chloe-input-instance-btn.is-offline .chloe-input-instance-label {
+  color: color-mix(in srgb, var(--state-mute) 80%, var(--ink));
+}
+
+.chloe-input-instance-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chloe-input-instance-caret {
+  display: block;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--graph-node-dim, var(--dim));
+  pointer-events: none;
+  transition: transform 220ms var(--motion-out, cubic-bezier(.16, 1, .3, 1));
+}
+
+.chloe-input-instance-btn.menu-open .chloe-input-instance-caret,
+.chloe-input-instance-btn[aria-expanded="true"] .chloe-input-instance-caret {
+  transform: rotate(180deg);
+}
+
+/* Shared Chloe Input vertical meters + right GAIN column */
+.graph-node.chloe-input-node .chloe-input-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.graph-node.graph-io-node.chloe-input-node.has-spatial-io .graph-node-body { padding:4px 48px 28px 8px; }
+
+.graph-node.chloe-input-node .chloe-input-meters.is-spatial {
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  padding: 4px;
+}
+
+.graph-node.chloe-input-node .chloe-input-meters.is-spatial .graph-spatial-meter {
+  width: 100%;
+  height: 100%;
+  max-width: 360px;
+  max-height: 360px;
+}
+
+/* Theme transitions (320ms cubic-bezier(.4,0,.2,1)) */
+:root.theme-changing .chloe-input-instance-btn {
+  transition-duration: 320ms;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Dark theme */
+:root[data-theme="dark"] .chloe-input-instance-btn {
+  color: var(--dark-text);
+  box-shadow: inset 0 -2px 0 var(--graph-node-control, var(--dark-control));
+}
+
+:root[data-theme="dark"] .chloe-input-instance-btn:focus-visible,
+:root[data-theme="dark"] .chloe-input-instance-btn.menu-open,
+:root[data-theme="dark"] .chloe-input-instance-btn[aria-expanded="true"] {
+  box-shadow:
+    inset 0 -2px 0 var(--graph-node-control, var(--dark-control)),
+    inset 0 0 0 1px var(--dark-border-strong);
+}
+
+:root[data-theme="dark"] .chloe-input-instance-btn.live .chloe-input-instance-label {
+  color: var(--dark-text);
+}
+
+:root[data-theme="dark"] .chloe-input-instance-btn.is-offline .chloe-input-instance-label {
+  color: color-mix(in srgb, var(--state-mute) 62%, #fff8f0);
+}
+
+:root[data-theme="dark"] .chloe-input-instance-caret {
+  color: var(--dark-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chloe-input-instance-btn,
+  .chloe-input-instance-caret {
+    transition: none;
+  }
+}

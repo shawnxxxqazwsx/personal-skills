@@ -12,7 +12,7 @@ for(const name of ['motion-specs.js','cases.js','style-audit-data.js'])vm.runInN
 const data=env.CHLORA_STYLE_AUDIT,cases=env.UI_CASES;
 const requested=process.argv[3]?new Set(process.argv[3].split(',')):null;
 if(requested)for(const id of requested)if(!data.samples[id])throw Error('Unknown sample '+id);
-const playwrightPath=process.env.CHLORA_PLAYWRIGHT_PATH||path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const playwrightPath=process.env.CHLORA_PLAYWRIGHT_PATH||'';
 const {webkit}=createRequire(import.meta.url)(fs.existsSync(playwrightPath)?playwrightPath:'playwright');
 const browser=await webkit.launch({headless:true}),page=await browser.newPage({viewport:{width:1120,height:760},deviceScaleFactor:2});page.setDefaultTimeout(3500);
 const errors=[],records=[];page.on('pageerror',e=>errors.push(String(e)));

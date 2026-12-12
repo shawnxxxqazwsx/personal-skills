@@ -25,7 +25,7 @@ cd personal-skills
 
 - **平台限定**：本仓库 `Gemini/` 仅面向 Antigravity (Gemini) 环境；不混入其他 harness 的重复副本。
 - **永久排除项**：永久排除任何服务器运维类 Skill、主机/公网 IP、SSH 配置、环境变量文件（`.env` / `*.env`），以及一切含凭证、私钥、Token 或个人隐私路径的私有文件。
-- **体积与卫生控制**：同步时自动跳过 `.DS_Store`、`__pycache__/`、`*.pyc`、符号链接等本地缓存垃圾；`chlora-ui` 省略约 116 MB 的本地历史图鉴快照（`assets/atlas/`），并对示例 provenance 记录中的本机主目录前缀做了 `$HOME` 脱敏。
+- **体积与卫生控制**：同步时自动跳过 `.DS_Store`、`__pycache__/`、`*.pyc`、符号链接等本地缓存垃圾；`chlora-ui` 省略本地历史图鉴快照（`assets/atlas/`），保留 97 张全量视觉审计离线样本（`assets/samples/`）与 24 份精选现网参考源码（`assets/reference-ui/`），并对本机主目录与云端测试地址做了脱敏。
 
 ## `Gemini/` Skills 清单（共 15 项）
 
@@ -44,7 +44,7 @@ cd personal-skills
 |---|---|
 | [`chlora-development`](Gemini/chlora-development/SKILL.md) | Chlora 跨平台（macOS / Windows）代码开发、架构、CMake 构建、测试与部署规范（Host、DraftRoom、DarkRoom、Audio Bridge、Network Audio、Meris、CLI/MCP）。 |
 | [`chlora-operation`](Gemini/chlora-operation/SKILL.md) | 通过 MCP、原生 `clara` CLI 或受控 UI 回退实时操控运行中的 Chlora 宿主（Graph、Strip、IR Loader、Analyzers、FileGraph、DarkRoom）。 |
-| [`chlora-ui`](Gemini/chlora-ui/SKILL.md) | Chlora 宿主界面（Strip、DraftRoom、公共弹层、原生文件选择器）及独立 CLR Router / CLR 3D Panner UI 的视觉与交互规范（公开版省略本地百兆图鉴快照 `assets/atlas/`）。 |
+| [`chlora-ui`](Gemini/chlora-ui/SKILL.md) | Chlora 全模块宿主界面（Host Shell、Strip、DraftRoom、DarkRoom、Audio Bridge / AoIP、Meris、内置文件浏览器、公共弹层）及独立 CLR Router / CLR 3D Panner UI 的范本级视觉与交互规范，内置 97 张 100% 视觉审计离线 WebKit 样本（`assets/samples/`）与 24 份精选参考 Web UI 源码（`assets/reference-ui/`；公开版省略历史 `assets/atlas/`）。 |
 | [`daw-control`](Gemini/daw-control/SKILL.md) | REAPER、Nuendo/Cubase、Pro Tools、Logic Pro、Ableton Live 等常见 DAW 的实时检查、多通道路由、插件重载、导出与落盘信号验证。 |
 | [`immersive-audio`](Gemini/immersive-audio/SKILL.md) | 通道/对象/声场/WFS 空间音频格式、心理声学、双耳与扬声器渲染 DSP、房间声学校准、编解码交付标准与论文语料分析。 |
 | [`pigora-eq`](Gemini/pigora-eq/SKILL.md) | Pigora 硬件 EQ 模块的公开资料提取、滤波器与控制律拟合、编译后频响验证与上线后审计。 |

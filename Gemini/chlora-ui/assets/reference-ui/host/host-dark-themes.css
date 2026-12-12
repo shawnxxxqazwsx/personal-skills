@@ -1,0 +1,1437 @@
+/* Canvas and surrounding Graph/Strip panels share the approved #1a1a1a base.
+   Raised controls retain their own contrast; semantic accents remain Chlora.
+
+   Chlora dark materials. Load after host-surface.css or host-shell.css.
+   The root attribute is shared by the shell and work surface. Geometry and
+   type tokens deliberately remain owned by the base stylesheets. */
+
+:root[data-theme="dark"] {
+  --dark-bg: #1a1a1a;
+  --dark-panel: #1a1a1a;
+  --dark-raised: #3d3d3d;
+  --dark-well: #1d1d1d;
+  --dark-border: #545454;
+  --dark-border-strong: #727272;
+  --dark-text: #c5bfb5;
+  --dark-dim: #98938b;
+  --dark-muted: #7f7a73;
+  --dark-accent: #c5bfb5;
+  --dark-accent-quiet: #938e84;
+  --dark-control: #c5bfb5;
+  --dark-selected: #3d3d3d;
+  --dark-header: #1a1a1a;
+  --dark-shadow: #000000b8;
+  --dark-in: #3c759b;
+  --dark-node-in: #284960;
+  --dark-out: #985968;
+  --dark-node-out: #5e3841;
+  --dark-node-pin: #5f383c;
+  --dark-snake: #484723;
+  --dark-merge: #493e5e;
+  --dark-fanout: #204f43;
+  /* Strip processing accents retain their existing material independently
+     of Graph node identity colours. */
+  --dark-strip-process: #7f2c6c;
+  --dark-router: #916436;
+  --dark-node-router: #593f24;
+  --dark-stack: #294860;
+  --dark-channel: #2d4e37;
+  --dark-wire: #899aa3;
+  --dark-wire-under: #0b1013;
+  --dark-meter-low: #668f87;
+  --dark-meter-mid: #8fac87;
+  --dark-meter-high: #c1ae77;
+  --dark-meter-clip: #dd927e;
+  --dark-ok: #80b19b;
+  --dark-warn: #d4ae74;
+  --dark-bad: #d48985;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* Shared shell + surface roles. */
+  --bg: var(--dark-bg);
+  --panel: var(--dark-panel);
+  --panel-hi: var(--dark-raised);
+  --sunken: var(--dark-well);
+  --hover: var(--dark-raised);
+  --border: var(--dark-border);
+  --border-strong: var(--dark-border-strong);
+  --text: var(--dark-text);
+  --text-dim: var(--dark-dim);
+  --text-mute: var(--dark-muted);
+  --accent: var(--dark-accent);
+  --accent-dim: var(--dark-accent-quiet);
+  --selected: var(--dark-selected);
+  --favorite: var(--dark-warn);
+  --ok: var(--dark-ok);
+  --warn: var(--dark-warn);
+  --bad: var(--dark-bad);
+  /* Work-surface chrome. */
+  --plate: var(--dark-panel);
+  --plate-hi: var(--dark-panel);
+  --ink: var(--dark-text);
+  --dim: var(--dark-dim);
+  --mute: var(--dark-muted);
+  --wine: var(--dark-accent);
+  --wine-soft: var(--dark-accent-quiet);
+  --sage: var(--dark-ok);
+  --forest: var(--dark-accent-quiet);
+  --route-fader-rail: var(--dark-border-strong);
+  --route-fader-thumb: var(--dark-control);
+  --route-fader-thumb-edge: var(--dark-border-strong);
+  --amber: var(--dark-warn);
+  --coral: var(--dark-bad);
+  --state-solo: var(--dark-warn);
+  --state-solo-edge: #4d3921;
+  --state-solo-label: #171a1b;
+  --state-mute: var(--dark-bad);
+  --state-mute-edge: #51302f;
+  --state-mute-label: #151819;
+  --sig-lamp-idle: rgba(255, 255, 255, 0.07);
+  --sig-lamp-lo: oklch(32% 0.020 205);
+  --sig-lamp-hi: oklch(86% 0.175 205);
+  --sig-lamp-clip: #ff3b30;
+  --blue: var(--dark-raised);
+  --violet: var(--dark-raised);
+  --green: var(--dark-raised);
+  --terracotta: var(--dark-raised);
+  --egg-hi: var(--dark-raised);
+  --egg-mid: var(--dark-panel);
+  --egg-lo: var(--dark-well);
+  --flat-fill: var(--dark-panel);
+  --flat-fill-2: var(--dark-raised);
+  --flat-border: var(--dark-border);
+  --ctl-border: 1px solid var(--dark-border);
+  --ctl-border-hover: var(--dark-border-strong);
+  --ctl-fill: var(--dark-raised);
+  --ctl-outline-fill: transparent;
+  --ctl-fill-hover: color-mix(in srgb, var(--dark-raised) 74%, var(--dark-text));
+  --ctl-fill-on: var(--dark-selected);
+  --menu-active-fill: var(--ctl-fill-hover);
+  --rail-fill: var(--dark-well);
+  --rail-idle: var(--dark-well);
+  --strip-rule: var(--dark-border);
+  /* Meter color communicates level, separate from selection/focus. */
+  --meter-lo: var(--dark-meter-low);
+  --meter-mid: var(--dark-meter-mid);
+  --meter-hi: var(--dark-meter-high);
+  --meter-clip: var(--dark-meter-clip);
+  /* Workspace transition veil tokens (Graphite default, Slate & Carbon overrides below). */
+  --surface-veil-bg: var(--bg);
+  --surface-veil-sheen: rgba(244, 241, 234, 0.038);
+  --surface-veil-peak: 0.92;
+  --surface-veil-restore-peak: 0.96;
+  /* Graph roles. Built-in identities retain their distinct hue families. */
+  --graph-node-io-surface: var(--dark-raised);
+  --graph-node-output-surface: var(--dark-raised);
+  --graph-node-surface: var(--dark-raised);
+  --graph-node-surface-raised: var(--dark-raised);
+  --graph-node-input-surface: var(--dark-raised);
+  /* Node fills use OKLCH L 39%, C .045–.055, retaining each category hue.
+     Dedicated I/O and Router roles leave Strip routing materials independent. */
+  --graph-node-input-header: var(--dark-node-in);
+  --graph-node-output-header: var(--dark-node-out);
+  /* AoIP protocol family tokens (Dark Graphite default — #91 §1B). */
+  --aoip-hw-in: #284960;
+  --aoip-hw-out: #5e3841;
+  --aoip-hw-accent: #89a8be;
+  --aoip-hw-surface: #242322;
+  --aoip-hw-border: #4f4c48;
+  --aoip-hw-ink: #c5bfb5;
+  --aoip-avb-in: #1d4b5b;
+  --aoip-avb-out: #153b48;
+  --aoip-avb-accent: #66b5cb;
+  --aoip-avb-surface: #1d2629;
+  --aoip-avb-border: #365560;
+  --aoip-avb-ink: #cbe0e6;
+  --aoip-aes67-in: #59411b;
+  --aoip-aes67-out: #473314;
+  --aoip-aes67-accent: #d4a65a;
+  --aoip-aes67-surface: #27221a;
+  --aoip-aes67-border: #614d2d;
+  --aoip-aes67-ink: #e4d4b7;
+  --aoip-vban-in: #214b38;
+  --aoip-vban-out: #183a2b;
+  --aoip-vban-accent: #6dbf96;
+  --aoip-vban-surface: #1d2621;
+  --aoip-vban-border: #365947;
+  --aoip-vban-ink: #c8e2d4;
+  --aoip-webrtc-in: #333f66;
+  --aoip-webrtc-out: #273152;
+  --aoip-webrtc-accent: #8fa0d9;
+  --aoip-webrtc-surface: #20222b;
+  --aoip-webrtc-border: #454f73;
+  --aoip-webrtc-ink: #ced4e8;
+  --graph-node-builtin-snake: var(--dark-snake);
+  --graph-node-builtin-sum: var(--dark-merge);
+  --graph-node-builtin-fanout: var(--dark-fanout);
+  --graph-node-builtin-router: var(--dark-node-router);
+  --graph-node-builtin-stack: var(--dark-stack);
+  --graph-node-builtin-channel: var(--dark-channel);
+  --graph-node-builtin-pin: var(--dark-node-pin);
+  --graph-node-builtin-output-snake-mid: var(--dark-node-router);
+  --graph-node-builtin-snake-input-mid: var(--dark-fanout);
+  --graph-node-analyzer-neutral: oklch(34% 0 0);
+  --graph-fanout-edge: color-mix(in srgb, var(--dark-fanout) 70%, black);
+  --graph-fanout-divider: color-mix(in srgb, var(--dark-fanout) 35%, var(--dark-text));
+  --graph-node-border: var(--dark-border);
+  --graph-node-ink: var(--dark-text);
+  --graph-node-dim: var(--dark-dim);
+  --graph-annotation-surface: var(--dark-panel);
+  --graph-annotation-raised: var(--dark-raised);
+  --graph-annotation-border: var(--dark-border-strong);
+  --graph-annotation-ink: var(--dark-text);
+  --graph-annotation-dim: var(--dark-dim);
+  --graph-fanout-text: var(--dark-text);
+  --graph-snake-copy: var(--dark-text);
+}
+
+/* Dark material overrides for legacy literal cream/brown paint. */
+:root[data-theme="dark"] .header {
+  background: var(--dark-panel);
+  box-shadow: 0 5px 14px var(--dark-shadow), inset 0 1px 0 #ffffff12;
+}
+:root[data-theme="dark"] .modes,
+:root[data-theme="dark"] .submodes {
+  box-shadow: inset 0 1px 2px #0008;
+}
+:root[data-theme="dark"] .btn.bypass.on {
+  background: var(--dark-well);
+  box-shadow: inset 0 0 0 1px var(--dark-border-strong);
+}
+:root[data-theme="dark"] .ctx-menu,
+:root[data-theme="dark"] .ctx-submenu,
+:root[data-theme="dark"] .ctx-dialog,
+:root[data-theme="dark"] .instance-menu {
+  background: var(--dark-raised);
+  color: var(--dark-text);
+  box-shadow: 0 8px 24px var(--dark-shadow), inset 0 0 0 1px var(--dark-border);
+}
+:root[data-theme="dark"] .ctx-menu .sep { background: var(--dark-border); }
+:root[data-theme="dark"] .ctx-dialog :is(input, select) {
+  background: var(--dark-well);
+  color: var(--dark-text);
+  caret-color: var(--dark-text);
+  box-shadow: inset 0 0 0 1px var(--dark-border-strong);
+}
+:root[data-theme="dark"] .ctx-dialog :is(input, select):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--dark-accent);
+}
+:root[data-theme="dark"] .ctx-dialog input::selection {
+  background: var(--dark-accent);
+  color: var(--dark-well);
+}
+:root[data-theme="dark"] .ctx-dialog .ctx-actions button { background: var(--dark-panel); }
+:root[data-theme="dark"] .ctx-dialog .ctx-actions button:not(:disabled):is(:hover, :focus-visible) {
+  outline: none;
+  background: color-mix(in srgb, currentColor 12%, var(--dark-panel));
+}
+:root[data-theme="dark"] .drag-ghost {
+  background: var(--dark-raised);
+  color: var(--dark-text);
+  box-shadow: 0 6px 18px var(--dark-shadow);
+}
+:root[data-theme="dark"] .plugin-group-label:hover { background: var(--dark-raised); }
+:root[data-theme="dark"] .insert-col.selected {
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .insert-add {
+  border-color: var(--dark-border-strong);
+  background: var(--dark-panel);
+}
+:root[data-theme="dark"] .channel.selected {
+  background-color: transparent;
+  box-shadow: none;
+}
+:root[data-theme="dark"] :is(.meter-track, .meter-card.out .meter-track,
+  .graph-io-input-meters .meter-track, .graph-output-meters .meter-track,
+  .route-master-meter-track) {
+  background: var(--dark-well);
+}
+:root[data-theme="dark"] .channel-well::before { background: var(--dark-well); }
+:root[data-theme="dark"] .channel-rail { background: var(--dark-well); }
+:root[data-theme="dark"] .channel-thumb::after { background: var(--dark-border-strong); }
+:root[data-theme="dark"] .route-fader-bed { background: var(--dark-well); }
+:root[data-theme="dark"] .graph-view .graph-toolbar {
+  box-shadow: inset 0 -1px 0 var(--dark-border) !important;
+}
+:root[data-theme="dark"] .graph-view .graph-toolbar .graph-zoom-chrome button:hover {
+  background: var(--dark-raised) !important;
+  background-color: var(--dark-raised) !important;
+}
+:root[data-theme="dark"] .graph-view .graph-toolbar .graph-zoom-chrome button:active {
+  background: var(--dark-selected) !important;
+  background-color: var(--dark-selected) !important;
+}
+:root[data-theme="dark"] .graph-wires path.wire-under,
+:root[data-theme="dark"] .graph-wires path.preview.wire-under {
+  stroke: var(--dark-wire-under);
+}
+:root[data-theme="dark"] .graph-wires path.wire-over,
+:root[data-theme="dark"] .graph-wires path.preview.wire-over {
+  stroke: var(--dark-wire);
+}
+:root[data-theme="dark"] .graph-wires path.wire-under.selected,
+:root[data-theme="dark"] .graph-wires path.wire-under.insert-target {
+  stroke: color-mix(in srgb, var(--dark-accent) 40%, var(--dark-wire-under));
+}
+:root[data-theme="dark"] .graph-wires path.wire-over.selected,
+:root[data-theme="dark"] .graph-wires path.wire-over.insert-target {
+  stroke: var(--dark-accent);
+}
+:root[data-theme="dark"] .graph-cable-pin {
+  fill: var(--graph-node-builtin-pin);
+  stroke: color-mix(in srgb, var(--graph-node-builtin-pin) 52%, var(--dark-text));
+}
+:root[data-theme="dark"] .graph-cable-pin:is(:hover, .selected) {
+  fill: color-mix(in srgb, var(--graph-node-builtin-pin) 65%, var(--dark-text));
+  stroke: var(--dark-text);
+}
+:root[data-theme="dark"] .graph-insert-hint {
+  color: var(--dark-well);
+  background: var(--dark-accent);
+  box-shadow: 0 4px 12px var(--dark-shadow);
+}
+:root[data-theme="dark"] .graph-node.graph-builtin-node {
+  --graph-node-ink: var(--dark-text);
+  --graph-node-dim: var(--dark-dim);
+}
+:root[data-theme="dark"] .graph-node.graph-io-node.graph-builtin-node {
+  --graph-node-ink: var(--dark-text);
+  --graph-node-dim: var(--dark-dim);
+}
+:root[data-theme="dark"] .graph-node.graph-io-node .graph-node-hd,
+:root[data-theme="dark"] .graph-node:not(.graph-io-node) .graph-node-label {
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] [data-graph-snake-wrap] {
+  color: var(--dark-text);
+  background: color-mix(in srgb, var(--dark-well) 55%, transparent);
+  border-color: color-mix(in srgb, var(--dark-text) 38%, transparent);
+}
+:root[data-theme="dark"] [data-graph-snake-wrap]:is(:hover, [aria-pressed="true"]) {
+  background: var(--dark-selected);
+  border-color: var(--dark-text);
+}
+:root[data-theme="dark"] .graph-pin:not(.bundle) {
+  box-shadow: 0 0 0 2px var(--dark-well);
+}
+:root[data-theme="dark"] .graph-node.is-router-compact-attachment {
+  --snake-label-ink: var(--dark-dim);
+  --snake-selection-ink: var(--dark-accent);
+}
+:root[data-theme="dark"] .graph-node.has-compact-io-snake .graph-io-snake-channels {
+  color: var(--dark-dim);
+}
+:root[data-theme="dark"] .graph-node.has-compact-io-snake.is-out .graph-io-snake-channels {
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] .graph-router-matrix {
+  color: var(--dark-text);
+  background: var(--dark-raised);
+  border-color: var(--dark-border-strong);
+  box-shadow: 0 18px 44px var(--dark-shadow), inset 0 0 0 1px #ffffff10;
+}
+:root[data-theme="dark"] .graph-router-matrix-header {
+  border-bottom-color: var(--dark-border);
+}
+:root[data-theme="dark"] .graph-router-matrix-column button:hover,
+:root[data-theme="dark"] .graph-router-matrix-port:is(.selected, .drag-src, .drop-ok) {
+  border-color: var(--dark-text);
+  box-shadow: 0 0 0 2px var(--dark-accent), 0 0 0 4px var(--dark-well);
+}
+:root[data-theme="dark"] .graph-router-matrix-column button:focus-visible {
+  background: var(--dark-raised);
+  color: var(--dark-text);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .graph-load-node {
+  color: var(--dark-dim);
+  background: var(--dark-raised);
+  box-shadow: inset 0 0 0 1px var(--dark-border-strong);
+}
+:root[data-theme="dark"] .graph-load-node[data-failed="1"] {
+  border-color: var(--dark-bad);
+}
+:root[data-theme="dark"] .graph-marquee {
+  border-color: var(--dark-accent);
+  background: color-mix(in srgb, var(--dark-accent) 12%, transparent);
+}
+:root[data-theme="dark"] .graph-marquee-count {
+  color: var(--dark-text);
+  background: var(--dark-raised);
+}
+:root[data-theme="dark"] .graph-parameter-config[aria-pressed="true"] {
+  color: var(--dark-well);
+  background: var(--dark-accent);
+}
+:root[data-theme="dark"] .reference-dialog {
+  color: var(--dark-text);
+  background: var(--dark-panel);
+  border-color: var(--dark-border-strong);
+  box-shadow: 0 18px 70px var(--dark-shadow);
+}
+:root[data-theme="dark"] .graph-preset-editor {
+  border-color: var(--dark-border-strong);
+  box-shadow: 0 18px 44px var(--dark-shadow);
+}
+:root[data-theme="dark"] .graph-preset-editor > header {
+  background: var(--dark-panel);
+  border-bottom-color: var(--dark-border);
+}
+:root[data-theme="dark"] .graph-preset-editor-title-input:hover:not(:focus) {
+  border-color: var(--dark-border);
+}
+:root[data-theme="dark"] .graph-preset-editor-title-input:is(:focus, :focus-visible) {
+  background-color: var(--dark-well, #1d1d1d);
+  color: var(--dark-text);
+  border-color: var(--dark-accent);
+  box-shadow: inset 0 0 0 1px var(--dark-accent);
+}
+:root[data-theme="dark"] .graph-preset-editor-btn {
+  background: var(--dark-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] .graph-preset-editor-btn:not(:disabled):hover {
+  background-color: var(--ctl-fill-hover);
+  border-color: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .graph-preset-editor-btn:not(:disabled):focus-visible {
+  border-color: var(--dark-accent);
+  box-shadow: inset 0 0 0 1px var(--dark-accent);
+}
+:root[data-theme="dark"] .graph-preset-editor-btn.is-primary {
+  color: var(--dark-text);
+  border-color: var(--dark-border-strong);
+  background: color-mix(in srgb, var(--dark-accent) 16%, var(--dark-raised));
+}
+:root[data-theme="dark"] .graph-preset-editor-btn.is-primary:not(:disabled):hover {
+  border-color: var(--dark-accent);
+  background: color-mix(in srgb, var(--dark-accent) 24%, var(--dark-raised));
+}
+:root[data-theme="dark"] .graph-preset-editor-btn.is-danger {
+  color: var(--dark-bad, #d48985);
+  border-color: color-mix(in srgb, var(--dark-bad, #d48985) 48%, var(--dark-border));
+}
+:root[data-theme="dark"] .graph-preset-editor-confirm {
+  background: var(--dark-well);
+  border-bottom-color: var(--dark-border);
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] .reference-dialog::backdrop { background: #0009; }
+:root[data-theme="dark"] :is(.reference-header, .reference-footer, .setting-row, .cheat-row) {
+  border-color: var(--dark-border);
+}
+:root[data-theme="dark"] :is(.reference-dialog select, .setting-row button,
+  .reference-search input, .font-picker-option) {
+  color: var(--dark-text);
+  background: var(--dark-raised);
+  border-color: var(--dark-border);
+}
+:root[data-theme="dark"] .reference-dialog button:hover {
+  background: var(--dark-selected);
+}
+:root[data-theme="dark"] .reference-dialog :is(.setting-row button:not(.font-picker-trigger), .settings-actions button):not(:disabled):hover {
+  background-color: var(--ctl-fill-hover);
+  border-color: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .reference-dialog :is(.setting-row button:not(.font-picker-trigger):not(.font-picker-option), .settings-actions button):not(:disabled):focus-visible {
+  outline: none;
+  background-color: var(--ctl-fill-hover);
+  border-color: var(--dark-accent);
+  box-shadow: inset 0 0 0 1px var(--dark-accent);
+}
+:root[data-theme="dark"] .reference-dialog .font-picker-option.is-active {
+  background: var(--menu-active-fill);
+}
+:root[data-theme="dark"] .reference-dialog .font-picker-option:not(.is-active):hover {
+  background: var(--dark-raised);
+}
+:root[data-theme="dark"] .reference-body::-webkit-scrollbar-thumb {
+  background: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .font-picker-list {
+  color: var(--dark-text);
+  background: var(--dark-raised);
+  border-color: var(--dark-border-strong);
+  box-shadow: 0 8px 28px var(--dark-shadow);
+}
+:root[data-theme="dark"] .setting-row .font-picker-trigger {
+  background: transparent; border: 0; box-shadow: none;
+}
+
+/* Canvas and surrounding chrome share the same continuous dark surface. */
+:root[data-theme="dark"] .graph-view,
+:root[data-theme="dark"] .graph-stage { background: var(--dark-bg); }
+
+/* Paint the type-colored perimeter above opaque titles without moving ports.
+   Interface hit containers have no card perimeter of their own. */
+:root[data-theme="dark"] .graph-node {
+  --graph-node-contour: color-mix(in srgb, var(--graph-node-label-color, var(--dark-node-out)) 76%, var(--dark-text));
+  --graph-node-border: var(--graph-node-contour);
+}
+:root[data-theme="dark"] .graph-node:not(.is-router-compact-attachment):not(.is-group-fanout),
+:root[data-theme="dark"] .graph-node.is-selected:not(.is-router-compact-attachment):not(.is-group-fanout) {
+  box-shadow: 0 2px 5px #0005;
+}
+:root[data-theme="dark"] .graph-node:not(.is-router-compact-attachment):not(.is-group-fanout)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--graph-node-contour);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .graph-node.is-router-compact-attachment.is-selected .graph-pin.bundle {
+  outline: none;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .node-library-card.is-pin {
+  --node-library-color: var(--graph-node-builtin-pin);
+}
+:root[data-theme="dark"] .node-library-card.is-pin .node-library-label {
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] .node-library-pin-body i {
+  border-color: var(--dark-dim);
+  background: color-mix(in srgb, var(--graph-node-builtin-pin) 72%, var(--dark-well));
+  box-shadow: none;
+}
+:root[data-theme="dark"] .graph-node.is-multi-linked {
+  outline-color: var(--graph-node-contour);
+}
+
+/* Approved unified dark Graph and Strip material. */
+
+
+:root[data-theme="dark"] :is(.node-library-card,.node-library-label,.node-library-body,.node-library-mini-label,.graph-snake-wrapped-node,.graph-node-label,.route-label,.routing .port) { color:var(--dark-text); }
+:root[data-theme="dark"] .node-library-empty { color:var(--dark-dim); }
+/* Console: neutral recessed work area, distinct input/output identities. */
+:root[data-theme="dark"] body:not(.surface-graph) :is(.routing,.insert-bay,.mixer,.meter-card) { background:var(--dark-bg); }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.topbar,.console-head,.mixer-head) { background:var(--dark-panel); }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.meter-card-label,.section-title,.route-label,.insert-title,.mixer-title,.channel-head,.master-label) { color:var(--dark-text); }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.meter-card-label,.insert-col,.insert-span-guide) { border-color:var(--dark-border); }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.insert-chip,.insert-load-chip) { background:var(--dark-raised); }
+/* Selection accents stay local; the signal controls keep their material contrast. */
+:root[data-theme="dark"] body:not(.surface-graph) .insert-chip.selected {
+  background: var(--dark-raised);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--dark-accent) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+:root[data-theme="dark"] body:not(.surface-graph) .insert-chip.bypassed { opacity:.65; }
+:root[data-theme="dark"] body:not(.surface-graph) .channel.selected { background:transparent; box-shadow:none; }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.channel-head,.insert-col-cap) { border-radius:3px; }
+:root[data-theme="dark"] body:not(.surface-graph) .channel.selected .channel-head,
+:root[data-theme="dark"] body:not(.surface-graph) .insert-col.selected .insert-col-cap {
+  background-color: var(--dark-panel);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--dark-accent) 65%, transparent);
+  color: var(--dark-text);
+  font-weight: var(--fw-regular);
+}
+:root[data-theme="dark"] .plugin-row.selected {
+  background-color: color-mix(in srgb, var(--dark-bg) 90%, var(--dark-dim));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--dark-accent) 65%, transparent);
+}
+:root[data-theme="dark"] body:not(.surface-graph) .channel-thumb { background:var(--dark-text); border-color:#b8afa0; }
+:root[data-theme="dark"] body:not(.surface-graph) .channel-thumb::after { background:#5e5a53; }
+:root[data-theme="dark"] body:not(.surface-graph) .route-pocket-in { --wine:var(--dark-in); }
+:root[data-theme="dark"] body:not(.surface-graph) .route-pocket-master { --wine:var(--dark-out); }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.route-pocket-in,.route-pocket-master) .master-value { color:var(--dark-text); }
+
+:root[data-theme="dark"] :is(.route-gain-label,.route-pocket .master-value) { text-shadow:none; }
+:root[data-theme="dark"] .route-master-meter-shell { fill:var(--dark-panel); stroke:var(--dark-border); }
+:root[data-theme="dark"] .route-master-meter-track { fill:var(--dark-well); stroke:var(--dark-border); }
+:root[data-theme="dark"] .channel-unity { background:var(--dark-border-strong); }
+:root[data-theme="dark"] .route-band.input { --port-accent:var(--dark-in); }
+:root[data-theme="dark"] .route-band.process { --port-accent:var(--dark-strip-process); }
+:root[data-theme="dark"] .route-band.output { --port-accent:var(--dark-out); }
+:root[data-theme="dark"] .routing .port { background:var(--port-accent,var(--dark-router)); border-color:color-mix(in srgb,var(--port-accent,var(--dark-router)) 70%,var(--dark-text)); color:var(--dark-text); }
+:root[data-theme="dark"] .routing .port.on-path:not(.selected):not(.drag-src):not(.drop-ok) { background:var(--port-accent,var(--dark-router)); border-color:var(--port-accent,var(--dark-router)); color:var(--dark-text); }
+:root[data-theme="dark"] .routing .port:is(.selected,.drag-src,.drop-ok) { background:var(--dark-raised); border-color:var(--dark-text); box-shadow:0 0 0 2px var(--port-accent,var(--dark-router)); }
+:root[data-theme="dark"] .route-wires path.core { stroke:var(--dark-wire); }
+:root[data-theme="dark"] .route-wires path.under { stroke:var(--dark-bg); }
+
+/* Dark hierarchy: bright text takes the previous dim role; dim and muted
+   text share its luminance attenuation. Controls retain the previous dim level. */
+
+:root[data-theme="dark"] .topbar {
+  --dim: var(--dark-text);
+  --sage: var(--dark-text);
+}
+:root[data-theme="dark"] .topbar .instance-menu {
+  --dim: var(--dark-dim);
+  --mute: var(--dark-muted);
+}
+:root[data-theme="dark"] .instance-project-form input {
+  background: var(--dark-well);
+  color: var(--dark-text);
+  border-color: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .instance-project-form input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--dark-accent);
+}
+:root[data-theme="dark"] :is(.instance-toggle.live #instanceCurrent,.instance-caret,
+  .mode-group button,.filter-row button,.route-gain-label,.route-meter-mode) { color:var(--dark-text); }
+:root[data-theme="dark"] .route-meter-mode { text-shadow:none; }
+:root[data-theme="dark"] body:not(.surface-graph) {
+  --route-fader-thumb:var(--dark-control);
+  --route-fader-thumb-edge:var(--dark-control);
+  --meter-lo:var(--dark-control);
+  --meter-mid:var(--dark-control);
+  --meter-hi:var(--dark-control);
+  --meter-clip:var(--dark-control);
+  --meter-grad-h:linear-gradient(90deg,var(--dark-control),var(--dark-control));
+  --meter-grad-v:linear-gradient(0deg,var(--dark-control),var(--dark-control));
+}
+:root[data-theme="dark"] body:not(.surface-graph) .routing .port,
+:root[data-theme="dark"] body:not(.surface-graph) .routing .port.on-path:not(.selected):not(.drag-src):not(.drop-ok) {
+  background:var(--dark-control); border-color:var(--dark-control); color:var(--dark-bg); box-shadow:none;
+}
+:root[data-theme="dark"] body:not(.surface-graph) .routing .port:is(.selected,.drag-src,.drop-ok) {
+  background:var(--dark-control); border-color:var(--dark-control); color:var(--dark-bg);
+  box-shadow:0 0 0 2px var(--dark-bg),0 0 0 3px var(--dark-text);
+}
+:root[data-theme="dark"] body:not(.surface-graph) :is(.channel-thumb,.route-fader-thumb) {
+  background:var(--dark-control); border-color:var(--dark-control);
+}
+:root[data-theme="dark"] .stack-editor :is(.channel-thumb) {
+  background:var(--dark-control); border-color:var(--dark-control);
+}
+:root[data-theme="dark"] body:not(.surface-graph) .route-fader-cap-mark,
+:root[data-theme="dark"] body:not(.surface-graph) .channel-thumb::after,
+:root[data-theme="dark"] .stack-editor .channel-thumb::after { background:#5e5a53; }
+:root[data-theme="dark"] body:not(.surface-graph) :is(.meter-fill,.channel-meter) {
+  background-image:none; background-color:var(--dark-control);
+}
+:root[data-theme="dark"] body:not(.surface-graph) .route-master-meter-fill { fill:var(--dark-control); }
+:root[data-theme="dark"] body:not(.surface-graph) .insert-chip { border-left-color:var(--dark-text); }
+:root[data-theme="dark"] .insert-worker-status { color:var(--dark-text); }
+:root[data-theme="dark"] :is(.meter-sm, .channel-sm) button:not(.on):hover { background-color:var(--dark-raised); }
+
+/* Strip idle tracks remain solid columns even with silent meters. Avoid
+   bright inset outlines against an almost invisible well fill. */
+:root[data-theme="dark"] body:not(.surface-graph) :is(.meter-card .meter-track,.channel-rail),
+:root[data-theme="dark"] body:not(.surface-graph) .channel-well::before,
+:root[data-theme="dark"] .stack-editor :is(.channel-rail),
+:root[data-theme="dark"] .stack-editor .channel-well::before {
+  background:var(--dark-raised);
+  box-shadow:none;
+}
+:root[data-theme="dark"] .stack-editor .channel-unity {
+  background:var(--dark-border-strong);
+}
+:root[data-theme="dark"] .stack-editor .channel-gr-track {
+  background:transparent;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .stack-editor .channel-gr-fill {
+  background:var(--row-accent-hi, var(--gr-color, var(--stack-complement-accent, var(--dark-warn, #d4ae74))));
+}
+:root[data-theme="dark"] .stack-editor .channel-out-track {
+  background:transparent;
+}
+:root[data-theme="dark"] .stack-editor .channel-out-bar {
+  background:color-mix(in srgb, var(--stack-node-accent, var(--graph-node-output-header)) 18%, var(--dark-well));
+}
+:root[data-theme="dark"] body:not(.surface-graph) .route-master-meter-track {
+  fill:var(--dark-raised);
+  stroke:none;
+}
+:root[data-theme="dark"] body:not(.surface-graph) .route-master-meter-shell {
+  fill:transparent;
+  stroke:none;
+}
+
+/* The moving outline owns selected chrome; each dark strip keeps its idle fill. */
+:root[data-theme="dark"] body.strip-selection-motion:not(.surface-graph) .channel.selected .channel-head,
+:root[data-theme="dark"] body.strip-selection-motion:not(.surface-graph) .insert-col.selected .insert-col-cap {
+  background-color:transparent; box-shadow:none;
+}
+:root[data-theme="dark"] body.strip-selection-motion:not(.surface-graph) .insert-chip.selected {
+  background:var(--dark-raised);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);
+}
+:root[data-theme="dark"] body:not(.surface-graph) .insert-chip:focus-visible,
+:root[data-theme="dark"] body.strip-selection-motion:not(.surface-graph) .insert-chip.selected:focus-visible {
+  outline:none;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 55%,transparent);
+}
+:root[data-theme="dark"] body:not(.surface-graph):not(.strip-selection-motion) .insert-chip.selected:focus-visible {
+  outline:none;
+  box-shadow:inset 2px 0 0 color-mix(in srgb,var(--dark-accent) 65%,transparent),
+    inset 0 0 0 2px color-mix(in srgb,currentColor 55%,transparent);
+}
+
+/* Graph value paint shares the established meter/control and Chlora wordmark
+   roles. Node identity surfaces and semantic mute/solo paint stay independent. */
+:root[data-theme="dark"] {
+  --graph-node-control: var(--dark-control);
+}
+:root[data-theme="dark"] .graph-node {
+  --graph-node-ink: var(--dark-text);
+}
+:root[data-theme="dark"] :is(.graph-node,.graph-stack-macros) .graph-parameter-knob .fill {
+  stroke: var(--graph-node-control);
+}
+:root[data-theme="dark"] :is(.graph-node,.graph-stack-macros) :is(.graph-parameter-name,.graph-parameter-value),
+:root[data-theme="dark"] .graph-node:not(.is-analyzer,.is-level-meter) :is(small,.graph-channel-label,.graph-channel-delay-unit,.graph-io-gain-label),
+:root[data-theme="dark"] .graph-stack-header {
+  color: var(--dark-text);
+}
+:root[data-theme="dark"] .graph-node.graph-io-node .graph-io-fader .channel-thumb {
+  background: var(--graph-node-control);
+  border-color: var(--dark-border-strong);
+}
+:root[data-theme="dark"] .graph-node.graph-io-node .graph-io-fader .channel-thumb::after {
+  background: var(--dark-well);
+}
+:root[data-theme="dark"] .graph-node.graph-io-node :is(.graph-io-input-meters,.graph-output-meters) .meter-fill {
+  background-image: none;
+  background-color: var(--graph-node-control);
+}
+:root[data-theme="dark"] .graph-spatial-meter [data-spatial-channel]:not(.is-muted):not(.is-solo) > :is(.spatial-cell,.spatial-ball),
+:root[data-theme="dark"] .graph-spatial-meter .spatial-lfe-cap {
+  stroke: var(--graph-node-control);
+}
+
+:root[data-theme="dark"] .graph-node :is(.graph-sidechain-label,.graph-snake-sidecar strong),
+:root[data-theme="dark"] .graph-node.has-compact-io-snake .graph-io-snake-channels,
+:root[data-theme="dark"] .graph-router-matrix-header span,
+:root[data-theme="dark"] .graph-io-input-meters .meter-row > span:first-child {
+  color: var(--dark-text);
+}
+
+/* Dark-scoped elevation, Router window, scrub, S/M and momentary material rules. */
+:root[data-theme="dark"] {
+  --graph-elevation-socket-shadow:0 0 5px #000b;
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor,.graph-preset-card-preview) .graph-node:not(.is-router-compact-attachment,.is-group-fanout),
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) .graph-node:not(.is-router-compact-attachment,.is-group-fanout):is(:hover,.is-selected) {
+  box-shadow:none !important;
+  border-color:transparent;
+  outline:none;
+}
+:root[data-theme="dark"] :is(.graph-stage:not(.graph-camera-moving),.graph-preset-editor) :is(.graph-node:not(.is-router-compact-attachment,.is-group-fanout),.graph-group-frame):hover,
+:root[data-theme="dark"] .graph-stage.has-multi-selection :is(.graph-node:not(.is-router-compact-attachment,.is-group-fanout),.graph-group-frame).is-selected,
+:root[data-theme="dark"] .graph-preset-editor :is(.graph-node:not(.is-router-compact-attachment,.is-group-fanout),.graph-group-frame).is-selected {
+  transition-duration:0ms;
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor,.graph-preset-card-preview) .graph-group-frame,
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) .graph-group-frame:is(:hover,.is-selected) {
+  --graph-group-border-shadow:inset 0 0 0 1px color-mix(in oklab,var(--graph-group-colour) 40%,transparent);
+  box-shadow:var(--graph-group-border-shadow) !important;
+}
+:root[data-theme="dark"] .graph-group-frame.is-neutral,
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor,.graph-preset-card-preview) .graph-group-frame.is-neutral,
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) .graph-group-frame.is-neutral:is(:hover,.is-selected) {
+  border-color:oklch(52% 0 0);
+  background:oklch(37% 0 0 / .92);
+  --graph-group-border-shadow:inset 0 0 0 1px oklch(56% 0 0 / .48);
+  box-shadow:var(--graph-group-border-shadow) !important;
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor,.graph-preset-card-preview) .graph-group-frame.is-neutral[data-group-depth]:not([data-group-depth="0"]) {
+  background:oklch(42% 0 0 / .92);
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) :is(.graph-node.graph-builtin-node,.graph-node):not(.is-router-compact-attachment,.is-group-fanout)::after,
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) .graph-group-frame::after {
+  content:""; position:absolute; inset:0; z-index:6;
+  border:0; border-radius:inherit; pointer-events:none;
+  box-shadow:0 0 12px 3px color-mix(in srgb,var(--graph-elevation-glow) 52%,transparent),
+    0 0 30px 7px color-mix(in srgb,var(--graph-elevation-glow) 32%,transparent);
+  opacity:0; visibility:hidden;
+  transition:opacity var(--graph-elevation-exit-duration,480ms) cubic-bezier(.2,.7,.2,1),
+    visibility 0s linear var(--graph-elevation-exit-duration,480ms);
+}
+:root[data-theme="dark"] :is(.graph-stage:not(.graph-camera-moving),.graph-preset-editor) :is(.graph-node.graph-builtin-node,.graph-node):not(.is-router-compact-attachment,.is-group-fanout):hover::after,
+:root[data-theme="dark"] :is(.graph-stage:not(.graph-camera-moving),.graph-preset-editor) .graph-group-frame:hover::after,
+:root[data-theme="dark"] .graph-stage.has-multi-selection :is(.graph-node.graph-builtin-node,.graph-node):not(.is-router-compact-attachment,.is-group-fanout).is-selected::after,
+:root[data-theme="dark"] .graph-stage.has-multi-selection .graph-group-frame.is-selected::after,
+:root[data-theme="dark"] .graph-preset-editor :is(.graph-node.graph-builtin-node,.graph-node):not(.is-router-compact-attachment,.is-group-fanout).is-selected::after,
+:root[data-theme="dark"] .graph-preset-editor .graph-group-frame.is-selected::after {
+  opacity:1; visibility:visible;
+  transition-duration:var(--graph-elevation-enter-duration,140ms),0s;
+  transition-delay:0s,0s;
+}
+:root[data-theme="dark"] :is(.graph-stage:not(.graph-camera-moving),.graph-preset-editor) .graph-node:is(.is-router-compact-attachment,.is-group-fanout):hover :is(.graph-pin.bundle,.graph-group-fanout-interface),
+:root[data-theme="dark"] .graph-stage.has-multi-selection .graph-node:is(.is-router-compact-attachment,.is-group-fanout).is-selected :is(.graph-pin.bundle,.graph-group-fanout-interface),
+:root[data-theme="dark"] .graph-preset-editor .graph-node:is(.is-router-compact-attachment,.is-group-fanout).is-selected :is(.graph-pin.bundle,.graph-group-fanout-interface) { filter:none; box-shadow:0 0 0 2px color-mix(in srgb,var(--graph-elevation-glow,var(--dark-text)) 34%,transparent); }
+:root[data-theme="dark"] .graph-stage .graph-node
+  :is(button:not(.graph-pin):not(.graph-router-matrix button),input[inputmode="decimal"],.graph-io-value,.channel-db,.channel-db-edit,.graph-parameter-knob) {
+  transition:background-color var(--motion-material) var(--motion-material-easing),color 180ms ease,opacity 180ms ease;
+}
+:root[data-theme="dark"].theme-changing .graph-stage .graph-node
+  :is(button:not(.graph-pin):not(.graph-router-matrix button),input[inputmode="decimal"],.graph-io-value,.channel-db,.channel-db-edit,.graph-parameter-knob) {
+  transition:background-color var(--motion-theme-material) var(--motion-material-easing),border-color var(--motion-theme-material) var(--motion-material-easing),color var(--motion-theme-material) var(--motion-material-easing),opacity 180ms ease;
+}
+:root[data-theme="dark"] .graph-stage .graph-node
+  :is(button:not(.graph-pin):not(.graph-router-matrix button,.nebula-choice-control button,.is-analyzer [aria-pressed],.is-analyzer [aria-haspopup="menu"],.is-analyzer [aria-haspopup="listbox"],:where(.graph-lfo-output,[data-device-io-channel-display],[data-level-target],[data-level-format],.nebula-format-button,.spectrogram-expand,.nebula-expand,[role="radio"])),input[inputmode="decimal"]:not(.graph-io-value),.graph-parameter-knob):not(:disabled):hover {
+  box-shadow:0 2px 7px color-mix(in srgb,var(--graph-node-ink,var(--ink)) 16%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-node
+  :is(button:not(.graph-pin):not(.graph-router-matrix button,:where(.graph-lfo-output,[data-device-io-channel-display],[data-level-target],[data-level-format])),input[inputmode="decimal"]:not(.graph-io-value),.graph-parameter-knob):not(:disabled,.on,[aria-pressed="true"],[aria-checked="true"],[aria-expanded="true"]):hover {
+  background-color:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 7%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-node
+  :is(input[inputmode="decimal"],.graph-io-value,.channel-db,.channel-db-edit,.graph-parameter-knob) { border-radius:5px; }
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node
+  :is(.graph-sum-gain,.graph-io-value,.channel-db,.channel-db-edit,.graph-lfo-panel [data-lfo-field],.graph-lfo-range input):focus-visible {
+  background:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 12%,transparent);
+  border-radius:3px;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node :is(.graph-sum-branch-controls,.meter-sm) button:focus-visible:not([data-pointer-focus="1"]) {
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 55%,transparent);
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node [data-worker-retry]:not(:disabled):focus-visible {
+  outline:none;
+  background-color:color-mix(in srgb,var(--dark-accent) 16%,transparent);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--dark-accent) 76%,transparent);
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node [data-worker-retry]:focus:not(:focus-visible) {
+  outline:none;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-router .graph-router-crosspoint-preview:focus-visible:not([data-router-pointer-focus="1"]),
+:root[data-theme="dark"] .graph-router-crosspoint-preview:focus-visible:not([data-router-pointer-focus="1"]) {
+  outline:2px solid color-mix(in srgb,var(--dark-accent) 80%,transparent);
+  outline-offset:-2px;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--dark-accent) 55%,transparent);
+}
+:root[data-theme="dark"] .graph-router-crosspoint-preview:is(:focus:not(:focus-visible),[data-router-pointer-focus="1"]) {
+  outline:none;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .graph-router-crosspoint-scroll canvas:focus-visible:not([data-router-pointer-focus="1"]) {
+  outline:2px solid color-mix(in srgb,var(--router-route,var(--dark-accent)) 84%,var(--router-ink,var(--dark-text)));
+  outline-offset:2px;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--router-route,var(--dark-accent)) 36%,transparent);
+}
+:root[data-theme="dark"] .graph-router-crosspoint-scroll canvas:is(:focus:not(:focus-visible),[data-router-pointer-focus="1"]) {
+  outline:none;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .node-library-matrix-choice:focus-visible {
+  text-decoration:none;
+  opacity:1;
+  background:color-mix(in srgb,var(--dark-text) 16%,transparent);
+  outline:2px solid color-mix(in srgb,var(--dark-accent) 80%,transparent);
+  outline-offset:2px;
+}
+:root[data-theme="dark"] .node-library-matrix-choice:focus:not(:focus-visible) {
+  outline:none;
+  box-shadow:none;
+  background:transparent;
+}
+:root[data-theme="dark"] #storageMenu #storageMenuActions button:not(:disabled):focus-visible {
+  background-color:var(--menu-active-fill);
+  color:var(--dark-text);
+  outline:none;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--dark-accent) 72%,transparent);
+}
+:root[data-theme="dark"] #storageMenu #storageMenuActions button:focus:not(:focus-visible) {
+  outline:none;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node :is(.graph-sum-branch-controls,.meter-sm) button {
+  transition:background-color var(--motion-theme-material) var(--motion-material-easing),
+    border-color var(--motion-theme-material) var(--motion-material-easing),color 180ms ease,opacity 180ms ease;
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor,.graph-preset-card-preview) .graph-node .graph-pin:not(.bundle) { z-index:7; }
+:root[data-theme="dark"] .graph-stage .graph-pin:not(.bundle):is(.sel,.hot,.hot-selected) {
+  background:var(--graph-node-accent-mid);
+  border-color:var(--graph-node-accent-deep);
+  box-shadow:0 0 0 2px var(--graph-node-accent-pale);
+}
+:root[data-theme="dark"] .graph-stage .graph-pin:not(.bundle):is(.sel,.hot,.hot-selected) {
+  box-shadow:0 0 0 2px var(--dark-well);
+}
+:root[data-theme="dark"] .graph-cable-pin:is(:hover,.selected) { filter:none; stroke:color-mix(in srgb,var(--dark-control,var(--dark-text)) 82%,var(--graph-node-builtin-pin)); stroke-width:2.25px; }
+:root[data-theme="dark"] .graph-stage .graph-node.is-router.router-matrix-expanded { z-index:80; transition-property:box-shadow; }
+:root[data-theme="dark"] :is(#routing, .graph-stage .graph-router-matrix) {
+  --router-panel:#e9dfd2; --router-bank:#ddd1c1;
+  --router-ink:#453b35; --router-dim:#63574e; --router-route:#687c91;
+  --router-port-highlight:#50677e; --router-port-ink:#fff8f0;
+  --router-button:#c9bcab; --router-solo:#e5c36e; --router-mute:#cfa6a2;
+  --router-phase:#b6c8d7;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix {
+  --router-ball-padding:8px;
+  border:0; border-radius:16px; outline:none;
+  color:var(--router-ink); background:var(--router-panel);
+  box-shadow:0 22px 50px #201a2447,0 4px 14px #201a2438;
+  opacity:0; transition:opacity 420ms cubic-bezier(.4,0,.2,1),transform 420ms cubic-bezier(.4,0,.2,1);
+}
+:root[data-theme="dark"] :is(#routing, .graph-stage .graph-router-matrix) {
+  --router-panel:#292622; --router-bank:#35302b;
+  --router-ink:#f0e4d7; --router-dim:#b5a798; --router-route:#b1c4d7;
+  --router-port-highlight:var(--router-route); --router-port-ink:var(--router-panel);
+  --router-button:#484039; --router-solo:#c9a653; --router-mute:#75504d;
+  --router-phase:#4d6276;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix {
+  box-shadow:0 22px 50px #000a,0 0 24px #b49a7e32;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix.is-open { opacity:1; --graph-router-reveal-scale:1; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix:not(.is-open) { pointer-events:none; transition-property:opacity,transform; transition-duration:360ms; transition-timing-function:cubic-bezier(.4,0,.2,1); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-header {
+  min-height:54px; padding:0 16px 0 22px; gap:12px;
+  border:0; background:var(--router-panel); color:var(--router-ink);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-header strong {
+  font-size:var(--fs-ui); letter-spacing:0; font-weight:var(--fw-bold); color:var(--router-ink);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-header span { color:var(--router-dim); letter-spacing:0; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-header button {
+  min-width:30px; height:30px; border-radius:9px;
+  color:var(--router-ink); background:transparent; cursor:default;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-header [data-graph-router-close] { font-size:21px; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-scroll { height:min(var(--graph-router-body-h,var(--graph-router-content-h,420px)),calc(var(--graph-router-stage-h,100vh) - var(--graph-router-header-h,54px) - 16px)); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-canvas { min-width:0; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-side-scroll.inputs { width:calc(264px + var(--router-ball-padding)); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-side-scroll.outputs { width:calc(264px + var(--router-ball-padding)); background:transparent; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column { width:264px; margin-left:0; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column.outputs { margin-left:var(--router-ball-padding); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column > strong {
+  top:0; padding:16px 18px 10px; box-sizing:border-box;
+  text-align:left; color:var(--router-dim); background:var(--router-panel);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column.outputs > strong { background:var(--router-bank); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column.inputs .graph-router-matrix-port { left:calc(100% - 18px); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-column.outputs .graph-router-matrix-port { left:18px; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port {
+  cursor:default; border:0; background:var(--router-button); color:var(--router-ink); box-shadow:none;
+  transition:background-color var(--motion-material) var(--motion-material-easing),box-shadow var(--motion-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(:hover,:focus-visible,.selected,.drag-src,.drop-ok) {
+  background:var(--router-port-highlight); color:var(--router-port-ink); text-decoration:none;
+  box-shadow:0 3px 9px #0003; outline:none;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core { stroke:var(--router-route); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-under { stroke:var(--router-panel); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-hit { cursor:default; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-channel-toggles button {
+  position:static; transform:none; width:28px; height:28px; padding:0;
+  border:0; border-radius:8px; outline:none; cursor:default;
+  color:var(--router-dim); background:transparent; font:inherit; font-weight:var(--fw-bold); line-height:28px;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix button:not(.graph-router-matrix-port,[aria-pressed="true"],[data-graph-router-advanced-mode]):is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--router-ink) 17%,var(--router-panel)); box-shadow:0 3px 9px #0004;
+  outline:none; text-decoration:none;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix [data-router-toggle="solo"][aria-pressed="true"] { color:#423719; background:var(--router-solo); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix [data-router-toggle="mute"][aria-pressed="true"] { color:var(--router-ink); background:var(--router-mute); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix [data-router-toggle="polarity"][aria-pressed="true"] { color:var(--router-ink); background:var(--router-phase); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-side-scroll:focus-visible { box-shadow:none; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix-canvas::before {
+  content:""; position:absolute; inset:0 0 auto auto;
+  width:calc(264px + var(--router-ball-padding));
+  height:var(--graph-router-output-bank-h, 100%);
+  z-index:0; pointer-events:none; background:var(--router-bank); border-radius:12px 0 0 12px;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix.has-output-bank-bottom-clip .graph-router-matrix-canvas::before {
+  border-bottom-left-radius:0;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port { opacity:1; scale:1; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(:hover,:focus-visible,.selected,.drag-src,.drop-ok) {
+  background:var(--router-port-highlight); color:var(--router-port-ink); opacity:1;
+  box-shadow:0 0 10px color-mix(in srgb,var(--router-route) 55%,transparent),0 3px 7px #0004;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core.selected,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-preview {
+  stroke:var(--router-route); stroke-width:2.85px; opacity:1; filter:none;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix [data-router-toggle][aria-pressed="true"]:is(:hover,:focus-visible) {
+  box-shadow:0 0 9px color-mix(in srgb,var(--router-ink) 20%,transparent),0 3px 7px #0004;
+}
+:root[data-theme="dark"] :is(.graph-stage,.graph-preset-editor) :is(.graph-node.graph-builtin-node,.graph-node):is(.is-router,.is-bundle,.is-fanout,.is-sum,.is-channel,.is-stack,.is-lfo,.is-ir-loader,.is-meris):not(.is-router-compact-attachment,.is-group-fanout)::after {
+  box-shadow:0 0 12px 3px color-mix(in srgb,var(--graph-elevation-glow) 68%,transparent),
+    0 0 30px 7px color-mix(in srgb,var(--graph-elevation-glow) 42%,transparent);
+}
+:root[data-theme="dark"] .graph-stage :is(.graph-node.is-router,.graph-node.is-bundle,.graph-node.is-fanout,.graph-node.is-sum,.graph-node.is-channel,.graph-node.is-stack)
+  button:not(.graph-pin):not(.graph-router-matrix button):not(:disabled,[aria-pressed="true"],.on):hover {
+  background-color:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 15%,transparent);
+  box-shadow:0 3px 9px color-mix(in srgb,var(--graph-node-ink,var(--ink)) 28%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-node
+  button:not(.graph-pin):not(.graph-router-matrix button):not(.nebula-choice-control button):not(:where(.graph-lfo-output,[data-device-io-channel-display],[data-level-target],[data-level-format],.nebula-format-button,.spectrogram-expand,.nebula-expand,.nebula-detail-toggle,[role="radio"],[aria-pressed],[aria-haspopup="menu"],[aria-haspopup="listbox"],[data-sum-toggle])):not(:disabled):active,
+:root[data-theme="dark"] .graph-stage :is(.graph-node.is-router,.graph-node.is-bundle,.graph-node.is-fanout,.graph-node.is-sum,.graph-node.is-channel,.graph-node.is-stack)
+  button:not(.graph-pin):not(.graph-router-matrix button):not(:disabled,[aria-pressed="true"],.on,[data-sum-toggle]):active {
+  background-color:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 12%,transparent);
+  box-shadow:inset 0 2px 3px color-mix(in srgb,var(--graph-node-ink,var(--ink)) 12%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix button:not(.graph-router-matrix-port):not(.graph-merge-branch-choice):not([data-graph-router-advanced-mode]) { transition:background-color var(--motion-material) var(--motion-material-easing),color 180ms ease,box-shadow var(--motion-material) var(--motion-material-easing); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix button:not(.graph-router-matrix-port):not(.graph-merge-branch-choice):not([data-graph-router-advanced-mode]):not(:disabled):active { box-shadow:inset 0 2px 3px color-mix(in srgb,var(--router-ink) 16%,transparent); }
+:root[data-theme="dark"] .graph-router-matrix { --router-advanced-accent:var(--router-route); }
+:root[data-theme="dark"] .graph-router-matrix.graph-merge-routing { --router-advanced-accent:#c4b2de; }
+:root[data-theme="dark"] .ir-router-editor-anchor[data-ir-routing-side] .graph-router-matrix { --router-advanced-accent:#e3acb8; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix {
+  --patchbay-accent:var(--router-route); --patchbay-fill:var(--router-port-highlight);
+  --patchbay-ink:var(--router-port-ink); --patchbay-panel:var(--router-panel);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix.graph-merge-routing {
+  --merge-choice-accent:color-mix(in srgb,var(--graph-node-builtin-sum) 72%,var(--router-ink));
+}
+:root[data-theme="dark"] .ctx-menu.ctx-anchored-choice.ctx-merge-choice {
+  --merge-choice-accent:color-mix(in srgb,var(--graph-node-builtin-sum) 72%,var(--device-menu-ink,var(--router-ink,#f0e4d7)));
+  --menu-active-fill:color-mix(in srgb,var(--device-menu-ink,var(--router-ink,#f0e4d7)) 12%,var(--device-menu-surface,var(--router-panel,#292622)));
+  box-shadow:0 8px 24px var(--dark-shadow,#000000b8),inset 0 0 0 1px var(--dark-border,#545454);
+}
+:root[data-theme="dark"] .ctx-menu.ctx-anchored-choice.ctx-merge-choice button.on {
+  color:var(--device-menu-ink,var(--router-ink,#f0e4d7));
+  font-weight:var(--fw-bold);
+  box-shadow:inset 2px 0 0 var(--merge-choice-accent);
+}
+:root[data-theme="dark"] #routing {
+  --patchbay-accent:#397366; --patchbay-fill:#397366;
+  --patchbay-ink:#fff8f0;
+}
+:root[data-theme="dark"] #routing .port {
+  border:0; background:#3f5548; color:#fff8f0; box-shadow:none;
+  text-decoration:none;
+}
+:root[data-theme="dark"] #routing .port,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port {
+  /* Selection ink commits immediately; only light and size ease into place. */
+  transition:box-shadow var(--motion-material) var(--motion-material-easing),
+    scale var(--motion-feedback) var(--motion-out);
+}
+:root[data-theme="dark"] #routing .port:is(:hover,:focus-visible,.selected,.drag-src,.drop-ok),
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(:hover,:focus-visible,.selected,.channel-selected,.drag-src,.drop-ok) {
+  background:var(--patchbay-fill); color:var(--patchbay-ink);
+  border-color:var(--patchbay-fill);
+  box-shadow:0 0 10px color-mix(in srgb,var(--patchbay-accent) 55%,transparent),0 3px 7px #0004;
+  outline:none; text-decoration:none;
+}
+:root[data-theme="dark"] #routing .port:is(.selected,:focus-visible),
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(.channel-selected,:focus-visible) {
+  text-decoration:none; font-weight:var(--fw-bold);
+}
+:root[data-theme="dark"] #routing .port:hover,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:hover { scale:1.05; }
+:root[data-theme="dark"] #routing .port:active,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:active { scale:.95; }
+:root[data-theme="dark"] #routing .port.drop-invalid,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port.drop-invalid {
+  outline:2px dashed var(--state-mute); outline-offset:4px; cursor:not-allowed;
+}
+:root[data-theme="dark"] #routing .port:disabled,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:disabled {
+  opacity:.45; scale:1; cursor:not-allowed; box-shadow:none;
+}
+:root[data-theme="dark"] #routing .route-wires path.core,
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core {
+  transition:stroke var(--motion-settle) ease,opacity var(--motion-settle) ease;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix {
+  --router-route-selected: #e6dfd3;
+}
+:root[data-theme="dark"] #routing .route-wires path.core:is(.selected,.related) {
+  stroke:var(--patchbay-accent); opacity:1; stroke-width:2.5;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core {
+  stroke: var(--dark-wire);
+  stroke-width: 1.75px;
+  opacity: 0.85;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core:is(.related,.is-hovered):not(.selected) {
+  stroke: color-mix(in srgb, var(--patchbay-accent, var(--dark-wire)) 72%, var(--router-ink));
+  stroke-width: 2.2px;
+  opacity: 1;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-under.selected {
+  stroke: var(--router-panel);
+  stroke-width: 5px;
+  opacity: 0.92;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core.selected {
+  stroke: var(--router-route-selected, #e6dfd3);
+  stroke-width: 2.75px;
+  opacity: 1;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core.selected.is-multi-member {
+  stroke-width: 2.65px;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core.selected.is-anchor {
+  stroke-width: 3.15px;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row {
+  border-radius:7px; color:var(--router-ink);
+  transition:background-color var(--motion-material) var(--motion-material-easing),box-shadow var(--motion-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row.related {
+  background:color-mix(in srgb,var(--patchbay-accent) 10%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row.channel-selected {
+  background:color-mix(in srgb,var(--patchbay-accent) 16%,transparent);
+  box-shadow:none;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row.input.channel-selected {
+  box-shadow:inset 3px 0 0 var(--patchbay-accent);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row.channel-selected .graph-router-channel-label b { font-weight:var(--fw-bold); }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port {
+  background: var(--dark-control);
+  border-color: var(--dark-control);
+  color: var(--dark-bg);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(:hover,:focus-visible) {
+  background: color-mix(in srgb, var(--dark-control) 86%, #fff);
+  border-color: color-mix(in srgb, var(--dark-control) 86%, #fff);
+  color: var(--dark-bg);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(.selected,.drag-src,.drop-ok) {
+  background: var(--dark-node-out);
+  border-color: var(--dark-node-out);
+  color: var(--dark-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dark-node-out) 52%, transparent),
+              0 0 0 3.5px rgba(255, 248, 240, .5);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core {
+  stroke: var(--dark-wire);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-route-core.selected {
+  stroke: var(--router-route-selected, #e6dfd3);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port[data-router-input]:is(:hover,:focus-visible,.selected,.drag-src,.drop-ok) {
+  background: var(--graph-node-input-header);
+  border-color: var(--graph-node-input-header);
+  color: #fff8f0;
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port[data-router-output]:is(:hover,:focus-visible,.selected,.drag-src,.drop-ok) {
+  background: var(--graph-node-output-header);
+  border-color: var(--graph-node-output-header);
+  color: #fff8f0;
+}
+:root[data-theme="dark"] .ir-editor input[data-ir-direct-value] {
+  --chlora-scrub-ink:var(--ir-ink);
+  --chlora-scrub-extra-transition:color 120ms ease;
+}
+:root[data-theme="dark"] .ir-distance-dialog input[data-ir-distance-depth] {
+  --chlora-scrub-ink:var(--ir-ink);
+  --chlora-scrub-extra-transition:color 120ms ease,opacity 120ms ease;
+}
+:root[data-theme="dark"] .graph-lfo-wire-hint .graph-lfo-range input {
+  --chlora-scrub-ink:var(--ink);
+  --chlora-scrub-extra-transition:color 180ms ease;
+}
+:root[data-theme="dark"] :is(:is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-sum input[data-graph-sum-gain="1"],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-channel input[data-channel-field],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-lfo-panel input:is([data-lfo-field="phase"],[data-lfo-field="smoothMs"],[data-lfo-field="rateHz"]:not([role="button"])),
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-ir-loader-controls input[data-ir-field],
+  .graph-lfo-wire-hint .graph-lfo-range input,
+  .ir-editor input[data-ir-direct-value],
+  .ir-distance-dialog input[data-ir-distance-depth]) {
+  --chlora-scrub-shadow:none;
+  background-color:transparent;
+  box-shadow:var(--chlora-scrub-shadow);
+  text-shadow:none; outline:none; border-radius:5px; text-align:center;
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing),
+    var(--chlora-scrub-extra-transition,color 180ms ease,opacity 180ms ease,scale 140ms ease);
+}
+:root[data-theme="dark"] :is(:is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-sum input[data-graph-sum-gain="1"],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-channel input[data-channel-field],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-lfo-panel input:is([data-lfo-field="phase"],[data-lfo-field="smoothMs"],[data-lfo-field="rateHz"]:not([role="button"])),
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-ir-loader-controls input[data-ir-field],
+  .graph-lfo-wire-hint .graph-lfo-range input,
+  .ir-editor input[data-ir-direct-value],
+  .ir-distance-dialog input[data-ir-distance-depth]):not(:disabled):hover {
+  --chlora-scrub-shadow:0 2px 7px color-mix(in srgb,var(--chlora-scrub-ink,var(--graph-node-ink,var(--ink))) 16%,transparent);
+  background-color:color-mix(in srgb,var(--chlora-scrub-ink,var(--graph-node-ink,var(--ink))) 7%,transparent);
+}
+:root[data-theme="dark"] :is(:is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-sum input[data-graph-sum-gain="1"],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-channel input[data-channel-field],
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-lfo-panel input:is([data-lfo-field="phase"],[data-lfo-field="smoothMs"],[data-lfo-field="rateHz"]:not([role="button"])),
+  :is(#graphCanvas, #stackedCanvasLayer) .graph-ir-loader-controls input[data-ir-field],
+  .graph-lfo-wire-hint .graph-lfo-range input,
+  .ir-editor input[data-ir-direct-value],
+  .ir-distance-dialog input[data-ir-distance-depth]):not(:disabled):focus-visible {
+  background-color:color-mix(in srgb,var(--chlora-scrub-ink,var(--graph-node-ink,var(--ink))) 12%,transparent);
+  border-radius:3px;
+}
+:root[data-theme="dark"] .ir-distance-dialog input[data-ir-distance-depth] {
+  box-shadow:var(--chlora-scrub-shadow,none)!important;
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing),
+    var(--chlora-scrub-extra-transition,color 120ms ease,opacity 120ms ease)!important;
+}
+:root[data-theme="dark"] :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-sum input[data-graph-sum-gain="1"]:not(:disabled):is(:focus,:active,[data-sum-gain-editing="1"]) {
+  --chlora-scrub-shadow:0 2px 7px color-mix(in srgb,var(--graph-node-ink,var(--ink)) 16%,transparent);
+  background-color:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 12%,transparent);
+  border-radius:3px;
+}
+:root[data-theme="dark"] .graph-sum-branch-controls button[data-sum-toggle="polarity"].on {
+  background:var(--dark-control);
+  color:var(--dark-well);
+}
+:root[data-theme="dark"] .graph-sum-branch-controls button[data-sum-toggle="mute"].on.is-overridden-by-solo {
+  background: color-mix(in srgb, var(--state-mute) 18%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--state-mute) 82%, transparent);
+  color: var(--state-mute);
+}
+:root[data-theme="dark"] .chlora-io-name-hint {
+  color: var(--graph-node-ink, var(--dark-text));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
+}
+:root[data-theme="dark"] .graph-node.is-router .router-ch-input {
+  color: var(--graph-node-ink);
+  background: transparent;
+}
+:root[data-theme="dark"] .graph-node.is-router .router-ch-input[data-router-ch-locked="1"] {
+  color: color-mix(in srgb, var(--graph-node-ink) 38%, transparent);
+  background: transparent;
+  opacity: 1;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .graph-node.is-router .router-ch-input[data-router-ch-locked="0"]:not([data-router-ch-editing="1"]):hover {
+  background: color-mix(in srgb, var(--graph-node-ink) 7%, transparent);
+  box-shadow: none;
+  border-radius: 3px;
+}
+:root[data-theme="dark"] .graph-node.is-router .router-ch-input[data-router-ch-locked="0"]:is(:focus-visible, [data-router-ch-editing="1"]) {
+  background: color-mix(in srgb, var(--graph-node-ink) 12%, transparent);
+  border-radius: 3px;
+  outline: 0;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .graph-node.is-router .router-ch-input:focus:not(:focus-visible):not([data-router-ch-editing="1"]) {
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button {
+  position:relative;
+  isolation:isolate;
+  box-shadow:none;
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing),
+    border-color var(--motion-theme-material) var(--motion-material-easing),
+    opacity 180ms ease,scale 140ms ease;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  pointer-events:none;
+  background-color:color-mix(in srgb,var(--graph-node-ink,var(--ink)) 7%,transparent);
+  opacity:0;
+  transition:opacity var(--motion-material) var(--motion-material-easing),
+    background-color var(--motion-theme-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button:not(:disabled):hover {
+  box-shadow:none;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button:not(:disabled,.on,[aria-pressed="true"]):hover {
+  background-color:transparent;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button:not(:disabled,.on,[aria-pressed="true"]):is(:hover,:focus-visible)::before {
+  opacity:1;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button:is(:disabled,.on,[aria-pressed="true"])::before {
+  /* A disappearing hover wash must not tint a newly enabled semantic fill. */
+  visibility:hidden;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) .graph-sum-branch-controls button:not(:disabled):focus-visible {
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 55%,transparent);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port {
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    color var(--motion-material) var(--motion-material-easing),
+    border-color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(:hover,:active) { scale:1; }
+:root[data-theme="dark"] .graph-stage .graph-router-matrix .graph-router-matrix-port:is(.channel-selected,:focus-visible) { font-weight:var(--fw-regular); }
+:root[data-theme="dark"] .graph-stage .graph-router-channel-row.channel-selected .graph-router-channel-label b { font-weight:var(--fw-regular); }
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-router .graph-router-mode-switch button,
+:root[data-theme="dark"] .graph-stage .graph-router-window-layer .graph-router-mode-switch button {
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing),opacity 160ms ease,scale 140ms ease;
+}
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-router .graph-router-mode-switch button:is(:hover,:focus-visible),
+:root[data-theme="dark"] .graph-stage .graph-router-window-layer .graph-router-mode-switch button:is(:hover,:focus-visible) {
+  background-color:color-mix(in srgb,currentColor 10%,transparent);
+  text-decoration:none; outline:none;
+}
+:root[data-theme="dark"] #mixerGrid button:is([data-solo],[data-mute]),
+:root[data-theme="dark"] #inputMeters button:is([data-in-solo],[data-in-mute]),
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.is-channel [data-sum-toggle],
+:root[data-theme="dark"] .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.fg-independent-source :is([data-fg-source-solo],[data-fg-source-mute]) {
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    color var(--motion-material) var(--motion-material-easing),
+    border-color var(--motion-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing),opacity 180ms ease,scale 140ms ease;
+}
+:root[data-theme="dark"].theme-changing #mixerGrid button:is([data-solo],[data-mute]),
+:root[data-theme="dark"].theme-changing #inputMeters button:is([data-in-solo],[data-in-mute]),
+:root[data-theme="dark"].theme-changing .graph-stage :is(#graphCanvas, #stackedCanvasLayer) :is(.graph-node.is-sum,.graph-node.is-channel) [data-sum-toggle],
+:root[data-theme="dark"].theme-changing .graph-stage :is(#graphCanvas, #stackedCanvasLayer) .graph-node.fg-independent-source :is([data-fg-source-solo],[data-fg-source-mute]) {
+  transition:background-color var(--motion-theme-material) var(--motion-material-easing),
+    border-color var(--motion-theme-material) var(--motion-material-easing),
+    box-shadow var(--motion-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"] .ir-editor .ir-editor-solo {
+  transition:background-color var(--motion-material) var(--motion-material-easing),
+    color var(--motion-material) var(--motion-material-easing),opacity 120ms ease,transform 120ms ease;
+}
+:root[data-theme="dark"] .chlora-window-close { position:relative; }
+:root[data-theme="dark"] .chlora-close-space { visibility:hidden;pointer-events:none; }
+:root[data-theme="dark"] .chlora-window-close svg { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%); }
+:root[data-theme="dark"] :is(.chlora-window-close,[data-close-reference]) svg {
+  display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;pointer-events:none;
+}
+:root[data-theme="dark"] .topbar #instanceToggle { box-shadow:inset 0 -2px 0 var(--wine); }
+:root[data-theme="dark"] .chlora-transport-home { position:relative; }
+:root[data-theme="dark"] .chlora-transport-home-space { visibility:hidden;pointer-events:none; }
+:root[data-theme="dark"] .chlora-transport-home-svg-space { display:block;width:14px;height:14px; }
+:root[data-theme="dark"] .chlora-transport-home-icon {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:block;width:14px;height:14px;pointer-events:none;
+}
+:root[data-theme="dark"] [data-ui-action="momentary"]:not([aria-pressed],[aria-checked],[aria-selected],[aria-haspopup],[role="slider"],[role="spinbutton"],[role="radio"],[role="switch"],[role="checkbox"],[role="tab"],[data-loop-handle],.ir-wave-handle,.ir-clip-gain,.ir-preview-scale,.ir-editor-solo,.fgp-resize,.fgp-source-resize,.fg-repair-choice,.fgp-source-play,.fg-repair-play) {
+  --ui-action-ink:var(--nebula-ink,var(--spectrogram-ink,var(--repair-ink,var(--fgp-ink,var(--ir-ink,var(--graph-node-ink,var(--ink)))))));
+  transition:background-color var(--motion-material) var(--motion-material-easing),box-shadow var(--motion-material) var(--motion-material-easing),var(--ui-action-extra-transition,color 180ms ease);
+}
+:root[data-theme="dark"] [data-ui-action="momentary"]:not([aria-pressed],[aria-checked],[aria-selected],[aria-haspopup],[role="slider"],[role="spinbutton"],[role="radio"],[role="switch"],[role="checkbox"],[role="tab"],[data-loop-handle],.ir-wave-handle,.ir-clip-gain,.ir-preview-scale,.ir-editor-solo,.fgp-resize,.fgp-source-resize,.fg-repair-choice,.fgp-source-play,.fg-repair-play):not(:disabled,[aria-disabled="true"]):active,
+:root[data-theme="dark"] #graphStage :is(.graph-node,.graph-router-matrix) button[data-ui-action="momentary"]:not([aria-pressed],[aria-checked],[aria-selected],[aria-haspopup],[role="slider"],[role="spinbutton"],[role="radio"],[role="switch"],[role="checkbox"],[role="tab"],[data-loop-handle],.ir-wave-handle,.ir-clip-gain,.ir-preview-scale,.ir-editor-solo,.fgp-resize,.fgp-source-resize,.fg-repair-choice,.fgp-source-play,.fg-repair-play):not(:disabled,[aria-disabled="true"]):active {
+  transform:none;translate:none;scale:1;
+  box-shadow:inset 0 2px 3px color-mix(in srgb,var(--ui-action-ink) 12%,transparent);
+}
+:root[data-theme="dark"] .ir-distance-dialog button[data-ui-action="momentary"]:not([aria-pressed],[aria-checked],[aria-selected],[aria-haspopup],[role="slider"],[role="spinbutton"],[role="radio"],[role="switch"],[role="checkbox"],[role="tab"],[data-loop-handle],.ir-wave-handle,.ir-clip-gain,.ir-preview-scale,.ir-editor-solo,.fgp-resize,.fgp-source-resize,.fg-repair-choice,.fgp-source-play,.fg-repair-play):not(:disabled,[aria-disabled="true"]):active {
+  box-shadow:inset 0 2px 3px color-mix(in srgb,var(--ir-ink) 12%,transparent)!important;
+}
+:root[data-theme="dark"].theme-changing [data-ui-action="momentary"]:not([aria-pressed],[aria-checked],[aria-selected],[aria-haspopup],[role="slider"],[role="spinbutton"],[role="radio"],[role="switch"],[role="checkbox"],[role="tab"],[data-loop-handle],.ir-wave-handle,.ir-clip-gain,.ir-preview-scale,.ir-editor-solo,.fgp-resize,.fgp-source-resize,.fg-repair-choice,.fgp-source-play,.fg-repair-play) {
+  transition:background-color var(--motion-theme-material) var(--motion-material-easing),border-color var(--motion-theme-material) var(--motion-material-easing),box-shadow var(--motion-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"].theme-changing :is(.topbar button, .filter-row button, .browser-toggle,
+  .plugin-group-label, .plugin-row, .ctx-menu button,
+  .ctx-dialog .ctx-actions button, .graph-toolbar button,
+  .graph-library-tabs button, .graph-node-family-tabs button,
+  .graph-preset-editor) {
+  transition:background-color var(--motion-theme-material) var(--motion-material-easing),border-color var(--motion-theme-material) var(--motion-material-easing);
+}
+:root[data-theme="dark"].theme-changing :is(main.app, #graphView, #graphGrid, #graphWorld, #graphCanvas, #stackedCanvasLayer,
+  #graphCanvas svg, #graphCanvas svg *, #stackedCanvasLayer svg, #stackedCanvasLayer svg *, canvas, .graph-wires, .graph-wires *,
+  .graph-group-frame, .graph-node.is-analyzer, .graph-node.is-analyzer *,
+  .graph-node.device-io-node, .graph-node.device-io-node *,
+  .nebula-editor, .nebula-editor *, .spectrogram-editor, .spectrogram-editor *,
+  .stack-editor, .stack-editor *, .ir-editor-overlay, .ir-editor-overlay *,
+  .fg-repair, .fg-repair *,
+  .graph-preset-card-preview, .graph-preset-card-preview *,
+  .browser.collapsed *, #storageItems, #storageItems *),
+:root[data-theme].theme-changing :is(main.app, #graphView, #graphGrid, #graphWorld, #graphCanvas, #stackedCanvasLayer,
+  #graphCanvas svg, #graphCanvas svg *, #stackedCanvasLayer svg, #stackedCanvasLayer svg *, canvas, .graph-wires, .graph-wires *,
+  .graph-group-frame, .graph-node.is-analyzer, .graph-node.is-analyzer *,
+  .graph-node.device-io-node, .graph-node.device-io-node *,
+  .nebula-editor, .nebula-editor *, .spectrogram-editor, .spectrogram-editor *,
+  .stack-editor, .stack-editor *, .ir-editor-overlay, .ir-editor-overlay *,
+  .fg-repair, .fg-repair *,
+  .graph-preset-card-preview, .graph-preset-card-preview *,
+  .browser.collapsed *, #storageItems, #storageItems *),
+:root[data-theme].theme-changing :is(main.app, #graphView, #graphGrid, #graphWorld, #graphCanvas, #stackedCanvasLayer,
+  .graph-group-frame, .graph-node.is-analyzer, .graph-node.is-analyzer *,
+  .graph-node.device-io-node, .graph-node.device-io-node *,
+  .nebula-editor, .nebula-editor *, .spectrogram-editor, .spectrogram-editor *,
+  .stack-editor, .stack-editor *, .ir-editor-overlay, .ir-editor-overlay *,
+  .fg-repair, .fg-repair *,
+  .graph-preset-card-preview, .graph-preset-card-preview *,
+  .browser.collapsed *, #storageItems, #storageItems *)::before,
+:root[data-theme].theme-changing :is(main.app, #graphView, #graphGrid, #graphWorld, #graphCanvas, #stackedCanvasLayer,
+  .graph-group-frame, .graph-node.is-analyzer, .graph-node.is-analyzer *,
+  .graph-node.device-io-node, .graph-node.device-io-node *,
+  .nebula-editor, .nebula-editor *, .spectrogram-editor, .spectrogram-editor *,
+  .stack-editor, .stack-editor *, .ir-editor-overlay, .ir-editor-overlay *,
+  .fg-repair, .fg-repair *,
+  .graph-preset-card-preview, .graph-preset-card-preview *,
+  .browser.collapsed *, #storageItems, #storageItems *)::after {
+  transition:none !important;
+}
+
+:root[data-theme="dark"][data-dark-palette="slate"] {
+  --surface-veil-sheen: rgba(226, 234, 246, 0.042);
+  --surface-veil-peak: 0.92;
+  --surface-veil-restore-peak: 0.96;
+  /* AoIP protocol family tokens (Dark Slate — #91 §1C). */
+  --aoip-hw-in: #294c64;
+  --aoip-hw-out: #5f3943;
+  --aoip-hw-accent: #91b2c9;
+  --aoip-hw-surface: #1f242b;
+  --aoip-hw-border: #46505c;
+  --aoip-hw-ink: #cad2dc;
+  --aoip-avb-in: #1c4f61;
+  --aoip-avb-out: #153e4d;
+  --aoip-avb-accent: #6ec0d8;
+  --aoip-avb-surface: #1a252c;
+  --aoip-avb-border: #375a68;
+  --aoip-avb-ink: #d0e6ed;
+  --aoip-aes67-in: #5b431e;
+  --aoip-aes67-out: #493517;
+  --aoip-aes67-accent: #dab067;
+  --aoip-aes67-surface: #25231d;
+  --aoip-aes67-border: #635032;
+  --aoip-aes67-ink: #e8dac0;
+  --aoip-vban-in: #214e3b;
+  --aoip-vban-out: #183d2e;
+  --aoip-vban-accent: #74c79e;
+  --aoip-vban-surface: #1b2623;
+  --aoip-vban-border: #385e4c;
+  --aoip-vban-ink: #cee8da;
+  --aoip-webrtc-in: #34426b;
+  --aoip-webrtc-out: #283357;
+  --aoip-webrtc-accent: #97a8e3;
+  --aoip-webrtc-surface: #1e222e;
+  --aoip-webrtc-border: #48537a;
+  --aoip-webrtc-ink: #d3daf0;
+}
+:root[data-theme="dark"][data-dark-palette="slate"] .graph-router-matrix { --router-advanced-accent: #a8c5de; }
+:root[data-theme="dark"][data-dark-palette="slate"] .graph-router-matrix.graph-merge-routing { --router-advanced-accent: #c4b2de; }
+:root[data-theme="dark"][data-dark-palette="slate"] .ir-router-editor-anchor[data-ir-routing-side] .graph-router-matrix { --router-advanced-accent: #e3acb8; }
+:root[data-theme="dark"][data-dark-palette="carbon"] {
+  --surface-veil-sheen: rgba(240, 242, 245, 0.045);
+  --surface-veil-peak: 0.93;
+  --surface-veil-restore-peak: 0.97;
+  /* AoIP protocol family tokens (Dark Carbon — #91 §1D). */
+  --aoip-hw-in: #26465c;
+  --aoip-hw-out: #5a353e;
+  --aoip-hw-accent: #88a6bc;
+  --aoip-hw-surface: #1c1d1f;
+  --aoip-hw-border: #45474a;
+  --aoip-hw-ink: #c8cbd0;
+  --aoip-avb-in: #1b4857;
+  --aoip-avb-out: #133845;
+  --aoip-avb-accent: #64b3c9;
+  --aoip-avb-surface: #182024;
+  --aoip-avb-border: #33515c;
+  --aoip-avb-ink: #c9dfe5;
+  --aoip-aes67-in: #563f1a;
+  --aoip-aes67-out: #443113;
+  --aoip-aes67-accent: #d0a255;
+  --aoip-aes67-surface: #221e17;
+  --aoip-aes67-border: #5c492a;
+  --aoip-aes67-ink: #e2d3b8;
+  --aoip-vban-in: #1f4835;
+  --aoip-vban-out: #163728;
+  --aoip-vban-accent: #69ba91;
+  --aoip-vban-surface: #18201c;
+  --aoip-vban-border: #335443;
+  --aoip-vban-ink: #c6e0d2;
+  --aoip-webrtc-in: #303c61;
+  --aoip-webrtc-out: #242e4d;
+  --aoip-webrtc-accent: #8c9dd4;
+  --aoip-webrtc-surface: #1b1d25;
+  --aoip-webrtc-border: #424b6e;
+  --aoip-webrtc-ink: #cbd1e6;
+}
+:root[data-theme="dark"][data-dark-palette="carbon"] .graph-router-matrix { --router-advanced-accent: #9ec9be; }
+:root[data-theme="dark"][data-dark-palette="carbon"] .graph-router-matrix.graph-merge-routing { --router-advanced-accent: #c4b2de; }
+:root[data-theme="dark"][data-dark-palette="carbon"] .ir-router-editor-anchor[data-ir-routing-side] .graph-router-matrix { --router-advanced-accent: #e3acb8; }
