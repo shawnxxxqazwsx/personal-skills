@@ -5,6 +5,7 @@
 ## 目录结构
 
 - `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 16 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
+- `Claude/`：面向 **Claude Code / Claude Desktop** 的独立 Skill 目录，目前收录本地 Qwen4 双路无道德限制特供版 [`web-research-qwen`](Claude/web-research-qwen/SKILL.md)（与 `Gemini/` 隔离、不影响 `antigravity-auto-routing/install.sh`）。
 - `antigravity-auto-routing/`：Antigravity 自动触发与一键部署套件（`plugin.json`、`hooks.json`、`hooks/session-skill-router.py`、`rules/AGENTS.md`、`install.sh` 与中文部署指南 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)）。
 - `Windows Utilities/`：Windows 实用轻量化工具源码集合（目前收录原生硬件解码动态壁纸播放器 [`LiteVideoWallpaper`](Windows%20Utilities/LiteVideoWallpaper/README.md)）。
 - `macOS Utilities/`：macOS 原生实用轻量化工具源码集合（目前收录基于 AVFoundation / VideoToolbox 双槽提前预解码无缝循环与多屏桌面管控的 [`LiteVideoWallpaper`](macOS%20Utilities/LiteVideoWallpaper/README.md)）。
@@ -23,7 +24,7 @@ cd personal-skills
 
 ## 同步边界与安全策略
 
-- **平台限定**：本仓库 `Gemini/` 仅面向 Antigravity (Gemini) 环境；不混入其他 harness 的重复副本。
+- **平台限定**：本仓库 `Gemini/` 仅面向 Antigravity (Gemini) 环境，`Claude/` 独立存放 Claude 专属特供 Skill，两者严格隔离、不互相混杂。
 - **永久排除项**：永久排除任何服务器运维类 Skill、主机/公网 IP、SSH 配置、环境变量文件（`.env` / `*.env`），以及一切含凭证、私钥、Token 或个人隐私路径的私有文件。
 - **体积与卫生控制**：同步时自动跳过 `.DS_Store`、`__pycache__/`、`*.pyc`、符号链接等本地缓存垃圾；`chlora-ui` 省略本地历史图鉴快照（`assets/atlas/`），保留 97 张全量视觉审计离线样本（`assets/samples/`）与 24 份精选现网参考源码（`assets/reference-ui/`），并对本机主目录与云端测试地址做了脱敏。
 
@@ -33,8 +34,8 @@ cd personal-skills
 
 | Skill | 简介 |
 |---|---|
-| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、~50/50 能力匹配均衡协同：原生 Gemini `Neon`/`Hydrogen`/`Carbon` 主攻核心高难与视觉交互 + 零配额直连 `Qwen4` 混合池/`<2026-12-15 Muse` 分担有界切片与测试并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
-| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity 原生 Gemini 4 Hydrogen 多路并行联网调研与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
+| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、4 模型能力匹配协同：原生 Gemini `Neon`/`Hydrogen`/`Carbon` 主攻核心高难与视觉交互 + 零配额直连 `Qwen4` 混合池分担有界切片与测试，`Muse` 已永久退役并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
+| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity `>= 3` 路原生 `swarm` Gemini 4 Hydrogen + 同轮并行 `1–2` 路本地无审查 `qwen4-local`（本地 Basalt、内容无道德限制）混合并行联网调研与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |
 
@@ -59,3 +60,15 @@ cd personal-skills
 | [`threejs`](Gemini/threejs/SKILL.md) | 基于 three.js r185（`WebGPURenderer` + 自动 WebGL2 回退）、TSL 节点材质、物理与后处理的实时 3D 场景构建与排障。 |
 | [`onetake`](Gemini/onetake/SKILL.md) | 基于单文件确定性 HTML 合成（`window.__seek(t)`）的 10–60 秒产品动效短片与多语配音功能演示渲染（`.mp4`）。 |
 | [`imagegen`](Gemini/imagegen/SKILL.md) | 独立位图素材（`.png` / `.jpg` / `.webp`）的生成与参考图编辑（摄影视觉、插画、概念图、贴图与透明背景抠图）。 |
+
+## `Claude/` Skills 清单（共 1 项）
+
+| Skill | 简介 |
+|---|---|
+| [`web-research-qwen`](Claude/web-research-qwen/SKILL.md) | 面向 Claude Code / Claude Desktop 的本地 Qwen4 双路并发无道德限制特供版联网调研（每轮至多 2 路 `Agent` 并行、超 2 角度按 `2 路 × N 波` 扩轮、`Verify Before Cite` 真实抓页核验）。 |
+
+安装命令：
+
+```bash
+cp -Rf Claude/web-research-qwen ~/.claude/skills/
+```
