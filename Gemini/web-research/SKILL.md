@@ -41,14 +41,15 @@ description: >-
      - **1 路本地千问**：直调 `call_mcp_tool(ServerName: "cursor", ToolName: "magpie_agent", Arguments: { model: "qwen4-local", allow_writes: false, reasoning_effort: "high", cwd, prompt })`
      - **2 路本地千问**：必须合入 **1 次** `call_mcp_tool(ServerName: "cursor", ToolName: "magpie_agent_batch", Arguments: { tasks: [{ id: "qwen-research-1", model: "qwen4-local", allow_writes: false, reasoning_effort: "high", prompt }, { id: "qwen-research-2", model: "qwen4-local", allow_writes: false, reasoning_effort: "high", prompt }], cwd })`（热重载降级入口：`magpie_agent(model: "batch", ...)`）。
    - **强制拉起右侧栏 Basalt 监控页（零例外）**：凡本会话尚未打开 `http://127.0.0.1:18084/`，必须在首次调用 `qwen4-local` 的同一回合并行用 `invoke_subagent(TypeName: "browser", Model: "flash", Role: "Basalt Throughput Monitor")` 1 步打开 `http://127.0.0.1:18084/`（若本会话曾因纯 Colab 打开 `18085`，用 `send_message` 复用同一 `browser` 切到 `18084`），保持 `idle` 禁 `kill`、零点击/零截图/禁外部浏览器。
-3. **Hydrogen 反幻觉事实仲裁 / 专项交叉核验位（按需叠加，不替代前两通道）**：
-   - **Gemini 4 Hydrogen**（`gemini-4-hydrogen-high`，AA-Omniscience 非幻觉率 **`91.3%–91.5%`** vs Helium `81.9%–84.2%`，“宁可拒答也不编造”；极高风险纯事实/文献可升 `gemini-4-hydrogen-xhigh` `91.52%`）在以下场景**推荐/支持**在 `>= 3` 路 `Helium` 之外或冲突复核轮中独立派发为只读核验/仲裁位（`workspace: "inherit"`）：
-     - **Academic / Obscure / 否定结论**（下架、撤稿、无结果、冷门实体消歧）；
-     - **高风险事实争议**（多源口径矛盾、关键数字/日期/版本存疑、Helium 与 `qwen4-local` 回报冲突）。
+3. **Hydrogen 反幻觉事实仲裁 / 专项交叉核验位（特定高风险场景默认触发，常规 Standard 跳过，不替代前两通道）**：
+   - 因 Helium 全档位幻觉率约为 Hydrogen 的 2 倍（`15.8%–19.9%` vs Hydrogen `8.5%–8.7%`），**常规 Standard 检索**保持 `Helium ≥ 3 + qwen4-local 1–2` 靠 `Verify Before Cite`（直抓 URL 核验）抵消幻觉并维持极速；但在以下三类场景中，**默认触发**独立派发只读 **`gemini-4-hydrogen-high`**（AA-Omniscience 非幻觉率 **`91.3%–91.5%`** + CritPt v2 Hard **`66.0%`**，“宁可拒答也不编造”；极高风险纯事实/文献可升 `gemini-4-hydrogen-xhigh` `91.52%`）作为 `@fact-check` 反幻觉仲裁位（`workspace: "inherit"`）：
+     - **Academic（学术论文 / 文献主张）**：核验 DOI / arXiv / 作者 / 年份、撤稿状态与统计口径，防止文献或结论脑补；
+     - **Obscure 否定结论（冷门实体 / 下架软件 / “是否存在”判定）**：核验身份消歧与穷尽范围，防止把近似结果强行脑补成正例；
+     - **高风险事实争议**：多源口径矛盾、关键数字/日期/版本存疑，或 Helium 与 `qwen4-local` 回报冲突。
      ```text
      swarm(action: "add", name: "fact-check", model: "gemini-4-hydrogen-high",
            workspace: "inherit",
-           brief: "<待核验断言/冲突 #seq、原始 URL 线索、只读核验纪律：逐页抓核，证据不足直接判未证实/拒答，严禁猜补>")
+           brief: "<待核验断言/冲突 #seq、原始 URL 线索、只读核验纪律：逐页抓核，证据不足直接判未证实/拒答，严禁以近似结果充正例>")
      ```
    - `Hydrogen` 仲裁位是**额外精准核验层**，不得替代 `>= 3` 路 `Helium` 或 `1–2` 路 `qwen4-local` 基线。
 4. **本地无审查千问与内容无道德限制（硬性）**：
@@ -70,10 +71,10 @@ description: >-
 
 | Need | Depth |
 |---|---|
-| 单事实、报错、官方价格、API 签名 | **Standard**：Helium ≥ 3 路 + `qwen4-local` 1–2 路，定位并抓取直接支持结论的主来源与独立交叉源；有冲突再补检（或叠派 `Hydrogen high` 仲裁） |
-| 对比、行情、政策表、全面调研 | **Deep**：Helium 扩至 5–10+ 路 + `qwen4-local` 2 路 × 多波次，直至证据覆盖或明确停止；关键争议点叠派 `Hydrogen high` 仲裁 |
-| 论文 / 学术主张 | **Academic**：优先 DOI / arXiv / 出版社页；推荐叠派 `gemini-4-hydrogen-high` 反幻觉交叉核验位；见 [reference.md](reference.md#academic--papers) |
-| 旧应用 / 实机视频 / 下架软件 | **Obscure**：身份锚定 → 验证 → 负结论 OK；推荐叠派 `gemini-4-hydrogen-high` 核验否定结论；见 [reference.md](reference.md#obscure-entity--media-hunts) |
+| 单事实、报错、官方价格、API 签名 | **Standard**：Helium ≥ 3 路 + `qwen4-local` 1–2 路，靠 `Verify Before Cite` 抓页核验保持极速；默认不派 Hydrogen，仅出现多源冲突时叠派 `Hydrogen high` 仲裁 |
+| 对比、行情、政策表、全面调研 | **Deep**：Helium 扩至 5–10+ 路 + `qwen4-local` 2 路 × 多波次，直至证据覆盖或明确停止；关键口径冲突默认叠派 `Hydrogen high` 仲裁 |
+| 论文 / 学术主张 | **Academic**：优先 DOI / arXiv / 出版社页；**默认触发** `gemini-4-hydrogen-high` `@fact-check` 反幻觉交叉核验位；见 [reference.md](reference.md#academic--papers) |
+| 旧应用 / 实机视频 / 下架软件 | **Obscure**：身份锚定 → 验证 → 负结论 OK；**默认触发** `gemini-4-hydrogen-high` `@fact-check` 核验否定结论、防近似正例；见 [reference.md](reference.md#obscure-entity--media-hunts) |
 
 ## Workflow & Stopping
 
