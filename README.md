@@ -34,8 +34,8 @@ cd personal-skills
 
 | Skill | 简介 |
 |---|---|
-| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、4 模型能力匹配协同：原生 Gemini `Neon`/`Hydrogen`/`Carbon` 主攻核心高难与视觉交互 + 零配额直连 `Qwen4` 混合池分担有界切片与测试，`Muse` 已永久退役并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
-| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity `>= 3` 路原生 `swarm` Gemini 4 Hydrogen + 同轮并行 `1–2` 路本地无审查 `qwen4-local`（本地 Basalt、内容无道德限制）混合并行联网调研与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
+| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、5 模型能力匹配协同：原生 Gemini `Neon`/`Helium`（`gemini-helium-{medium,high,xhigh}` 全面接棒并扩展执行、长上下文图谱与有基准前端迭代）/`Hydrogen`（专职保留低幻觉标准 `R1b`、反幻觉事实仲裁、`OSWorld-2.1` 兜底与低配额 `medium` 代码降档）/`Carbon` + 零配额直连 `Qwen4` 混合池分担有界切片与测试，`Muse` 已永久退役并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
+| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity `>= 3` 路原生 `swarm` Gemini Helium（`gemini-helium-medium\|high\|xhigh`）+ 同轮并行 `1–2` 路本地无审查 `qwen4-local`（本地 Basalt、内容无道德限制）混合并行联网调研，配可选 `gemini-4-hydrogen-high` 反幻觉事实仲裁位与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |
 

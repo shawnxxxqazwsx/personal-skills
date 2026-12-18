@@ -5,7 +5,7 @@
 - `plugin.json`：声明插件 `cursor-skills`（保持此名使规则与路由中的 `~/.gemini/config/plugins/cursor-skills/skills/{orchestrator,web-research}/SKILL.md` 开箱一致）。
 - `hooks.json`：在 `SessionStart` 事件触发 `python3 ./hooks/session-skill-router.py`。
 - `hooks/session-skill-router.py`：无状态会话启动路由器；为主会话注入 `orchestrator` / `web-research` 路由提示，并自动识别且抑制子代理 / Swarm Worker（返回 `{}`）。
-- `rules/AGENTS.md`：Always-On 全局常驻编排规则（两档租约分轨、~50/50 均衡协同与原生 Gemini 主力、GUI 分级与 `cua-driver`、风险驱动门禁及安全红线）。
+- `rules/AGENTS.md`：Always-On 全局常驻编排规则（两档租约分轨、5 模型能力匹配协同与原生 Gemini 主力、GUI 分级与 `cua-driver`、风险驱动门禁及安全红线）。
 - `install.sh`：幂等安装与自检脚本。
 
 ---

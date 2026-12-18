@@ -2,29 +2,33 @@
 
 On-demand single source of truth for Antigravity native model IDs, reasoning
 effort, quota checks, dispatch primitives, route receipts, the capability-gated
-4-model division (native **Carbon** / **Neon** / **Hydrogen** + **Local PC
-Basalt + Elastic Colab Multi-GPU Qwen4 Hybrid Pool**), and external MCP
-multi-worker batch concurrency. **Capability-Matched 4-Model Co-Dispatch (hard
-rule):** in healthy quota (`> 20%`), co-dispatch native Gemini 4 main force
-(`Neon` / `Hydrogen` / `Carbon` carry core / cohesive multi-file / high-difficulty
-/ complex-refactor / visual-UI / high-reliability `R1b` & `R2` primary work)
-together with zero-quota **Qwen4 Hybrid Pool** (carrying bounded `<= ~3`-file
-slices / tests / toolchains / mechanical refactors / `R1a` & `xhigh` `R2`
-cross-family checklist) — targeting **~50/50** when Colab is active or bounded
-slices are abundant, and naturally allocating **~60–70% Gemini / ~30–40%
-Qwen4** when running on local-only 2-slot Basalt. Neither lane hard-chews work
-outside its proven sweet spot (see Capability Matrix and the three-band quota
-policy in [Quota Eligibility](#quota-eligibility)); `Qwen4` overflow (including
-local 3rd slot or offline/timeout) silently falls back to `Hydrogen high|medium`
-/ `Neon medium`. **Muse is permanently retired (since 2026-12-15) and
-hard-blocked in `cursor-bridge` with `[muse_sunset_expired]`. All Magpie
-reverse-proxy models are explicitly excluded** (see [User-Named Overrides and
+5-model division (native **Carbon** / **Neon** / **Helium** / **Hydrogen** +
+**Local PC Basalt + Elastic Colab Multi-GPU Qwen4 Hybrid Pool**), and external
+MCP multi-worker batch concurrency. **Exact Helium ID warning:** Gemini Helium
+uses **`gemini-helium-{medium,high,xhigh}`** (**no `-4-` prefix**; **ban
+`gemini-helium-low`** for coding/audits due to TB4.1 `9.6%` / FC2.0 `9.6%` /
+hallucination `29.7%` cliff). **Capability-Matched 5-Model Co-Dispatch (hard
+rule):** in healthy quota (`> 20%`), co-dispatch native Gemini main force
+(`Neon` / `Helium` / `Hydrogen` / `Carbon` carry core / cohesive multi-file /
+high-difficulty / complex-refactor / visual-UI / long-context / high-reliability
+`R1b` & `R2` primary work) together with zero-quota **Qwen4 Hybrid Pool**
+(carrying bounded `<= ~3`-file slices / tests / toolchains / mechanical
+refactors / `R1a` & `xhigh` `R2` cross-family checklist) — targeting **~50/50**
+when Colab is active or bounded slices are abundant, and naturally allocating
+**~60–70% Gemini / ~30–40% Qwen4** when running on local-only 2-slot Basalt.
+Neither lane hard-chews work outside its proven sweet spot (see Capability
+Matrix and the three-band quota policy in
+[Quota Eligibility](#quota-eligibility)); `Qwen4` overflow (including local 3rd
+slot or offline/timeout) silently falls back to `Helium high|medium` / `Neon
+medium`. **Muse is permanently retired (since 2026-12-15) and hard-blocked in
+`cursor-bridge` with `[muse_sunset_expired]`. All Magpie reverse-proxy models
+are explicitly excluded** (see [User-Named Overrides and
 Exclusions](#user-named-overrides-and-exclusions)); `cursor/magpie_agent` and
 `magpie_agent_batch` are local `cursor-bridge` transport names only, with a
 closed `model` allowlist `{qwen4* pool aliases, batch}` (see [External MCP Batch
-Concurrency](#external-mcp-batch-concurrency)). For
-scaling tiers and Flat Swarm topology see `complexity.md`; for `R0/R1/R2`
-review gates and security redlines see `verification.md`.
+Concurrency](#external-mcp-batch-concurrency)). For scaling tiers and Flat Swarm
+topology see `complexity.md`; for `R0/R1/R2` review gates and security redlines
+see `verification.md`.
 
 > **Project-agnostic routing (hard rule):** all model / effort / lane assignments below are keyed
 > only on generic task traits (task type, risk class, context size, coupling, file count, quota).
@@ -34,41 +38,47 @@ review gates and security redlines see `verification.md`.
 
 ## Capability Matrix
 
-| Model | Empirical Evidence (2026-12 authoritative measured benchmarks) | Primary Responsibility (4-Model Capability-Matched Division: Gemini 4 main force + Qwen4 bounded sweet spots) | Prohibited / Bounds |
+| Model | Empirical Evidence (2026-12 AA v5.1 / DeepMind / Google / Arena measured benchmarks) | Primary Responsibility (5-Model Capability-Matched Division: Gemini 4 + Helium main force + Qwen4 bounded sweet spots) | Prohibited / Bounds |
 |---|---|---|---|
-| **Carbon** (`medium \| high`) | AA `60`, Terminal-Bench 4.1 **`66.2%` (#1)**, OSWorld-2.1 **`81.5%`**, GraphWalks 1M `96.2%`, Gray Swan IPI **`0.0%`**, Design Arena **`1768` Elo (#4)**; `73 tok/s`, TTFT `69.6s`, `$7.76/task` (extremely slow and expensive — moat-only). | `medium`: baseline-free (`w/o` baseline) `UI-M`/`UI-L` Art Lead only (`<= 3` files, `1–2` turns, `<= 60` lines); `high`: extreme concurrency/memory-ordering/crypto & security-boundary proofs, deadlock root causes, long-horizon major architecture. | Ban `carbon-low`; freeze `carbon-high` inside `<= 20%` low-quota band (`Neon xhigh` fallback); never `UI-S` or `UI-M` w/ baseline; never routine coding overflow; never spawn subagents. |
-| **Neon** (`medium \| high \| xhigh`) | AA **`62/60/55`** (`xhigh/high/medium`), AA Coding Agent **#1 (`58.6`)**, FrontierCode 2.0 `44.4%`, Terminal-Bench `65.2%/63.6%`, SEC-bench Pro `90.5%`, `106–108 tok/s`, cost vs Carbon **`~52%` lower** (`$1.90/$3.74/$6.44`). | **Production coding & UI core main force.** `medium`: production / full-stack core features & complex refactors, ALL visual styling / CSS tokens / motion & complex interactive components (`UI-S` visual, `UI-M`, `UI-L`), tightly-coupled `@<peer>` backend, complex UI/state R1, complex visual `cua-driver`; `high`: **R2 primary lens**, high-risk cores, thorny ABI root causes, complex semantic merges; `xhigh`: fallback ONLY when `carbon-high` unavailable/frozen. | Ban `gemini-4-neon-low`; still never inertially inherit Primary `neon-high` for genuinely bounded routine slices (`Qwen4` sweet spots); never spawn subagents. |
-| **Hydrogen** (`medium \| high \| xhigh`) | AA `54/51/41` (`xhigh/high/medium`), Terminal-Bench `56.1%` (`high`) vs `28.3%` (`medium`) / `6.6%` (`low`) — a cliff, OSWorld-2.1 `77.6%`, `175–184 tok/s`, **non-hallucination `91.5%`** (`$0.80/$1.87`). | **Fast high-reliability non-UI main force & long-context engine.** `high`: medium-high-difficulty & cohesive multi-file (`3–6`+ file CRUD / adapters / migrations / non-visual Skills & docs / non-visual TS data layers) non-UI business / systems / service module implementation, cross-hundred-file / `> 128k` architecture refactors & ABI tracing, Sanitizer stress & multi-branch Debug root causes, structured MCP `cua-driver` complex verification, **sole main force for non-UI non-trivial `R1b` (`91.5%` non-hallucination)**, and optional R2 same-family 3rd lens ONLY when cross-hundred-file deep semantics truly need it; `medium`: permanent **`>= 3`-way `web-research`** (co-dispatched with `1–2` local `qwen4-local`), `> 128k`–`1M` scans & monolithic UI, multi-module / `> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits, Swarm `@<peer>` build chaining & UI pre-check, structured MCP `cua-driver` multi-step playback (and exploratory MCP `cua-driver`), healthy-band `Qwen4` overflow fallback. | **Ban `hydrogen-low` for coding/audits** (Terminal-Bench `6.6%` cliff); do not spend Hydrogen on genuinely bounded Qwen4-sweet-spot slices (tests/toolchains) when quota is tight — but cohesive multi-file & medium-high non-UI work is Hydrogen's to lead; **never** sole R2 2nd lens (same Gemini 4 family as Neon); `xhigh` for deep `web-research` only; never spawn subagents. |
-| **Qwen4-35B-A3B** (`Basalt NVFP4 + Colab`, zero-quota bounded collaborator) | Alibaba MoE (`35B` / `~3–3.8B` active + PLE, native `1M` / local `128k–131k`), NVFP4 W4A16 retains `~90.5%` BF16 top-1 agreement, HumanEval+ `88.41%`, DeepSWE v1.1 `61.8`, LiveCodeBench v6 `61.67%`, BFCL v3 tool-calling `90.48%`, GPQA `86.9%` / AIME `83.3%`, `147–289 tok/s`; weaknesses: `xhigh` open-ended Overthinking (avg `205k` output tokens / `23.2 min` / `37%` `<think>` spin without delivering patch), open multi-library terminal ceiling low (Terminal-Bench `21.2%`, FrontierCode `16.1%`, BigCodeBench-Hard `24.32%`), very weak obscure-fact recall (SimpleQA `6.50%`, Omniscience `18.9%`). | **Bounded-slice quota-sharing base (`<= ~3` files, clear spec + deterministic acceptance)**: same-wave companion unit/integration/DOM tests & Fixtures, scripts/CLI/toolchains/config checks, mechanical refactors / doc checklists, splittable `<= ~3`-file routine CRUD/adapters/data helpers, targeted `<= ~3`-file front read-only probes (`<= 25` lines `file:line` + signature), deterministic non-visual `UI-S` helpers & unit tests, `R1a` / public-push mechanical scans & deterministic Debug repro scripts, scripted `cua-driver` CLI state sampling, and **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `high`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, mandatory `18084` Basalt monitor) (see Qwen4 Hybrid Offload Pool); `xhigh` ONLY `<= ~3`-file `< 120s` pure algorithm/numerical kernels, adversarial boundary stress, and **permanent R2 cross-family checklist 2nd lens** (anti-Overthinking guardrails + signature-fed briefs retained). **Never force-decompose tightly-coupled high-difficulty modules into Qwen4.** | **Never `xhigh` open-ended coding** (Overthinking iron rule — default `high`); **never** unbounded `> ~3`-file/open-ended coding, sole `R1b` on non-trivial code, R2 primary/general semantic R2 lens, or high-risk cores; **`web-research` strictly `1–2` local uncensored `qwen4-local`/`pc-qwen4` alongside `>= 3` native Hydrogen** (ban Colab, ban `> 2`/wave, never replace native Hydrogen baseline); never exceed online slots or spawn subagents. |
+| **Carbon** (`medium \| high`) | AA v5.1 `55.12` (`high`) / `53.39` (`medium`), TB4.1 **`66.16%` (#1)** / `61.62%`, FC2.0 `40.56%` / `39.45%`, HLE-D `69.10%`, TB-Sci `64.76%`, Omni `53.50` (hallucination `11.42%` `high` / `4.24%` `medium`), Briefcase `1610.6` Elo, OSWorld-2.1 **`81.5%`**, GraphWalks 256k–1M **`96.2%`**, Gray Swan IPI **`0.0%`**, Design Arena `1314` Elo (`webapps`, `intelligence.ai`); `81.9–83.1 tok/s`, TTFT `64.51s`, `$7.53/$8.80/task` (API `$4/$20`, extremely slow and expensive — moat-only). | `medium`: baseline-free (`w/o` baseline) `UI-M`/`UI-L` Art Lead only (`<= 3` files, `1–2` turns, `<= 60` lines); `high`: extreme concurrency/memory-ordering/crypto & security-boundary proofs, deadlock root causes, long-horizon major architecture. | Ban `gemini-4-carbon-low`; freeze `carbon-high` inside `<= 20%` low-quota band (`Neon xhigh` fallback); never `UI-S` or `UI-M` w/ baseline; never routine coding overflow; never spawn subagents. |
+| **Neon** (`medium \| high \| xhigh`) | AA v5.1 **`59.10 / 56.83 / 50.51`** (`xhigh/high/medium`), TB4.1 **`65.15% / 63.64% / 55.05%`**, FC2.0 **`44.41% / 43.28% / 36.93%`**, HLE-D **`71.30%`** (`xhigh`), Omni `54.77 / 53.77 / 51.10` (hallucination `14.42% / 13.88% / 16.24%`), Briefcase `1691.6 / 1517.3` Elo, AutoBench `89.25%` (`xhigh`), ALE v1.1 `75.8%`, GraphWalks `95.2%`, Design Arena `1291` Elo (`webapps`); `122.5–126.4 tok/s`, TTFT `18.76s` (`med`) / `53.21s` (`xhigh`), `$2.18/$4.39/$7.52/task` (API `$3/$15`, 2× Helium/Hydrogen rate). | **New-architecture, heavy-visual UI & high-risk core main force (tighter `medium` scope).** `medium`: new architectures / complex cross-file full-stack cores & hard refactors, complex visual styling / CSS tokens / motion / creative interactive UI (baseline-free or heavy-visual `UI-M`/`UI-L`, complex visual/motion `UI-S`), tightly-coupled `@<peer>` core state, complex UI/state `R1b`, complex visual/pixel-exploratory `cua-driver` *(focused PRs & baseline-aligned `UI-S`/feature iterations can offload to `Helium high` at 2× speed)*; `high`: **R2 primary lens**, high-risk cores, thorny ABI root causes, complex semantic merges; `xhigh`: fallback ONLY when `carbon-high` unavailable/frozen. | Ban `gemini-4-neon-low`; do not spend `neon-medium` on focused PRs/baseline UI better served by `Helium high`, nor inertially inherit Primary `neon-high` for genuinely bounded routine slices (`Qwen4` sweet spots); never spawn subagents. |
+| **Helium** (`medium \| high \| xhigh`; **NO `-4-` prefix**) | `512K` (Antigravity) / `1M` (API), API **`$1.50/$7.50`** (half of Neon, same as Hydrogen), **`220–257 tok/s`** (fastest Gemini); AA v5.1 **`54.76 / 49.81 / 39.92 / 25.11`** (`xhigh/high/medium/low`), TB4.1 **`61.6% / 58.1% / 39.4% / 9.6%`**, FC2.0 **`40.2% / 37.1% / 23.8% / 9.6%`**, SWE-sweep (`xhigh`) CLI **`18.9%`** (vs Hydrogen `13.5%`) / mini-SWE `9.1%` (`5.3%`), GraphWalks 256k–1M BFS F1 **`86.8%`** (vs `58.5%`, `+28.3pp`), ALE v1.1 **`74.3%`** (`67.3%`), AutomationBench v1.5 Pass^5 **`52.0%`** (`44.0%`), Code Arena WebDev **`1,755`** (`1,699`, `+56`), Agent Arena **`1,284`** (`-43%` median time, `$1.25` vs `$2.42`), AA-Briefcase **`1,753 / 1,653`**, Gray Swan IPB 2.0 **`1.3%`** (vs `3.7%`), TrustyWebBench v1.8 **`7.5%`** (vs `1.5%`), repeated reads **`-54%`**, cancel/revert **`-40%`**, output tok **`-40%+`**. Weaknesses: AA-Omniscience hallucination **`18.1% / 15.8% / 19.9% / 29.7%`** (`~2×` Hydrogen); `medium` FC2.0 `23.8%` < Hydrogen `31.5%`; `xhigh` verbose (`166k` out tok / `11 min` / `$3.80` / TTFT `25s–59s`). | **Fast high-discipline primary executor & long-context/multi-tool/frontend-iteration main force (replaces former Hydrogen main force + extends into Neon `medium` focused slices).** `high` *(default coding tier)*: cohesive `3–6`+ file & medium-high non-UI modules (CRUD/adapters/migrations/non-visual Skills & docs/TS data layers), cross-hundred-file/`> 128k`–`1M` architecture refactors & ABI tracing (GraphWalks `86.8%`), Sanitizer stress & multi-branch Debug root causes, structured MCP `cua-driver` complex verification & multi-step automation (AutomationBench `52%`/ALE `74.3%`), **focused backend/full-stack PRs at 2× Neon `medium` speed** (TB4.1 `58.1%`/FC2.0 `37.1%`), **baseline-aligned `UI-S` visual/interactive tweaks & baseline `UI-M`/`UI-L` feature/state iterations** (WebDev `1,755`), prompt-injection-exposed Agent tasks (IPB `1.3%`) & security-sensitive Web code (TrustyWebBench `7.5%`), **`> 128k` cross-hundred-file `R1b` semantic review** & optional R2 same-family 3rd lens; `medium` *(fast read-only/search/orchestration)*: permanent **`>= 3`-way `web-research` baseline** (with `1–2` local `qwen4-local`), `> 128k`–`1M` & monolithic UI scans, multi-module/`> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits, Swarm `@<peer>` build-token chaining & UI mechanical pre-check, structured/exploratory MCP `cua-driver` multi-step playback, healthy-band simple `Qwen4` overflow fallback (`high` for complex coding overflow); `xhigh` *(hard non-R2攻坚 & deep research)*: thorny non-high-risk multi-file CLI/SWE-sweep Debug & refactoring (`18.9%`), deep `256k–1M` multi-source synthesis & deep `web-research`. | **NO `-4-` prefix** (`gemini-helium-*`); **ban `gemini-helium-low`** for coding/audits (TB4.1 `9.6%` / FC2.0 `9.6%` / hallucination `29.7%` cliff; API `minimal` banned); **ban `medium` for medium-high complex coding** (FC2.0 `23.8%`); **never routine `xhigh`** (166k verbosity guard); **never** sole non-UI standard `R1b` (defer to `Hydrogen high` unless `> 128k` graph traversal dominates); **never** sole R2 2nd lens (same Gemini family as Neon); never spawn subagents. |
+| **Hydrogen** (`medium \| high \| xhigh`) | AA v5.1 `49.93 / 46.77 / 35.98 / 22.03` (`xhigh/high/medium/low`), TB4.1 `55.1% / 56.1% / 28.3% / 6.6%`, FC2.0 `39.0% / 36.3% / 31.5% / 9.3%`, HLE-D `58.8%` (`xhigh`) / `47.7%` (`medium`), **AA-Omniscience non-hallucination `91.52% (xhigh) / 91.32% (high) / 87.55% (medium)` (hallucination `8.48%–8.68%` — absolute moat)**, CritPt v2 Hard **`66.0%`** (vs Helium `63.0%`), **OSWorld-2.1 `77.6%`** (82-item offline subset, publicly verified), `177–188 tok/s`, `$0.90/$2.17/$3.61/task` (API `$1.50/$7.50`). | **Dedicated complementary specialist — low-hallucination moat & careful adjudication.** `high` *(default complementary tier)*: **sole default main force for standard non-UI non-trivial `R1b` semantic review (`91.3%–91.5%` non-hallucination + CritPt `66.0%`)** — switch to `Helium high` only when `> 128k` cross-hundred-file graph traversal dominates; **hallucination-sensitive verification & `web-research` fact-arbitration / anti-hallucination cross-check slot** (Academic / Obscure / contested or negative-claim research alongside `>= 3` Helium lanes — "refuses rather than fabricates"); **verified `OSWorld-2.1` (`77.6%`) desktop GUI fallback & Anti-Tunnel-Vision handoff** when Helium stalls `1–2` rounds on complex a11y trees or factual judgment *(note: Enterprise Orchestrator also binds Carbon High + Hydrogen High)*; `medium`: **low-quota (`<= 20%`) code/reasoning mid-tier downgrade** (`FC2.0 31.5%` > Helium `23.8%`, `HLE-D 47.7%` > `45.0%`, hallucination `12.5%` < `19.9%`) & light low-hallucination read-only fact audits; `xhigh`: extreme-risk pure-fact / literature anti-hallucination verification ONLY (`91.52%` non-hallucination) or explicit user request. | **Ban `gemini-4-hydrogen-low`** for coding/audits (TB4.1 `6.6%` cliff); no longer default general execution, long-context scanning, or `>= 3`-way `web-research` baseline (migrated to **Helium**); **never** sole R2 2nd lens (same Gemini 4 family as Neon); never spawn subagents. |
+| **Qwen4-35B-A3B** (`Basalt NVFP4 + Colab`, zero-quota bounded collaborator) | Alibaba MoE (`35B` / `~3–3.8B` active + PLE, native `1M` / local `128k–131k`), NVFP4 W4A16 retains `~90.5%` BF16 top-1 agreement, HumanEval+ `88.41%`, DeepSWE v1.1 `61.8`, LiveCodeBench v6 `61.67%`, BFCL v3 tool-calling `90.48%`, GPQA `86.9%` / AIME `83.3%`, `147–289 tok/s`; weaknesses: `xhigh` open-ended Overthinking (avg `205k` output tokens / `23.2 min` / `37%` `<think>` spin without delivering patch), open multi-library terminal ceiling low (Terminal-Bench `21.2%`, FrontierCode `16.1%`, BigCodeBench-Hard `24.32%`), very weak obscure-fact recall (SimpleQA `6.50%`, Omniscience `18.9%`). | **Bounded-slice quota-sharing base (`<= ~3` files, clear spec + deterministic acceptance)**: same-wave companion unit/integration/DOM tests & Fixtures, scripts/CLI/toolchains/config checks, mechanical refactors / doc checklists, splittable `<= ~3`-file routine CRUD/adapters/data helpers, targeted `<= ~3`-file front read-only probes (`<= 25` lines `file:line` + signature), deterministic non-visual `UI-S` helpers & unit tests, `R1a` / public-push mechanical scans & deterministic Debug repro scripts, scripted `cua-driver` CLI state sampling, and **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `high`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, mandatory `18084` Basalt monitor) (see Qwen4 Hybrid Offload Pool); `xhigh` ONLY `<= ~3`-file `< 120s` pure algorithm/numerical kernels, adversarial boundary stress, and **permanent R2 cross-family checklist 2nd lens** (anti-Overthinking guardrails + signature-fed briefs retained). **Never force-decompose tightly-coupled high-difficulty modules into Qwen4.** | **Never `xhigh` open-ended coding** (Overthinking iron rule — default `high`); **never** unbounded `> ~3`-file/open-ended coding, sole `R1b` on non-trivial code, R2 primary/general semantic R2 lens, or high-risk cores; **`web-research` strictly `1–2` local uncensored `qwen4-local`/`pc-qwen4` alongside `>= 3` native Helium** (ban Colab, ban `> 2`/wave, never replace native Helium baseline); never exceed online slots or spawn subagents. |
 
 ## Native Model IDs
 
 All native Gemini models share the single Antigravity `Gemini · 7 days` /
-`Gemini · 5 hours` pool (note: retired `gemini-4-argon-*` is no longer in the
-active model list; for user-named `claude-sonnet-5-5-*` / `claude-opus-5-5-*` and
-other non-default native direct-connect models see [User-Named Overrides and
-Exclusions](#user-named-overrides-and-exclusions)):
+`Gemini · 5 hours` pool (**exact ID warning:** Helium has **no `-4-` prefix**:
+`gemini-helium-{medium,high,xhigh}`; retired `gemini-4-argon-*` is no longer in
+the active model list; for user-named `claude-sonnet-5-5-*` /
+`claude-opus-5-5-*` and other non-default native direct-connect models see
+[User-Named Overrides and Exclusions](#user-named-overrides-and-exclusions)):
 
 | Model | Native Dispatch & Exact IDs | Primary Role |
 |---|---|---|
-| **Neon** | `swarm` `gemini-4-neon-medium\|high\|xhigh` *(always `swarm`; production/UI main force — **strictly forbid `gemini-4-neon-low`**; never inertially inherit Primary `neon-high` for genuinely bounded routine slices; `invoke_subagent` only exposes `flash`/`pro`/`inherit`)* | `medium`: production/full-stack core features & complex refactors, ALL visual styling/CSS tokens/motion & complex interactive components (`UI-S` visual, `UI-M`, `UI-L`), tightly-coupled `@<peer>` backend, complex UI/state R1, complex visual `cua-driver`; `high`: **R2 primary lens**, high-risk cores (realtime/HAL/sandbox/GPU, destructive migrations/core state machines, complex semantic merges), thorny multi-hypothesis/ABI root causes; `xhigh`: fallback ONLY when `Carbon high` unavailable/frozen. Genuinely bounded tests/toolchains/slices go to Qwen4 (see Reasoning Effort) |
+| **Neon** | `swarm` `gemini-4-neon-medium\|high\|xhigh` *(always `swarm`; **strictly forbid `gemini-4-neon-low`**; never inertially inherit Primary `neon-high` for genuinely bounded routine slices; `invoke_subagent` only exposes `flash`/`pro`/`inherit`)* | `medium`: new architectures / complex cross-file full-stack cores & hard refactors, complex visual styling/CSS tokens/motion/creative interactive UI (baseline-free or heavy-visual `UI-M`/`UI-L`, complex visual/motion `UI-S`), tightly-coupled `@<peer>` core state, complex UI/state `R1b`, complex visual/pixel-exploratory `cua-driver` *(focused PRs & baseline-aligned `UI-S`/feature iterations offload to `Helium high`)*; `high`: **R2 primary lens**, high-risk cores (realtime/HAL/sandbox/GPU, destructive migrations/core state machines, complex semantic merges), thorny multi-hypothesis/ABI root causes; `xhigh`: fallback ONLY when `Carbon high` unavailable/frozen. Genuinely bounded tests/toolchains/slices go to Qwen4 |
 | **Carbon** | `swarm` `gemini-4-carbon-medium\|high` *(strictly forbid `gemini-4-carbon-low`; `high` frozen in `<= 20%` low-quota band)* or `invoke_subagent(..., Model: "pro")` *(single-path read-only visual sign-off only)* | `medium`: Tiered UI Art Lead (`@ui-carbon`, `UI-M` w/o baseline & `UI-L` only — skip `UI-S` & baseline `UI-M`; `<= 3` focused files, `<= 60`-line spec or `[ui-approved]` in `1–2` turns); `high`: extreme concurrency/memory-ordering/crypto & security-boundary proofs, deadlock root causes, and long-horizon major architecture (`<= 20%` fallback: `Neon xhigh`) |
-| **Hydrogen** | `swarm` `gemini-4-hydrogen-medium\|high\|xhigh` *(`+ tasks: [...]` for `web-research`; default `medium`, `xhigh` deep `web-research` only; **never** `invoke_subagent` for `web-research`; **ban `hydrogen-low` for coding/audits**)* | `high`: medium-high-difficulty & cohesive multi-file (`3–6`+ file CRUD/adapters/migrations/non-visual Skills & docs/non-visual TS data layers) non-UI business/systems/service modules, cross-hundred-file/`> 128k` architecture refactors & ABI tracing, Sanitizer stress & multi-branch Debug root-cause, structured MCP `cua-driver` complex verification, **sole main force for non-UI non-trivial `R1b` semantic review (`91.5%` non-hallucination)**, optional R2 same-family 3rd lens ONLY when cross-hundred-file deep semantics truly need it (paired with `Qwen4 xhigh` checklist, never sole R2 2nd lens); `medium`: permanent **`>= 3`-way `web-research`** (co-dispatched with `1–2` local `qwen4-local`), `> 128k`–`1M` scans & monolithic UI, multi-module/`> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits, Swarm `@<peer>` board collaboration (build-lane chaining, UI pre-check, board-inline tracing/reviews), structured MCP `cua-driver` multi-step playback, unscripted exploratory MCP `cua-driver`, healthy-band `Qwen4` overflow fallback. **Hard ban:** never spawns subagents |
+| **Helium** | `swarm` **`gemini-helium-medium\|high\|xhigh`** *(**NO `-4-` prefix!** `+ tasks: [...]` for `web-research`; default coding `high`, search/scan/chain `medium`, thorny non-R2 & deep research `xhigh`; **never** `invoke_subagent` for `web-research`; **ban `gemini-helium-low`** for coding/audits)* | `high` *(default executor)*: cohesive `3–6`+ file & medium-high non-UI modules, cross-hundred-file/`> 128k`–`1M` architecture refactors & ABI/call-graph tracing (`GraphWalks 86.8%`), Sanitizer stress & multi-branch Debug root causes, structured MCP `cua-driver` complex verification & workflow automation (`AutomationBench 52%`/`ALE 74.3%`), **focused backend/full-stack PRs (2× Neon `medium` speed)**, **baseline-aligned `UI-S` & baseline `UI-M`/`UI-L` feature/state iterations (`WebDev 1,755`)**, injection-exposed Agent tasks (`IPB 1.3%`) & security-sensitive Web code (`TrustyWebBench 7.5%`), **`> 128k` cross-hundred-file `R1b`** & optional R2 same-family 3rd lens (paired with `Qwen4 xhigh` checklist, never sole R2 2nd lens); `medium`: permanent **`>= 3`-way `web-research` baseline** (with `1–2` local `qwen4-local`), `> 128k`–`1M` & monolithic UI scans, multi-module/`> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits, Swarm `@<peer>` build-token chaining & UI mechanical pre-check, structured/exploratory MCP `cua-driver` playback, healthy-band simple `Qwen4` overflow fallback *(ban `medium` for complex coding)*; `xhigh`: thorny non-high-risk multi-file CLI/SWE-sweep (`18.9%`) Debug & refactoring, deep `256k–1M` multi-source synthesis & deep `web-research` *(166k verbosity guard)*. **Hard ban:** never spawns subagents |
+| **Hydrogen** | `swarm` `gemini-4-hydrogen-medium\|high\|xhigh` *(dedicated complementary specialist; **ban `gemini-4-hydrogen-low`** for coding/audits)* | `high` *(default complementary)*: **sole default main force for standard non-UI non-trivial `R1b` semantic review (`91.3%–91.5%` non-hallucination + CritPt `66.0%`)** (switch to `Helium high` only when `> 128k` cross-hundred-file graph traversal dominates), **hallucination-sensitive verification & `web-research` fact-arbitration / anti-hallucination cross-check slot** (Academic / Obscure / contested or negative-claim research alongside `>= 3` Helium), **verified `OSWorld-2.1` (`77.6%`) desktop GUI fallback & Anti-Tunnel-Vision handoff** when Helium stalls `1–2` rounds on complex a11y trees or factual judgment; `medium`: **low-quota (`<= 20%`) code/reasoning mid-tier downgrade** (`FC2.0 31.5%` > Helium `23.8%`, `HLE-D 47.7%` > `45.0%`, hallucination `12.5%` < `19.9%`) & light low-hallucination read-only fact audits; `xhigh`: extreme-risk pure-fact / literature anti-hallucination verification ONLY (`91.52%` non-hallucination) or explicit user request. **Hard ban:** never spawns subagents |
 
 ## Reasoning Effort
 
 Default to the lowest effort that cleanly solves the slice. **Capability-Matched
-4-Model Co-Dispatch (hard rule):** classify by proven sweet spot, not by quota
-reflex — native Gemini 4 main force (`Neon` production/UI core + R2 primary,
-`Hydrogen` cohesive multi-file & medium-high non-UI + long-context + sole non-UI
-`R1b`, `Carbon` Art Lead / extreme proofs) and zero-quota `Qwen4 Hybrid Pool`
-(bounded `<= ~3`-file slices/tests/toolchains/`R1a` + `xhigh` R2 cross-family
-checklist) run in the same wave (targeting `~50/50` when Colab is active or
-bounded slices are abundant; naturally `~60–70%` Gemini / `~30–40%` Qwen4 on
-local-only 2-slot Basalt). Cohesive multi-file (`3–6`+ files) & higher-difficulty
-work goes to `Hydrogen high` / `Neon medium` to lead; never hard-force `Qwen4`
-onto high-difficulty tasks, and never force-decompose tightly-coupled
-high-difficulty modules just to feed zero-quota slots.
+5-Model Co-Dispatch (hard rule):** classify by proven sweet spot, not by quota
+reflex — native Gemini main force (`Neon` new-architecture/heavy-visual UI/high-risk
+cores + R2 primary, `Helium` fast high-discipline executor/focused PRs/baseline UI/
+long-context/multi-tool/`>= 3`-way `web-research` baseline, `Hydrogen` sole
+standard non-UI `R1b` low-hallucination moat + fact arbitration + `OSWorld-2.1`
+fallback + low-quota `medium` code downgrade, `Carbon` Art Lead / extreme proofs)
+and zero-quota `Qwen4 Hybrid Pool` (bounded `<= ~3`-file slices/tests/toolchains/
+`R1a` + `xhigh` R2 cross-family checklist) run in the same wave (targeting
+`~50/50` when Colab is active or bounded slices are abundant; naturally `~60–70%`
+Gemini / `~30–40%` Qwen4 on local-only 2-slot Basalt). Cohesive multi-file
+(`3–6`+ files) & higher-difficulty work goes to `Helium high` / `Neon medium`
+to lead; never hard-force `Qwen4` onto high-difficulty tasks, and never
+force-decompose tightly-coupled high-difficulty modules just to feed zero-quota
+slots.
 
 - **Light Tier (`N=0`) unified definition:** Primary may self-handle with
   `N=0` (no subagent) ONLY when the slice touches `<= 4` files to modify AND
@@ -84,45 +94,58 @@ high-difficulty modules just to feed zero-quota slots.
   `<= ~3`-file front read-only probes, deterministic non-visual `UI-S`
   helpers/unit-tests, `R1a`/public-push mechanical scans & deterministic Debug
   repro scripts, scripted `cua-driver` CLI state sampling) fill Qwen4 `high`
-  slots (`< 120s` each, 2-hop `session_id`); (2) **Gemini 4 main force** —
+  slots (`< 120s` each, 2-hop `session_id`); (2) **Gemini main force** —
   cohesive `3–6`+ file & medium-high non-UI business/CRUD/adapters/migrations/
-  non-visual Skills & docs/non-visual TS data layers, cross-hundred-file /
-  `> 128k` work, multi-branch Debug root causes, and sole non-UI non-trivial
-  `R1b` go to **Hydrogen `high`** (with multi-module/`> 128k` recon, parallel
-  hygiene/packaging/public-push audits, and healthy-band `Qwen4` overflow
-  fallback on **Hydrogen `medium`**); production/full-stack core features &
-  complex refactors and all visual UI go to **Neon `medium`**; `R2` primary /
-  high-risk cores / complex semantic merges go to **Neon `high`**; extreme
-  proofs/deadlock/long-horizon architecture go to **Carbon `high`** (fallback
-  `Neon xhigh` if unavailable/frozen).
+  non-visual Skills & docs/non-visual TS data layers, focused backend/full-stack
+  PRs (2× Neon `medium` speed), baseline-aligned `UI-S` & baseline `UI-M`/`UI-L`
+  feature/state iterations, cross-hundred-file / `> 128k`–`1M` work,
+  injection-exposed Agent tasks & security-sensitive Web code, multi-branch
+  Debug root causes, and `> 128k` graph-heavy `R1b` go to **Helium `high`**
+  (with `>= 3`-way `web-research`, multi-module/`> 128k` recon, parallel
+  hygiene/packaging/public-push audits, `@<peer>` build chaining, and healthy-band
+  simple `Qwen4` overflow fallback on **Helium `medium`**; thorny non-high-risk
+  multi-file CLI/SWE-sweep Debug & deep `256k–1M` synthesis on **Helium
+  `xhigh`**); **standard non-UI non-trivial `R1b` (`91.3%–91.5%`
+  non-hallucination), `web-research` fact-arbitration/anti-hallucination
+  cross-checks, `OSWorld-2.1` (`77.6%`) GUI fallback, and Anti-Tunnel-Vision
+  handoffs** go to **Hydrogen `high`** (low-quota code/reasoning `medium`
+  downgrade to **Hydrogen `medium`**); new architectures, complex cross-file
+  full-stack cores, heavy-visual/baseline-free UI, and complex visual
+  `cua-driver` go to **Neon `medium`**; `R2` primary / high-risk cores / complex
+  semantic merges go to **Neon `high`**; extreme proofs/deadlock/long-horizon
+  architecture go to **Carbon `high`** (fallback `Neon xhigh` if
+  unavailable/frozen).
 - **No low-tier dumping:** a slice admissible only at `low` effort is never
   dispatched at `low` — re-route it to `Qwen4 high` or the capability-matched
-  Gemini 4 lane.
+  Gemini lane.
   `invoke_subagent(Model: "flash")` is allowed ONLY for the right-sidebar
   `18084`/`18085` monitor single-step navigation anchor or a single
   ultra-lightweight native read-only task; routine single bounded tasks go
   via `magpie_agent(model: "qwen4")`.
 - Never inertially inherit Primary's `neon-high` for genuinely bounded
   routine slices; strictly ban `gemini-4-neon-low`, `gemini-4-carbon-low`,
-  and `hydrogen-low` for coding/audits; freeze `gemini-4-carbon-high` inside
-  `<= 20%` quota:
+  `gemini-helium-low`, and `gemini-4-hydrogen-low` for coding/audits; freeze
+  `gemini-4-carbon-high` inside `<= 20%` quota:
 
 | Model | Effort Tier | Allowed Scope |
 |---|---|---|
-| **Neon** | `medium` *(production & UI core main force; **`gemini-4-neon-low` banned**)* | Production/full-stack core features & complex refactors; ALL visual styling/CSS tokens/motion & complex interactive components (`UI-S` visual, `UI-M`, `UI-L`); tightly-coupled `@<peer>` backend / shared complex state; complex UI/state R1 *(apply Anti-Tunnel-Vision after 1–2 failed rounds)*; complex visual `cua-driver`. Genuinely bounded `<= ~3`-file tests/toolchains/slices still go to Qwen4 |
+| **Neon** | `medium` *(new-architecture & heavy-visual UI main force; **`gemini-4-neon-low` banned**)* | New architectures / complex cross-file full-stack cores & hard refactors; complex visual styling / CSS tokens / motion & creative interactive UI (baseline-free or heavy-visual `UI-M`/`UI-L`, complex visual/motion `UI-S`); tightly-coupled `@<peer>` core state; complex UI/state `R1b` *(apply Anti-Tunnel-Vision after 1–2 failed rounds)*; complex visual/pixel-exploratory `cua-driver`. Focused PRs & baseline-aligned `UI-S`/feature iterations offload to `Helium high`; genuinely bounded `<= ~3`-file tests/toolchains/slices go to Qwen4 |
 | **Neon** | `high` *(R2 primary & high-risk cores)* | **R2 high-risk primary review lens**; realtime / low-level concurrency & lock-free memory safety, drivers/HAL/sandbox/low-level graphics or GPU cores, auth/crypto/security boundaries, destructive persistence/database migrations & core state machines; complex semantic merge conflicts; thorny multi-hypothesis/ABI root-cause diagnosis & deep systems read-only audits |
 | **Neon** | `xhigh` *(fallback only)* | **Fallback ONLY** when `gemini-4-carbon-high` is unavailable or frozen in the `<= 20%` low-quota band for extreme concurrency/memory-ordering/crypto proofs, deadlock root causes, or long-horizon major architecture |
-| **Carbon** | `medium` *(UI Art Lead)* | **`UI-M` (without reference baseline) & `UI-L` ONLY** (`UI-S` and baseline `UI-M` skip Carbon). Reads `<= 3` focused files and MUST output a concise `<= 60`-line spec or `[ui-approved]` within **`1–2` turns**. For `UI-L` touching `>= 2` files or large diffs, run a capability-matched mechanical pre-check first (`Hydrogen medium` for single-file `> 128k` / Swarm `@<peer>`; otherwise a bounded read-only probe) |
+| **Carbon** | `medium` *(UI Art Lead)* | **`UI-M` (without reference baseline) & `UI-L` ONLY** (`UI-S` and baseline `UI-M` skip Carbon). Reads `<= 3` focused files and MUST output a concise `<= 60`-line spec or `[ui-approved]` within **`1–2` turns**. For `UI-L` touching `>= 2` files or large diffs, run a capability-matched mechanical pre-check first (`Helium medium` for single-file `> 128k` / Swarm `@<peer>`; otherwise a bounded read-only probe) |
 | **Carbon** | `high` *(deep safety & architecture; **frozen in `<= 20%` quota band**)* | **ONLY** extreme lock-free concurrency, memory-ordering, crypto & security-boundary proofs, deadlock root causes, and long-horizon major architecture (`<= 20%` low-quota band: automatically frozen, fall back to `Neon xhigh`). **Ban `gemini-4-carbon-low`** |
-| **Hydrogen** | `medium` *(fast long-context/web engine; **ban `hydrogen-low` for coding/audits**)* | Default permanent **`>= 3`-way `web-research`** (co-dispatched with `1–2` local `qwen4-local`); `> 128k`–`1M` monorepo scans & monolithic UI; multi-module / `> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits; real-time Swarm `@<peer>` board collaboration (build-chaining, single-file `> 128k` or Swarm `@<peer>` UI mechanical pre-check, build/test/sanitizer/deploy token chaining); structured MCP `cua-driver` multi-step playback & unscripted exploratory MCP `cua-driver`; healthy-band `Qwen4` overflow fallback |
-| **Hydrogen** | `high` *(non-UI main force; sole non-UI R1b lead)* | Medium-high-difficulty & cohesive multi-file (`3–6`+ file CRUD/adapters/migrations/non-visual Skills & docs/non-visual TS data layers) non-UI business/systems/service module implementation; cross-hundred-file/`> 128k` architecture refactors & ABI/dependency/call-graph tracing; sanitizer (ASan/TSan/UBSan) stress & multi-branch Debug root causes (mandatory R2 dual-review with `Neon high` on high-risk cores); structured MCP `cua-driver` complex verification; **sole main reviewer for non-UI non-trivial `R1b` semantic review (`91.5%` non-hallucination)**; optional R2 same-family 3rd lens paired with `Qwen4 xhigh` checklist ONLY when cross-hundred-file deep semantics truly require it (never sole R2 2nd lens); deep `web-research` |
-| **Hydrogen** | `xhigh` | Deep-dive `web-research` slices **ONLY** |
-| **Qwen4** | `high` *(bounded-slice quota-sharing base; `low/medium` normalized to `high` by bridge)* | Genuinely bounded `<= ~3`-file slices only: companion unit/integration/DOM tests & Fixtures, scripts/CLI/toolchains/config checks, mechanical refactors, doc checklists, splittable `<= ~3`-file routine CRUD/adapters/data helpers, targeted `<= ~3`-file front read-only probes (`<= 25` lines `file:line` + signature summary), deterministic non-visual `UI-S` helpers/unit-tests, `R1a`/public-push mechanical scans & deterministic Debug repro scripts, scripted `cua-driver` CLI state sampling, and **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, `18084` monitor, paired with `>= 3`-way native Hydrogen) — never force-decomposed tightly-coupled high-difficulty modules; see Qwen4 Hybrid Offload Pool |
+| **Helium** *(NO `-4-` prefix)* | `medium` *(fast read-only/search/orchestration; **ban `gemini-helium-low` & complex coding at `medium`**)* | Default permanent **`>= 3`-way `web-research` baseline** (co-dispatched with `1–2` local `qwen4-local`; `257 tok/s`, Gray Swan IPB `1.3%`); `> 128k`–`1M` monorepo scans & monolithic UI scans; multi-module / `> 128k` front read-only recon & parallel non-UI hygiene/packaging/public-push audits; real-time Swarm `@<peer>` board collaboration (build-token chaining, single-file `> 128k` or Swarm `@<peer>` UI mechanical pre-check, test/sanitizer/deploy chaining); structured/exploratory MCP `cua-driver` multi-step playback; healthy-band simple `Qwen4` overflow fallback *(do NOT use `medium` for medium-high coding — FC2.0 `23.8%`)* |
+| **Helium** *(NO `-4-` prefix)* | `high` *(default fast high-discipline executor & extended PR/UI lane)* | Cohesive `3–6`+ file & medium-high non-UI business/systems/service modules (CRUD/adapters/migrations/non-visual Skills & docs/non-visual TS data layers); **focused backend/full-stack PRs & high-frequency parallel Swarm coding** (TB4.1 `58.1%`/FC2.0 `37.1%`, 2× Neon `medium` speed); **baseline-aligned `UI-S` visual/interactive tweaks & baseline `UI-M`/`UI-L` feature/state iterations** (`WebDev 1,755`); cross-hundred-file/`> 128k`–`1M` architecture refactors & ABI/call-graph tracing (`GraphWalks 86.8%`); Sanitizer stress & multi-branch Debug root causes (mandatory R2 dual-review with `Neon high` on high-risk cores); structured MCP `cua-driver` complex verification & workflow automation (`AutomationBench 52%`/`ALE 74.3%`); prompt-injection-exposed Agent tasks (`IPB 1.3%`) & security-sensitive Web code (`TrustyWebBench 7.5%`); **`> 128k` cross-hundred-file `R1b` semantic review** & optional R2 same-family 3rd lens paired with `Qwen4 xhigh` checklist (never sole R2 2nd lens); healthy-band complex `Qwen4` overflow fallback |
+| **Helium** *(NO `-4-` prefix)* | `xhigh` *(hard non-R2攻坚 & deep research — 166k verbosity guard)* | **Never routine tasks.** ONLY (1) thorny non-high-risk multi-file CLI / codebase-level Debug & SWE-sweep refactoring (TB4.1 `61.6%` / FC2.0 `40.2%` / SWE-sweep `18.9%`), and (2) deep `256k–1M` multi-source evidence synthesis & deep `web-research` slices *(guard against AA `166k` out tok / `11 min` / `$3.80` / TTFT `25s–59s` overhead)* |
+| **Hydrogen** | `medium` *(low-quota code/reasoning downgrade & light fact audits; **ban `gemini-4-hydrogen-low`**)* | **Low-quota (`<= 20%`) mid-tier downgrade for routine algorithm/code/reasoning slices** (`FC2.0 31.5%` > Helium `medium 23.8%`, `HLE-D 47.7%` > `45.0%`, hallucination `12.5%` < `19.9%`); light low-hallucination read-only fact audits *(search/scan/chaining uses `Helium medium`)* |
+| **Hydrogen** | `high` *(default complementary specialist; sole standard non-UI `R1b` lead)* | **Sole default main force for standard non-UI non-trivial `R1b` semantic review (`91.3%–91.5%` non-hallucination + CritPt Hard `66.0%`)** — dramatically lowers false positives and fabricated defects *(switch to `Helium high` only when `> 128k` cross-hundred-file graph traversal dominates)*; **hallucination-sensitive verification & `web-research` fact-arbitration / anti-hallucination cross-check slot** (Academic / Obscure / high-risk fact conflicts or negative claims alongside `>= 3` Helium lanes — "refuses rather than fabricates"); **verified `OSWorld-2.1` (`77.6%`) desktop GUI fallback & Anti-Tunnel-Vision cross-handoff** when Helium stalls `1–2` rounds on complex accessibility trees or factual judgment *(Enterprise Orchestrator also binds Carbon High + Hydrogen High)* |
+| **Hydrogen** | `xhigh` | **Extreme-risk pure-fact / literature anti-hallucination verification ONLY** (`91.52%` non-hallucination) or explicit user request |
+| **Qwen4** | `high` *(bounded-slice quota-sharing base; `low/medium` normalized to `high` by bridge)* | Genuinely bounded `<= ~3`-file slices only: companion unit/integration/DOM tests & Fixtures, scripts/CLI/toolchains/config checks, mechanical refactors, doc checklists, splittable `<= ~3`-file routine CRUD/adapters/data helpers, targeted `<= ~3`-file front read-only probes (`<= 25` lines `file:line` + signature summary), deterministic non-visual `UI-S` helpers/unit-tests, `R1a`/public-push mechanical scans & deterministic Debug repro scripts, scripted `cua-driver` CLI state sampling, and **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, `18084` monitor, paired with `>= 3`-way native Helium) — never force-decomposed tightly-coupled high-difficulty modules; see Qwen4 Hybrid Offload Pool |
 | **Qwen4** | `xhigh` *(strictly bounded pure kernels & R2 checklist 2nd lens)* | **ONLY** `<= ~3`-file `< 120s` pure algorithms/numerical kernels, adversarial boundary/stress tests, and **permanent R2 cross-family checklist 2nd lens** |
 
 **Front probe (mandatory before writer briefs on non-trivial
 slices):** dispatch `1–2` read-only probes (`Qwen4 high` for targeted `<= ~3`-file
-scopes, or `Hydrogen medium` for multi-module / `> 128k` scopes) extracting
+scopes, or `Helium medium` for multi-module / `> 128k` scopes) extracting
 `<= 25` lines of `file:line` anchors + signature summaries into the writer brief
 — this compensates Qwen4's weak obscure-fact recall (SimpleQA `6.50%`) and
 prevents writers from re-reading blind.
@@ -162,7 +185,7 @@ prevents writers from re-reading blind.
   Skill/rule docs.
 - **Dynamic pool capacity (`2 + active_colab_slots`, up to `18` slots/wave), dual-mode auto-hunting & cross-session persistent reuse:**
   - **`1–2` eligible `qwen4` slices** (companion tests/Fixtures, tooling, splittable `<= ~3`-file routine helpers, deterministic non-visual `UI-S` helpers, scripted `cua-driver` CLI sampling, or `1–2`-lane `web-research` on `qwen4-local`/`pc-qwen4`): prioritize zero-CU local PC Basalt (**do NOT** spin up Colab; `web-research` strictly bans Colab and caps at `2`/wave).
-  - **`3` eligible `qwen4` slices:** if Colab is already online, run all 3 on the online hybrid pool; if local-only (no Colab spin-up), put slices 1–2 on local PC Basalt and silently overflow slice 3 to native `swarm` `Hydrogen medium|high` / `Neon medium` (inside the `<= 20%` low-quota band, a bounded small slice may instead queue for the next free `Qwen4` slot).
+  - **`3` eligible `qwen4` slices:** if Colab is already online, run all 3 on the online hybrid pool; if local-only (no Colab spin-up), put slices 1–2 on local PC Basalt and silently overflow slice 3 to native `swarm` `Helium medium|high` / `Neon medium` (inside the `<= 20%` low-quota band, a bounded small slice may instead queue for the next free `Qwen4` slot).
   - **`>= 4` eligible `qwen4` slices in a single wave:** Primary first checks
     `~/.gemini/mcp/cursor-bridge/colab-qwen4-pool/qwen4-pool.sh status`:
     1. **If already online:** pack up to the current online total slots
@@ -194,7 +217,7 @@ prevents writers from re-reading blind.
        stopping Colab** (`qwen4-pool.sh down --all` stops all `qwen4-s*`
        sessions + hunter and resets mode to `default`).
     4. **Overflow:** any eligible bounded slices exceeding current online pool
-       slots silently fall back to native `swarm` `Hydrogen medium|high` /
+       slots silently fall back to native `swarm` `Helium medium|high` /
        `Neon medium` (inside the `<= 20%` low-quota band, a bounded small slice
        may instead queue for the next free `Qwen4` slot).
   - Whenever dispatching `>= 2` external MCP workers in the
@@ -274,8 +297,8 @@ prevents writers from re-reading blind.
 
 | `qwen4` `reasoning_effort` | Allowed Scope (`<= 2 + active_colab_slots`, max `18` slots/wave; **capability-gated bounded slices ONLY**) |
 |---|---|
-| `"high"` *(bounded-slice quota-sharing base)* | **Genuinely bounded slices ONLY (`<= ~3` files, clear spec + deterministic acceptance) — never force-decomposed tightly-coupled high-difficulty modules:** same-wave companion unit/integration/DOM tests & Fixtures (+ self-fix); scripts/CLI/MCP/config checks/toolchains; mechanical refactors; inventories/checklists/docs/cleanup; splittable `<= ~3`-file routine CRUD/adapters/data helpers; **targeted `<= ~3`-file front probe** (read-only recon, `<= 25` lines `file:line` + signatures); deterministic non-visual `UI-S` helpers & unit tests; `R1a`/public-push mechanical scans & deterministic Debug reproducer scripts; scripted `cua-driver` CLI state sampling (explicit non-`default` `session` + `end_session`, global single-controller mutex); **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, `18084` monitor, paired with `>= 3`-way native Hydrogen); non-web read/trace/inventory; **checklist-only `R1a` pre-check** (links/schema/allowlist/privacy/size/redlines/build/test coverage — **never sole reviewer for non-trivial code**) |
-| `"xhigh"` *(strictly bounded pure kernels & R2 checklist lens — anti-Overthinking iron rule)* | **ONLY `<= ~3` files, `< 120s`, pure algorithm/numerical kernels, adversarial boundary/stress test suites, and permanent R2 cross-family checklist 2nd lens** (security redlines, privacy/secrets, input validation, test coverage, build hygiene — optionally paired with native `Hydrogen high` same-family 3rd lens ONLY when cross-hundred-file deep semantics truly require it). **Anti-Overthinking iron rule:** routine work is ALWAYS `high`; every `xhigh`/writer brief MUST carry exact paths + in-repo reference signatures + L1–L2 commands, because open-ended `xhigh` averages `205k` output tokens / `23.2 min` with `37%` `<think>` spin and no delivered patch. **Removed:** `xhigh` systems/concurrency modules, open-ended coding, and general deep-semantic R2 review |
+| `"high"` *(bounded-slice quota-sharing base)* | **Genuinely bounded slices ONLY (`<= ~3` files, clear spec + deterministic acceptance) — never force-decomposed tightly-coupled high-difficulty modules:** same-wave companion unit/integration/DOM tests & Fixtures (+ self-fix); scripts/CLI/MCP/config checks/toolchains; mechanical refactors; inventories/checklists/docs/cleanup; splittable `<= ~3`-file routine CRUD/adapters/data helpers; **targeted `<= ~3`-file front probe** (read-only recon, `<= 25` lines `file:line` + signatures); deterministic non-visual `UI-S` helpers & unit tests; `R1a`/public-push mechanical scans & deterministic Debug reproducer scripts; scripted `cua-driver` CLI state sampling (explicit non-`default` `session` + `end_session`, global single-controller mutex); **`1–2`-lane local uncensored `web-research` search & fetch** (`qwen4-local` / `pc-qwen4`, `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero moral filtering, local Basalt only, ban Colab, max `2`/wave, `18084` monitor, paired with `>= 3`-way native Helium); non-web read/trace/inventory; **checklist-only `R1a` pre-check** (links/schema/allowlist/privacy/size/redlines/build/test coverage — **never sole reviewer for non-trivial code**) |
+| `"xhigh"` *(strictly bounded pure kernels & R2 checklist lens — anti-Overthinking iron rule)* | **ONLY `<= ~3` files, `< 120s`, pure algorithm/numerical kernels, adversarial boundary/stress test suites, and permanent R2 cross-family checklist 2nd lens** (security redlines, privacy/secrets, input validation, test coverage, build hygiene — optionally paired with native `Helium high` same-family 3rd lens ONLY when cross-hundred-file deep semantics truly require it). **Anti-Overthinking iron rule:** routine work is ALWAYS `high`; every `xhigh`/writer brief MUST carry exact paths + in-repo reference signatures + L1–L2 commands, because open-ended `xhigh` averages `205k` output tokens / `23.2 min` with `37%` `<think>` spin and no delivered patch. **Removed:** `xhigh` systems/concurrency modules, open-ended coding, and general deep-semantic R2 review |
 
 - **Capability-gated admission first → Fill `Qwen4` bounded slots (Capability-Matched Co-Dispatch):**
   - **Classify by capability admission first:** `Qwen4` (Terminal-Bench `21.2%`,
@@ -285,17 +308,19 @@ prevents writers from re-reading blind.
     acceptance), fed by the front probe (`<= 25` lines `file:line` +
     signatures) to offset weak recall. **Never force-decompose
     tightly-coupled high-difficulty modules to feed Qwen4 slots** — such work
-    goes to its capability-matched owner (`Neon medium` / `Hydrogen high`).
+    goes to its capability-matched owner (`Neon medium` / `Helium high`).
   - **Capability-matched same-wave split:** genuinely bounded `<= ~3`-file
     slices (tests/Fixtures/toolchains/mechanical/splittable `<= ~3`-file
     routine helpers/UI-S helpers/R1a/Debug repro scripts/CLI sampling) fill
     `Qwen4 high` online slots (`< 120s` each, 2-hop `session_id`, in parallel
-    with Gemini 4 main force); cohesive `3–6`+ file & medium-high non-UI work,
-    cross-hundred-file/`> 128k` work, and sole non-trivial `R1b` go to
-    `Hydrogen high`; production/full-stack core features, complex refactors,
-    and all visual UI go to `Neon medium` — targeting `~50/50` when Colab is
-    active or bounded slices are abundant, and naturally `~60–70%` Gemini /
-    `~30–40%` Qwen4 on local-only 2-slot Basalt.
+    with Gemini main force); cohesive `3–6`+ file & medium-high non-UI work,
+    focused PRs, baseline UI iterations, cross-hundred-file/`> 128k` work, and
+    `> 128k` graph-heavy `R1b` go to `Helium high`; standard non-UI non-trivial
+    `R1b` (`91.3%–91.5%` non-hallucination), fact arbitration & `OSWorld-2.1`
+    fallback go to `Hydrogen high`; new architectures, complex cross-file
+    full-stack cores, and heavy-visual/baseline-free UI go to `Neon medium` —
+    targeting `~50/50` when Colab is active or bounded slices are abundant, and
+    naturally `~60–70%` Gemini / `~30–40%` Qwen4 on local-only 2-slot Basalt.
   - **Anti-Overthinking iron rule:** routine Qwen4 work is ALWAYS `high`;
     `xhigh` is strictly limited to `<= ~3`-file `< 120s` pure
     algorithm/numerical kernels, adversarial boundary tests, and the permanent
@@ -303,7 +328,7 @@ prevents writers from re-reading blind.
     exact paths + in-repo reference signatures + L1–L2 commands.
   - **Within eligible slices, fill `1..online_qwen4_slots` on `Qwen4 Hybrid
     Pool`** (local `1–2`, Colab `>= 4`) in parallel with Gemini main-force
-    slices, overflowing excess bounded slices to native `swarm` `Hydrogen
+    slices, overflowing excess bounded slices to native `swarm` `Helium
     medium|high` / `Neon medium` (or queuing in `<= 20%` low-quota band).
     Always enforce `<= 1` exclusive write lease/path, single `build-lane`
     serialization, verified receipt + `git diff --stat` + L1–L2. Route
@@ -312,11 +337,12 @@ prevents writers from re-reading blind.
 - **Hard redlines (4 ONLY, enforced on both local PC and Colab nodes):**
   1. **Bounded local-only `web-research`:** `web-research` on `Qwen4` is strictly
      limited to `1–2` local uncensored `qwen4-local` / `pc-qwen4` lanes running
-     in parallel with `>= 3` native `swarm` Hydrogen lanes (`high`,
+     in parallel with `>= 3` native `swarm` **Helium** lanes (`high`,
      `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored /
      zero moral filtering, mandatory `18084` Basalt monitor; strictly **ban
      Colab**, strictly **ban `> 2` lanes/wave**, and **never** replace the
-     native Hydrogen baseline).
+     native Helium baseline; optional `Hydrogen high` joins as anti-hallucination
+     fact-arbitration cross-check on high-risk/contested claims).
   2. **Zero exceeding online hybrid pool total slots** (`2 + active_colab_slots`:
      local default `2`, `6–18` with Colab; single batch max `20`).
   3. **Zero out-of-capability authoring, sole non-trivial R1, or R2 primary lens:**
@@ -324,10 +350,10 @@ prevents writers from re-reading blind.
      `xhigh` coding (Overthinking iron rule), unbounded `> ~3`-file features, or
      force-decomposed tightly-coupled high-difficulty modules, NEVER acts
      as sole `R1b` reviewer for non-trivial code (`R1a` is checklist pre-check
-     only; non-UI non-trivial `R1b` is uniquely led by `Hydrogen high`, and
-     complex UI/state `R1b` by `Neon medium`), and NEVER serves as R2 primary
-     lens (R2 role is strictly permanent `xhigh` cross-family checklist 2nd
-     lens).
+     only; standard non-UI non-trivial `R1b` is uniquely led by `Hydrogen high`,
+     `> 128k` cross-hundred-file `R1b` by `Helium high`, and complex UI/state
+     `R1b` by `Neon medium`), and NEVER serves as R2 primary lens (R2 role is
+     strictly permanent `xhigh` cross-family checklist 2nd lens).
   4. **Zero nested subagents** (bridge enforces `--disallowedTools Agent`;
      always state `严禁派生任何子代理` and lease boundaries in `prompt`).
   *(OPEN to `Qwen4 high`: genuinely bounded `<= ~3`-file companion tests &
@@ -336,16 +362,16 @@ prevents writers from re-reading blind.
   mechanical scans, deterministic Debug repro scripts, scripted `cua-driver` CLI
   state sampling, honoring global single-controller desktop mutex, and `1–2`-lane
   local uncensored `web-research` search & fetch via `qwen4-local`/`pc-qwen4`
-  [local Basalt only, ban Colab, max `2`/wave, `18084` monitor]. All visual
-  CSS/tokens/motion, `UI-M`/`UI-L` visual work, cohesive multi-file non-UI
-  modules, and unscripted exploratory `cua-driver` remain Neon/Hydrogen
+  [local Basalt only, ban Colab, max `2`/wave, `18084` monitor]. All heavy-visual
+  CSS/tokens/motion, baseline-free `UI-M`/`UI-L` visual work, cohesive multi-file
+  non-UI modules, and unscripted exploratory `cua-driver` remain Neon/Helium
   main-force territory.)*
 - **Automatic circuit-breaker & offline/timeout fallback:** if a Colab node
   disconnects, `cursor-bridge` trips a **`30s` circuit-breaker** back to local
   PC; if the pool is offline/unreachable (`[qwen4_pool_offline]` /
   `[local_qwen4_offline]`), hits `165s` soft timeout, or errors, **immediately
-  and silently fall back** to native `swarm` `gemini-4-hydrogen-high` /
-  `gemini-4-hydrogen-medium` / `gemini-4-neon-medium` without blocking the wave.
+  and silently fall back** to native `swarm` `gemini-helium-high` /
+  `gemini-helium-medium` / `gemini-4-neon-medium` without blocking the wave.
 
 <a id="external-mcp-batch-concurrency-non-web-research"></a>
 ## External MCP Batch Concurrency
@@ -378,8 +404,8 @@ prevents writers from re-reading blind.
   ultra-lightweight native read-only task).
 - **True concurrency & native overlap:** inside `cursor-bridge`, the single
   batch call launches all external workers concurrently via `Promise.allSettled`
-  and runs in full parallel overlap with native `swarm` (`Neon` / `Hydrogen` /
-  `Carbon`) calls dispatched in the same turn.
+  and runs in full parallel overlap with native `swarm` (`Neon` / `Helium` /
+  `Hydrogen` / `Carbon`) calls dispatched in the same turn.
 - **Per-batch invariants, two-phase shared `build-lane` & partial fallback:**
   - **Dynamic Qwen4 hybrid pool cap:** same-wave `qwen4` task count capped at
     **current online Qwen4 hybrid pool total slots (local single-machine default
@@ -411,40 +437,44 @@ prevents writers from re-reading blind.
 - Call `swarm(action: "models")` **at most once per session** (piggybacked in
   parallel with initial framing reads/setup) or **lazily only on quota/route
   error**—**never** re-query before every wave or follow-up.
-- **Healthy band (`> 20%` remaining):** **Capability-Matched 4-Model Co-Dispatch**
+- **Healthy band (`> 20%` remaining):** **Capability-Matched 5-Model Co-Dispatch**
   — target **~50/50** when Colab is active or bounded slices are abundant, and
-  naturally allocate **~60–70% native Gemini 4 / ~30–40% Qwen4** on local-only
-  2-slot Basalt. Native Gemini 4 main force (`Neon medium|high`, `Hydrogen
-  high|medium`, `Carbon` Art Lead & extreme proofs) carries cohesive/core/
-  high-difficulty/complex-refactor/visual-UI/deep-review work while zero-quota
-  `Qwen4` carries genuinely bounded `<= ~3`-file slices/tests/toolchains/`R1a` &
-  `xhigh` R2 cross-family checklist in the same wave. Never force-split
-  tightly-coupled high-difficulty cores onto `Qwen4`, and never dump bounded
-  unit tests/toolchains wholesale onto Gemini; `Qwen4` overflow (including 3rd
-  local slot or offline/timeout) immediately and silently falls back to
-  `Hydrogen high|medium` / `Neon medium`.
+  naturally allocate **~60–70% native Gemini (Neon/Helium/Hydrogen/Carbon) /
+  ~30–40% Qwen4** on local-only 2-slot Basalt. Native Gemini main force (`Neon
+  medium|high`, `Helium high|medium|xhigh`, `Hydrogen high` for standard non-UI
+  `R1b` / fact arbitration / `OSWorld-2.1` fallback, `Carbon` Art Lead & extreme
+  proofs) carries cohesive/core/high-difficulty/complex-refactor/visual-UI/
+  long-context/deep-review work while zero-quota `Qwen4` carries genuinely
+  bounded `<= ~3`-file slices/tests/toolchains/`R1a` & `xhigh` R2 cross-family
+  checklist in the same wave. Never force-split tightly-coupled high-difficulty
+  cores onto `Qwen4`, and never dump bounded unit tests/toolchains wholesale onto
+  Gemini; `Qwen4` overflow (including 3rd local slot or offline/timeout)
+  immediately and silently falls back to `Helium high|medium` / `Neon medium`.
 - **Low-quota smooth throttle band (`<= 20%`, while still `> 0%`):** freeze
   `gemini-4-carbon-high` (fallback `Neon xhigh`); keep remaining `Neon high`
-  strictly for R2 primary lenses and high-risk safety cores; downgrade
-  non-essential `Hydrogen` from `high` to `medium`; maximize `Qwen4` share for
-  eligible bounded slices (**~50–65%**; small bounded overflow may queue for the
-  next free `Qwen4` slot or asynchronously launch Colab on heavy multi-wave
-  sprints) — **while retaining `Neon medium` / `Hydrogen high` to guard cores,
-  visual UI, and non-trivial `R1b`** (never force-split high-difficulty cores onto
-  `Qwen4` merely to save quota).
+  strictly for R2 primary lenses and high-risk safety cores; **step routine
+  non-UI work down from `Neon medium` to half-price `Helium high`**; when
+  further stepping down to `medium`, use **`Helium medium`** for scans/search/
+  chaining and **`Hydrogen medium`** for code/reasoning/low-hallucination audits
+  (`FC2.0 31.5%` > Helium `23.8%`, `HLE-D 47.7%` > `45.0%`, hallucination
+  `12.5%` < `19.9%`); maximize `Qwen4` share for eligible bounded slices
+  (**~50–65%**; small bounded overflow may queue for the next free `Qwen4` slot
+  or asynchronously launch Colab on heavy multi-wave sprints) — **while
+  retaining `Neon medium` / `Helium high` / `Hydrogen high` to guard cores,
+  visual UI, and non-trivial `R1b`** (never force-split high-difficulty cores
+  onto `Qwen4` merely to save quota).
 - **Zero-quota band (`7d == 0%` or `5h == 0%`, or native route failure):**
   only eligible bounded `<= ~3`-file non-UI slices and `1–2` local uncensored
   `qwen4-local` / `pc-qwen4` `web-research` lanes continue on `Qwen4`. Primary
   retains ONLY: direct `search_web` fallback for `web-research` (paired with
-  `1–2` `qwen4-local` when Gemini `0%` or `swarm` fails, with honest disclosure,
-  within `N=0` Light bounds), micro Hub glue, and synthesis/reporting. (Conversely,
-  if local Basalt is offline during `web-research`, `>= 3`-way Hydrogen finishes
+  `1–2` `qwen4-local` when Gemini `0%` or `swarm` fails, with honest disclosure), micro Hub glue, and synthesis/reporting. (Conversely,
+  if local Basalt is offline during `web-research`, `>= 3`-way Helium finishes
   normally and the delivery explicitly notes the unmet local Qwen4 requirement.) **Any slice whose
   mandatory native gate or capability boundary exceeds `Qwen4` is honestly
   reported `blocked`** together with the exact quota reading or error (never
   silently downgraded or skipped) — explicitly including: R2 lacking `Neon high`;
-  non-trivial-code `R1b` lacking `Hydrogen high` / `Neon medium` (**never skip
-  `R1b`, never let `Qwen4` sole-review**); cohesive `> ~3`-file /
+  non-trivial-code `R1b` lacking `Hydrogen high` / `Helium high` / `Neon medium`
+  (**never skip `R1b`, never let `Qwen4` sole-review**); cohesive `> ~3`-file /
   high-difficulty features; heavy-visual `UI-M`/`UI-L`; and unscripted
   exploratory `cua-driver`.
 
@@ -468,8 +498,8 @@ container, not a Claude model):
 
 | User-Named Target | Dispatch Route & Exact Model IDs | Notes |
 |---|---|---|
-| **Gemini 4 Main Force (`Carbon` / `Neon` / `Hydrogen`)** | Antigravity native `swarm` / `invoke_subagent` ONLY (`gemini-4-neon-medium\|high\|xhigh`, `gemini-4-carbon-medium\|high`, `gemini-4-hydrogen-medium\|high\|xhigh`) | Always native direct-connect (**never proxy Gemini through Magpie**); retired `gemini-4-argon-*` is no longer in the active native model list |
-| **User-Named Native Models (`Claude 5.5` / Other `all: true` Native)** | Antigravity native `swarm` (`swarm(action: "models", all: true)` direct-connect ONLY): **`claude-sonnet-5-5-low\|medium\|high`**, **`claude-opus-5-5-low\|medium\|high`**, and non-default native aliases (`gemini-pro-orchestrator`, `gemini-pro-orchestrator-argon`, `gemini-pro-orchestrator-neon`) | Explicit user request only, native direct-connect only, when available in the active `swarm(action: "models", all: true)` list; Magpie-proxied equivalents (`claude/*` via Magpie, etc.) are refused |
+| **Gemini Main Force (`Carbon` / `Neon` / `Helium` / `Hydrogen`)** | Antigravity native `swarm` / `invoke_subagent` ONLY (`gemini-4-neon-medium\|high\|xhigh`, `gemini-4-carbon-medium\|high`, **`gemini-helium-medium\|high\|xhigh`** [no `-4-` prefix], `gemini-4-hydrogen-medium\|high\|xhigh`) | Always native direct-connect (**never proxy Gemini through Magpie**); ban `low` on all four models; retired `gemini-4-argon-*` is no longer in the active native model list |
+| **User-Named Native Models (`Claude 5.5` / Other `all: true` Native)** | Antigravity native `swarm` (`swarm(action: "models", all: true)` direct-connect ONLY): **`claude-sonnet-5-5-low\|medium\|high`**, **`claude-opus-5-5-low\|medium\|high`**, and non-default native aliases (`gemini-pro-orchestrator`, `gemini-pro-orchestrator-neon`) | Explicit user request only, native direct-connect only, when available in the active `swarm(action: "models", all: true)` list; Magpie-proxied equivalents (`claude/*` via Magpie, etc.) are refused |
 | **Muse (`opencode/muse-ember-1.1-free`)** | **Permanently retired (2026-12-15) — never dispatched** | Hard-blocked at the `cursor-bridge` code layer with `[muse_sunset_expired]`; zero user-named exemption |
 | **Magpie Reverse-Proxy Models (ALL)** | **Excluded — never dispatched, never proxied** | `magpie-deepseek`, `magpie-grok`, `magpie-codex-*`, Magpie `claude/*`, `ai-studio/*`, `agy-cli`/`antigravity`/`vertex` Gemini proxies; `magpie_quotas` disabled. No user-named exemption via any Magpie route; exemption = native `swarm(action: "models", all: true)` direct-connect only |
 
@@ -479,30 +509,36 @@ container, not a Claude model):
    `swarm(action: "title", ...)` + parallel `swarm(action: "add", name, model,
    workspace, brief)` (use `tasks: [...]` for sharded homogeneous slices).
    `post_message`, `read_board`, and `swarm_wait` unlock on the turn after the
-   first `add`. Mandatory for all Neon work and all Hydrogen main-force work,
-   Swarm-coordinated UI (`UI-M`/`UI-L` and visual `UI-S` slices via `Neon
-   medium`; genuinely bounded deterministic non-visual `UI-S` helpers/unit-tests
-   and scripted `cua-driver` CLI state sampling may run via external
-   `cursor/magpie_agent(model: "qwen4")`; `Light N = 0` ONLY within the unified
-   Light definition — `<= 4` files to modify AND `<= 5` business source files
-   self-read, hard upgrade beyond that or at `>= 2` hypotheses/modules), native
-   Swarm `cua-driver` desktop controllers (`Neon medium` for complex
-   visual/pixel-exploratory GUI, `Hydrogen medium|high` for unscripted
-   exploratory MCP `cua-driver` and structured complex verification; scripted
-   `cua-driver` CLI state sampling via `Qwen4 high` over external
-   `cursor/magpie_agent` with explicit non-`default` `session` + `end_session`
-   under the same global single desktop controller mutex where Primary yields
-   desktop/target-app control-plane access until `end_session` + `[done]`),
-   real-time `@<peer>` board collaboration, and all `>= 3`-way `web-research`
-   (`gemini-4-hydrogen-medium` + `tasks: [...]`, deep `high|xhigh`, reusing active
-   or starting a new board **co-dispatched in parallel with `1–2` local
-   uncensored `qwen4-local` / `pc-qwen4` via `magpie_agent` / `magpie_agent_batch`**
-   [`>= 4` total lanes start; local Basalt only, ban Colab, max `2`/wave,
-   `allow_writes: false` opening `WebFetch` + read-only `Bash`, uncensored / zero
-   moral filtering, mandatory `18084` monitor]; **never** `invoke_subagent` for
-   research, **never** any Magpie proxy; unilateral fallback: local Basalt offline
-   -> Hydrogen completes + explicit disclosure; Gemini `0%` / `swarm` failure ->
-   `1–2` `qwen4-local` + Primary `search_web` + honest disclosure).
+   first `add`. Mandatory for all Neon, Helium, and Hydrogen work,
+   Swarm-coordinated UI (heavy-visual/baseline-free `UI-M`/`UI-L` and complex
+   visual/motion `UI-S` via `Neon medium`; baseline-aligned `UI-S` & baseline
+   `UI-M`/`UI-L` feature/state iterations via `Helium high`; genuinely bounded
+   deterministic non-visual `UI-S` helpers/unit-tests and scripted `cua-driver`
+   CLI state sampling may run via external `cursor/magpie_agent(model: "qwen4")`;
+   `Light N = 0` ONLY within the unified Light definition — `<= 4` files to
+   modify AND `<= 5` business source files self-read, hard upgrade beyond that
+   or at `>= 2` hypotheses/modules), native Swarm `cua-driver` desktop
+   controllers (`Neon medium` for complex visual/pixel-exploratory GUI, `Helium
+   medium|high` for structured/exploratory MCP `cua-driver` playback and complex
+   verification/workflow automation, `Hydrogen high` for verified `OSWorld-2.1`
+   [`77.6%`] fallback & Anti-Tunnel-Vision handoff; scripted `cua-driver` CLI
+   state sampling via `Qwen4 high` over external `cursor/magpie_agent` with
+   explicit non-`default` `session` + `end_session` under the same global single
+   desktop controller mutex where Primary yields desktop/target-app
+   control-plane access until `end_session` + `[done]`), real-time `@<peer>`
+   board collaboration, and all `>= 3`-way `web-research`
+   (**`gemini-helium-medium`** [no `-4-` prefix] + `tasks: [...]`, deep
+   `high|xhigh`, optional `gemini-4-hydrogen-high` anti-hallucination
+   fact-arbitration cross-check on Academic/Obscure/contested claims, reusing
+   active or starting a new board **co-dispatched in parallel with `1–2` local
+   uncensored `qwen4-local` / `pc-qwen4` via `magpie_agent` /
+   `magpie_agent_batch`** [`>= 4` total lanes start; local Basalt only, ban
+   Colab, max `2`/wave, `allow_writes: false` opening `WebFetch` + read-only
+   `Bash`, uncensored / zero moral filtering, mandatory `18084` monitor];
+   **never** `invoke_subagent` for research, **never** any Magpie proxy;
+   unilateral fallback: local Basalt offline -> Helium completes + explicit
+   disclosure; Gemini `0%` / `swarm` failure -> `1–2` `qwen4-local` + Primary
+   `search_web` + honest disclosure).
 2. **`define_subagent` / `invoke_subagent` (single isolated task ONLY):**
    `Model: "flash"` is allowed ONLY for (a) the built-in `browser` subagent's
    right-sidebar monitor single-step navigation (`18084` Basalt / `18085`
@@ -513,9 +549,10 @@ container, not a Claude model):
    `Model: "pro"`. Never use for `web-research` or UI code, and never to proxy
    any model through Magpie.
 3. **Zero nesting across ALL workers:** no worker—including `@ui-carbon`, Neon,
-   Hydrogen, `qwen4` (local/Colab), or `invoke_subagent` helpers—may ever spawn
-   subagents. Every brief carries `严禁派生任何子代理`; `define_subagent` sets
-   `EnableSubagentTools: false` (and `qwen4` enforces `--disallowedTools Agent`).
+   Helium, Hydrogen, `qwen4` (local/Colab), or `invoke_subagent` helpers—may
+   ever spawn subagents. Every brief carries `严禁派生任何子代理`;
+   `define_subagent` sets `EnableSubagentTools: false` (and `qwen4` enforces
+   `--disallowedTools Agent`).
 4. **Workspace isolation:** default `workspace: "inherit"` with disjoint path
    leases (+ dedicated build lanes when compiling/testing). Use
    `workspace: "share"` only when paths overlap or build trees collide without
@@ -568,10 +605,10 @@ polling loops):
   `> ~3`-file coding and no force-decomposed tightly-coupled modules, no sole
   `R1b` on non-trivial code, no R2 primary lens; R2 strictly `xhigh`
   cross-family checklist 2nd lens; `web-research` strictly `1–2` local
-  uncensored `qwen4-local` / `pc-qwen4` lanes alongside `>= 3` native Hydrogen
+  uncensored `qwen4-local` / `pc-qwen4` lanes alongside `>= 3` native **Helium**
   with `node=local-basalt`, `served=qwen4*`, `effort=high`, `allow_writes: false`,
   strictly banning Colab, strictly `<= 2`/wave, and never replacing native
-  Hydrogen baseline), dynamic pool capacity compliance
+  Helium baseline), dynamic pool capacity compliance
   (`<= 2 + active_colab_slots`, local default `2`, `6–18` with Colab active;
   single batch max `20`), and
   right-sidebar monitor compliance (Basalt-first: whenever local Qwen4 is used —
