@@ -36,10 +36,19 @@ description: >-
    - 出现来源/结论冲突时，用 `SendMessage` 点名原工人定向复核（带上冲突条目编号与原页 URL），严禁按多数票裁决。
 4. **独立执行门槛与唯一兜底**：
    - 逐一核验**至少 2 份独立工人报告**真实执行了检索与抓取（主代理不计入；仅摘要/审阅、失败或未实检者不计数，须重派补齐）。
-   - **唯一兜底**：仅当本地 Qwen 池不可用（RTX 5080 离线 / Basalt 无响应）或 `Agent` 工具故障时，由主代理直接调用 `WebSearch` + 只读抓取按同等标准完成，并在交付中如实告知原因；严禁静默降级。
+   - **唯一兜底**：仅当本地 Qwen 池不可用（RTX 5080 离线 / Basalt 无响应）或 `Agent` 工具故障时，由主代理直接调用原生 `WebSearch` + `WebFetch`（JS 渲染/反爬页改用可用浏览器 MCP `mcp__Claude_Browser__*` 或 `mcp__chrome-devtools__*`）按同等标准完成，并在交付中如实告知原因；严禁静默降级。
 5. **主代理核验与证据仲裁**：
    - 收齐各波报告后，主代理亲自打开拟写入最终答案的全部 URL 核验主张，按原始来源去重（同源转载不算独立证据）；冲突依原始证据、日期、版本、地区与口径仲裁，无法裁决时明示分歧。
    - Anthropic / Claude 产品问题优先直查官方 Anthropic 文档（`docs.anthropic.com`）；OpenAI / Codex 查 OpenAI 官方开发者文档。
+
+## 可用搜索与抓取工具链（本机实配对齐）
+
+- **搜索（无需 `ToolSearch`）**：原生 `WebSearch` 已由本机 Magpie 搜索后端接管打通，主代理与 `Agent` 工人均**可直接调用 `WebSearch`**；若单次检索遇后端限流或空结果，可换关键词重试或借助浏览器 MCP 打开搜索引擎/站点检索。
+- **抓取与页面核验（先抓后引）**：
+  1. **首选 `WebFetch`**：静态文档、官方页、论文落地页（arXiv/DOI）、GitHub 与常规网页直接用 `WebFetch` 抓取正文核验。
+  2. **JS 动态页 / 复杂交互页补抓**：当 `WebFetch` 返回空壳、需点击展开或需检查页面渲染时，按宿主环境直接调用浏览器工具：
+     - **Claude Desktop 内**：优先 `mcp__Claude_Browser__*`（直接 `tabs_context` → `tabs_create` + `navigate` → `get_page_text` / `read_page` / `javascript_tool`，`CAPTURE_TIMEOUT` 时退回 DOM 读取）。
+     - **Claude Code CLI（或需控外部 Chrome）**：直接用 `mcp__chrome-devtools__*`（`new_page` / `navigate_page` → `take_snapshot` / `evaluate_script`，按需 `take_screenshot`）。
 
 ## When / Scale
 
