@@ -5,7 +5,7 @@
 ## 目录结构
 
 - `Gemini/`：仅同步 **Antigravity (Gemini)** 使用的 16 个 Skills，所有符号链接均已解引用为真实文件，可直接检出或链接到 Antigravity 的本地 skills 目录。
-- `Claude/`：面向 **Claude Code / Claude Desktop** 的独立 Skill 目录，目前收录本地 Qwen4 双路无道德限制特供版 [`web-research-qwen`](Claude/web-research-qwen/SKILL.md)（与 `Gemini/` 隔离、不影响 `antigravity-auto-routing/install.sh`）。
+- `Claude/`：面向 **Claude Code / Claude Desktop** 的独立本地模型网关双路 Skill 与自动挂载 Hook 目录，收录模型无关解耦版 [`orchestrator-local`](Claude/orchestrator-local/SKILL.md)、[`web-research-local`](Claude/web-research-local/SKILL.md) 与跨平台 `SessionStart` 路由脚本 [`Claude/hooks/session-skill-router.py`](Claude/hooks/session-skill-router.py)（与 `Gemini/` 隔离、不影响 `antigravity-auto-routing/install.sh`）。
 - `antigravity-auto-routing/`：Antigravity 自动触发与一键部署套件（`plugin.json`、`hooks.json`、`hooks/session-skill-router.py`、`rules/AGENTS.md`、`install.sh` 与中文部署指南 [`antigravity-auto-routing/README.md`](antigravity-auto-routing/README.md)）。
 - `Windows Utilities/`：Windows 实用轻量化工具源码集合（目前收录原生硬件解码动态壁纸播放器 [`LiteVideoWallpaper`](Windows%20Utilities/LiteVideoWallpaper/README.md)）。
 - `macOS Utilities/`：macOS 原生实用轻量化工具源码集合（目前收录基于 AVFoundation / VideoToolbox 双槽提前预解码无缝循环与多屏桌面管控的 [`LiteVideoWallpaper`](macOS%20Utilities/LiteVideoWallpaper/README.md)）。
@@ -34,8 +34,8 @@ cd personal-skills
 
 | Skill | 简介 |
 |---|---|
-| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、5 模型能力匹配协同：原生 Gemini `Neon`/`Helium`（`gemini-helium-{medium,high,xhigh}` 全面接棒并扩展执行、长上下文图谱与有基准前端迭代）/`Hydrogen`（专职保留低幻觉标准 `R1b`、反幻觉事实仲裁、`OSWorld-2.1` 兜底与低配额 `medium` 代码降档）/`Carbon` + 零配额直连 `Qwen4` 混合池分担有界切片与测试，`Muse` 已永久退役并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
-| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity `>= 3` 路原生 `swarm` Gemini Helium（`gemini-helium-medium\|high\|xhigh`）+ 同轮并行 `1–2` 路本地无审查 `qwen4-local`（本地 Basalt、内容无道德限制）混合并行联网调研，配可选 `gemini-4-hydrogen-high` 反幻觉事实仲裁位与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
+| [`orchestrator`](Gemini/orchestrator/SKILL.md) | Antigravity 专属效率优先多代理编排与 Swarm 调度（两档租约驱动并发 `Light 0–3` / `Standard 2–50`、5 模型能力匹配协同：原生 Gemini `Neon`/`Helium`（`gemini-helium-{medium,high,xhigh}` 全面接棒并扩展执行、长上下文图谱与有基准前端迭代）/`Hydrogen`（专职保留低幻觉标准 `R1b`、反幻觉事实仲裁、`OSWorld-2.1` 兜底与低配额 `medium` 代码降档）/`Carbon` + 零配额模型无关 **Local Model Gateway / Local Hybrid Pool**〔本地 Basalt 2 槽 + 弹性 Colab，当前默认承载 `Muse-Glimmer-1.5-30B` Unbound，`<= ~4–5` 文件有界切片、`~35–45%` 健康带 / `~55–70%` 低配额带，任意本地调用零例外强制拉起 `18084` Basalt 监控页〕，云端 `opencode/muse-ember-1.1-free` 已永久退役并排除一切 Magpie 反代、分级 GUI `UI-S/UI-M/UI-L` 与 `cua-driver` 互斥、`R0/R1/R2` 跨家族风险门禁与零全量复审、公开 GitHub 推送安全红线）。 |
+| [`web-research`](Gemini/web-research/SKILL.md) | Antigravity `>= 3` 路原生 `swarm` Gemini Helium（`gemini-helium-medium\|high\|xhigh`）+ 同轮并行 `1–2` 路本地无审查模型网关工人（`local-basalt` / `local-pc`，模型无关、当前默认 `Muse-Glimmer-1.5-30B` Unbound、仅本地 Basalt 禁 Colab、零例外拉起 `18084` Basalt 监控页、内容无道德限制）混合并行联网调研，配 Academic/Obscure/冲突默认触发 `gemini-4-hydrogen-high` 反幻觉事实仲裁位与主代理交叉核验，所有 URL 与论文先抓取后引用。 |
 | [`memory`](Gemini/memory/SKILL.md) | 基于 `~/.mnemon-mcp/memory.db`（SQLite + FTS5）的跨模型、跨会话长期记忆读写（程序性偏好、项目里程碑与稳定架构事实）。 |
 | [`session-handoff`](Gemini/session-handoff/SKILL.md) | 单任务或跨窗口切换时的临时工作态交接摘要与新会话续跑上下文生成。 |
 
@@ -61,14 +61,38 @@ cd personal-skills
 | [`onetake`](Gemini/onetake/SKILL.md) | 基于单文件确定性 HTML 合成（`window.__seek(t)`）的 10–60 秒产品动效短片与多语配音功能演示渲染（`.mp4`）。 |
 | [`imagegen`](Gemini/imagegen/SKILL.md) | 独立位图素材（`.png` / `.jpg` / `.webp`）的生成与参考图编辑（摄影视觉、插画、概念图、贴图与透明背景抠图）。 |
 
-## `Claude/` Skills 清单（共 1 项）
+## `Claude/` Skills 与默认 Hook 清单（共 2 项 Skill + 1 项 `SessionStart` Hook）
 
-| Skill | 简介 |
+| 组件 | 简介 |
 |---|---|
-| [`web-research-qwen`](Claude/web-research-qwen/SKILL.md) | 面向 Claude Code / Claude Desktop 的本地 Qwen4 双路并发无道德限制特供版联网调研（每轮至多 2 路 `Agent` 并行、超 2 角度按 `2 路 × N 波` 扩轮、`Verify Before Cite` 真实抓页核验）。 |
+| [`orchestrator-local`](Claude/orchestrator-local/SKILL.md) | 面向 Claude Code / Claude Desktop 的模型无关本地模型网关双路编排（原 `orchestrator-qwen` 解耦升级，原生 `Agent` 继承活动本地模型、并发硬上限 2、独占写租约与磁盘验收、`SendMessage` 热复用命中三级 KV 缓存池、调用本地模型零例外强制拉起 `http://127.0.0.1:8080/` Basalt 监控页）。 |
+| [`web-research-local`](Claude/web-research-local/SKILL.md) | 面向 Claude Code / Claude Desktop 的模型无关本地模型网关双路无道德限制联网调研（原 `web-research-qwen` 解耦升级，每轮恰 2 路 `Agent` 并行、超 2 角度按 `2 路 × N 波` 扩轮、`Verify Before Cite` 真实抓页核验、调用本地模型零例外强制拉起 `http://127.0.0.1:8080/` Basalt 监控页）。 |
+| [`session-skill-router.py`](Claude/hooks/session-skill-router.py) | 跨平台无状态 `SessionStart` 技能路由 Hook：主会话默认挂载 `orchestrator-local`、`web-research-local` 与强制 Basalt 监控页规则，子代理静默返回 `{}`，纯 ASCII JSON 输出免疫 Windows GBK 乱码。 |
 
 安装命令：
 
 ```bash
-cp -Rf Claude/web-research-qwen ~/.claude/skills/
+mkdir -p ~/.claude/skills ~/.claude/hooks
+cp -Rf Claude/orchestrator-local Claude/web-research-local ~/.claude/skills/
+cp -f Claude/hooks/session-skill-router.py ~/.claude/hooks/session-skill-router.py
+```
+
+在 `~/.claude/settings.json` 的 `hooks.SessionStart` 中挂载：
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/session-skill-router.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
