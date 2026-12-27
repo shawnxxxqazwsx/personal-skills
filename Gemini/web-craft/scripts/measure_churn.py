@@ -37,7 +37,8 @@ skill passed dead pages because they used it.
 
 Requires: playwright (chromium), and a URL or a path to an HTML file.
 """
-import argparse, sys
+import argparse
+import sys
 from pathlib import Path
 
 SAMPLE = """() => [...document.querySelectorAll('body *')].map(e => {

@@ -30,7 +30,9 @@ without logging anything.
     every var() undefined and the page renders on UA defaults. The dead-token
     and transparent-ground checks are what notice (cases/string-clock, 坑 #1).
 """
-import argparse, math, sys
+import argparse
+import math
+import sys
 from pathlib import Path
 
 WIDTHS = (320, 375, 414, 768, 1440)
@@ -89,6 +91,9 @@ def main():
     ap.add_argument("--min-shapes", type=int, default=3)
     args = ap.parse_args()
 
+    import contextlib
+
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
     url = to_url(args.target)
     fails = []
@@ -253,17 +258,15 @@ def main():
                 ok = cand.evaluate("e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();"
                                    "return c.pointerEvents!=='none' && c.visibility!=='hidden' "
                                    "&& r.width>4 && r.height>4;}")
-            except Exception:
+            except (PlaywrightError, RuntimeError, TimeoutError, ValueError):
                 ok = False
             if ok:
                 target = cand; break
         hovered = before
         if target:
-            try:
+            with contextlib.suppress(PlaywrightError, RuntimeError, TimeoutError, ValueError):
                 target.hover(); pg.wait_for_timeout(500)
                 hovered = pg.evaluate(sig)
-            except Exception:
-                pass
         reacted_wheel = after_wheel != before
         reacted_hover = hovered != after_wheel and hovered != before
         print(f"real input: wheel changed something={reacted_wheel} "
@@ -423,7 +426,6 @@ def main():
                 x0 = pg.evaluate("(r)=>__probe.rowX(r)", mid)
                 y0 = pg.evaluate("(r)=>__probe.rowY(r)", mid)
                 span0 = max(x0) - min(x0)
-                gaps0 = [b - a for a, b in zip(x0, x0[1:])]
 
                 # Drive a real pointer straight through the middle of the cloth.
                 cx = sum(x0) / len(x0)
@@ -446,8 +448,8 @@ def main():
                 # ── legs 1+2 · the pair. It must open sideways, and it must
                 # NOT crush vertically. An isotropic push satisfies neither
                 # cleanly: it moves both, and the rows collapse into blobs.
-                dx = sorted(abs(b - a) for a, b in zip(x0, x1))
-                dy = sorted(abs(b - a) for a, b in zip(y0, y1))
+                dx = sorted(abs(b - a) for a, b in zip(x0, x1, strict=False))
+                dy = sorted(abs(b - a) for a, b in zip(y0, y1, strict=False))
                 mdx = dx[len(dx)//2]; mdy = dy[len(dy)//2]
                 aniso = mdx / mdy if mdy > 0.01 else 999
                 # Total span is NOT the measure: the sweep pushes the middle
@@ -528,7 +530,7 @@ def main():
                 nodes0 = pg.evaluate("()=>__probe.stringNodes(0)")
                 sx0 = min(n["x"] for n in nodes0); sx1 = max(n["x"] for n in nodes0)
                 sy = pg.evaluate("()=>__probe.stringRestY(0)")
-                last = pg.evaluate("()=>__probe.stringNodes(%d)" % (n_str - 1))
+                last = pg.evaluate(f"()=>__probe.stringNodes({n_str - 1})")
                 sy_last = max(n["y"] for n in last)
 
                 # ── legs 1+2 · the pair. Strumming must release words, and the
@@ -589,7 +591,7 @@ def main():
                 # marker word. Do NOT match the full replacement sentence — a
                 # tail holds a fixed number of nodes and the tail end of a long
                 # word is simply truncated (README §踩过的坑 #2).
-                changed = sum(1 for a, b in zip(tails_before, tails) if a != b)
+                changed = sum(1 for a, b in zip(tails_before, tails, strict=False) if a != b)
                 marked = sum(1 for t in tails if "LINES" in t)
                 print(f"        captures: {caught} total, {changed}/{len(tails)} tails changed, "
                       f"{marked} carry the marker")
@@ -632,7 +634,7 @@ def main():
                     seen.append(pg.evaluate("()=>__probe.active()"))
 
                 visited = sorted(set(seen))
-                steps = [abs(b - a) for a, b in zip(seen, seen[1:])]
+                steps = [abs(b - a) for a, b in zip(seen, seen[1:], strict=False)]
                 skipped = sum(1 for d in steps if d > 1)
                 print(f"        sweep: frames visited {visited} of {n_frames}, "
                       f"skipped steps {skipped}, soft frames {bad_cut}/60")
@@ -657,7 +659,7 @@ def main():
                       if(performance.now()-t0>1500){clearInterval(id);res(v);}
                     },14);
                   })""")
-                rerolls = sum(1 for a, b in zip(vals, vals[1:]) if a != b)
+                rerolls = sum(1 for a, b in zip(vals, vals[1:], strict=False) if a != b)
                 hz = rerolls / 1.5
                 print(f"        jitter re-rolls: {rerolls} in 1.5s = {hz:.1f} Hz "
                       f"over {len(vals)} samples")
@@ -745,10 +747,11 @@ def main():
                 for f in [x / 16 for x in range(17)]:
                     pg.evaluate("(y)=>scrollTo(0,y)", sec_tops[1] + f * vh); pg.wait_for_timeout(150)
                     w = pg.evaluate("()=>__probe.words()")
-                    floor = min(floor, min(w))
-                    best_spread = max(best_spread, max(w) - min(w))
+                    min_w = min(w)
+                    floor = min(floor, min_w)
+                    best_spread = max(best_spread, max(w) - min_w)
                     seq = [w[i] for i in order]
-                    inversions += sum(1 for a, b in zip(seq, seq[1:]) if b > a + 0.02)
+                    inversions += sum(1 for a, b in zip(seq, seq[1:], strict=False) if b > a + 0.02)
                 print(f"        wipe: widest spread {best_spread:.2f}, dimmest word "
                       f"{floor:.2f}, out-of-order pairs {inversions}")
                 if best_spread < 0.35:

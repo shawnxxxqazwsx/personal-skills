@@ -34,10 +34,22 @@ captures on the frame time's side of it are averaged, so a cut stays a cut inste
 Writes <out>.render.json next to the film (fps, scale, shutter, samples, workers, frames, captures, cut frames,
 seconds); verify_promo.py reads it to know whether fast moves were rendered with blur.
 """
-import argparse, asyncio, io, json, math, multiprocessing, os, shutil, subprocess, time
+import argparse
+import asyncio
+import contextlib
+import io
+import json
+import math
+import multiprocessing
+import os
+import shutil
+import subprocess
+import time
 from concurrent.futures import ProcessPoolExecutor, wait
+
 import numpy as np
 from PIL import Image
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 _u = np.arange(256) / 255.0
@@ -128,7 +140,8 @@ async def _work(j):
         async def frame(t, path):
             """One output frame: a still capture, or the shutter's captures averaged in linear light."""
             if sh <= 0:
-                open(path, "wb").write(await grab(t))
+                with open(path, "wb") as f:
+                    f.write(await grab(t))
                 return
             S = j["samples"]
             if adaptive:
@@ -142,7 +155,9 @@ async def _work(j):
             times = [min(max(t + open_s * ((k + 0.5) / S - 0.5), 0.0), dur - 1e-6) for k in range(S)]
             first = await grab(times[0]); last = await grab(times[-1])
             if first == last:                                        # nothing moved while the shutter was open
-                open(path, "wb").write(first); st["still"] += 1
+                with open(path, "wb") as f:
+                    f.write(first)
+                st["still"] += 1
                 return
             pngs = [first] + [await grab(tk) for tk in times[1:-1]] + [last]
             img, cut = integrate_png(pngs); st["cuts"] += cut
@@ -165,10 +180,8 @@ async def _work(j):
                     if "closed" not in str(e) or attempt == 3:
                         raise
                     st["relaunched"] = st.get("relaunched", 0) + 1
-                    try:
+                    with contextlib.suppress(PlaywrightError, OSError, RuntimeError):
                         await B["br"].close()
-                    except Exception:
-                        pass
                     B.clear(); await launch()
         await B["br"].close()
     return st
@@ -213,8 +226,8 @@ def main():
     how = "no shutter" if a.shutter <= 0 else f"shutter {a.shutter:g}°, " + (
         f"captures per frame sized by __motion (gap {a.gap:g} px, {a.samples_min}–{a.samples_max})" if adaptive else f"{a.samples} captures per moving frame")
     print(f"{N} frames on {nw} workers · {how}", flush=True)
-    job = dict(comp=comp, fr=fr, fps=a.fps, dur=dur, N=N, n=nw, width=a.width, height=a.height, scale=a.scale, shutter=a.shutter,
-               samples=max(2, a.samples), gap=a.gap, smin=max(2, a.samples_min), smax=max(2, a.samples_max), resume=a.resume, recycle=a.recycle, gpu=a.gpu)
+    job = {"comp": comp, "fr": fr, "fps": a.fps, "dur": dur, "N": N, "n": nw, "width": a.width, "height": a.height, "scale": a.scale, "shutter": a.shutter,
+               "samples": max(2, a.samples), "gap": a.gap, "smin": max(2, a.samples_min), "smax": max(2, a.samples_max), "resume": a.resume, "recycle": a.recycle, "gpu": a.gpu}
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=nw, mp_context=multiprocessing.get_context("spawn")) as ex:
         futs = [ex.submit(work, dict(job, k=k)) for k in range(nw)]
@@ -240,7 +253,8 @@ def main():
     if adaptive:
         meta.update(gap_px=a.gap, samples_per_moving_frame={str(k): hist[k] for k in sorted(hist)})
     meta.update(workers=nw, frames=N, still_frames=still, cut_frames=cuts, captures=captures, seconds=round(secs, 1), final=a.final)
-    json.dump(meta, open(os.path.splitext(out)[0] + ".render.json", "w"), indent=1)
+    with open(os.path.splitext(out)[0] + ".render.json", "w") as f:
+        json.dump(meta, f, indent=1)
     print("wrote", out)
 
 

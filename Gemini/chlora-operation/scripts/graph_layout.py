@@ -5,19 +5,19 @@ collect/execute use one pinned persistent connection. plan is offline. No sessio
 switch, automatic recovery, write retry, topology rewrite, or visual acceptance.
 """
 import argparse
-from collections import Counter
 import copy
 import json
 import math
 import os
 import re
-from pathlib import Path
 import stat
 import struct
 import time
+from collections import Counter
+from pathlib import Path
 
 CATEGORIES = ('nodes', 'groups', 'groupPorts', 'containers', 'comments', 'pins', 'nodeSizes')
-LIMITS = {name: 256 for name in CATEGORIES}
+LIMITS = dict.fromkeys(CATEGORIES, 256)
 LIMITS.update(groups=128, containers=128)
 BIND = ('instanceId', 'bindingGeneration', 'graphTopology', 'graphLifetime')
 
@@ -183,9 +183,12 @@ def explicit_layout(items, raw):
                     minimum = (72 if field == 'w' else 40) if category == 'nodeSizes' \
                         else (72 if field == 'w' else 48) if category == 'comments' else 1e-12
                     number(row[field], minimum, 40000 if category == 'groups' else 20000)
-            if category == 'groups' and item.get('type') == 'stack':
-                if row['w'] != item['bounds']['w'] or row['h'] != item['bounds']['h']:
-                    raise ValueError('Stack frame dimensions follow lane configuration')
+            if (
+                category == 'groups'
+                and item.get('type') == 'stack'
+                and (row['w'] != item['bounds']['w'] or row['h'] != item['bounds']['h'])
+            ):
+                raise ValueError('Stack frame dimensions follow lane configuration')
             targets.append((category, item))
         if rows:
             result[category] = copy.deepcopy(rows)
@@ -277,7 +280,7 @@ def make_plan(inventory, spec, state=None):
                 incoming[b].add(a); outgoing[a].add(b)
         pending = {key: set(value) for key, value in incoming.items()}
         ready = sorted(key for key in keys if not pending[key])
-        level, order = {key: 0 for key in ready}, []
+        level, order = dict.fromkeys(ready, 0), []
         while ready:
             key = ready.pop(0); order.append(key)
             for dst in sorted(outgoing[key]):
@@ -462,8 +465,8 @@ def storage_tolerance(value, scale=1):
         return 0
     try:
         bits = struct.unpack('!I', struct.pack('!f', abs(value / scale)))[0]
-    except (OverflowError, struct.error):
-        raise ValueError('geometry exceeds float32 storage domain')
+    except (OverflowError, struct.error) as err:
+        raise ValueError('geometry exceeds float32 storage domain') from err
     exponent = (bits >> 23) & 255
     if exponent == 255:
         raise ValueError('geometry exceeds float32 storage domain')

@@ -25,7 +25,8 @@ Extracts (real Chromium, computed styles, 1440x900 + 390x844):
   darkmode   prefers-color-scheme rule count, color-scheme declaration
 """
 
-import argparse, json, sys
+import argparse
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -309,7 +310,11 @@ MOBILE_JS = r"""
 
 
 def measure(url, timeout=45000):
+    import contextlib
+
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
+
     out = {"url": url, "measured": datetime.now().strftime("%Y-%m-%d")}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
@@ -321,16 +326,14 @@ def measure(url, timeout=45000):
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=timeout)
             page.wait_for_timeout(3500)
-            try:
+            with contextlib.suppress(PlaywrightError, TimeoutError):
                 page.wait_for_load_state("networkidle", timeout=8000)
-            except Exception:
-                pass
             out["desktop"] = page.evaluate(MEASURE_JS)
             out["title"] = page.title()
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(1200)
             out["mobile"] = page.evaluate(MOBILE_JS)
-        except Exception as e:
+        except (PlaywrightError, RuntimeError, TimeoutError, ValueError, OSError) as e:
             out["error"] = f"{type(e).__name__}: {e}"
         finally:
             browser.close()

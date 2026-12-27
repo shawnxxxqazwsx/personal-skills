@@ -25,7 +25,14 @@ changes that add characters; it reports any character a face lacks (CJK needs --
 Faces are SIL OFL 1.1 (looks/fonts/LICENSES.txt). Pinned axes (Archivo Condensed's wdth 62) are instanced at
 build time, so canvas and DOM see the same face without font-variation-settings.
 """
-import argparse, base64, colorsys, io, json, pathlib, re, sys
+import argparse
+import base64
+import colorsys
+import io
+import json
+import pathlib
+import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOOKS = ROOT / "looks" / "looks.json"
@@ -61,7 +68,7 @@ def rgb(h):
 
 
 def hexc(c):
-    return "#%02x%02x%02x" % tuple(max(0, min(255, round(v))) for v in c)
+    return "#{:02x}{:02x}{:02x}".format(*tuple(max(0, min(255, round(v))) for v in c))
 
 
 def lum(c):
@@ -78,7 +85,7 @@ def contrast(a, b):
 
 
 def mix(a, b, k):
-    return tuple(x + (y - x) * k for x, y in zip(a, b))
+    return tuple(x + (y - x) * k for x, y in zip(a, b, strict=False))
 
 
 def check(look):
@@ -99,8 +106,8 @@ def family_of(face):
 
 def need_fonttools():
     try:
-        import fontTools  # noqa: F401
         import brotli  # noqa: F401
+        import fontTools  # noqa: F401
     except ImportError:
         sys.exit("look.py: needs fontTools and brotli — `python3 -m pip install fonttools brotli`")
     import logging
@@ -109,8 +116,8 @@ def need_fonttools():
 
 def subset_face(path, pin, chars):
     """→ (woff2 bytes, cmap set). Pins axes first (partial instancing keeps the others variable)."""
+    from fontTools.subset import Options, Subsetter
     from fontTools.ttLib import TTFont
-    from fontTools.subset import Subsetter, Options
     f = TTFont(str(path))
     cmap = set(f.getBestCmap())
     if pin and "fvar" in f:
@@ -338,8 +345,8 @@ def cmd_from_shot(a):
         k = max(1, max(im.size) // 900)
         px = np.asarray(im.resize((im.width // k, im.height // k), Image.NEAREST)).reshape(-1, 3).astype(int) // 8
         keys, n = np.unique(px, axis=0, return_counts=True)
-        for c, m in zip(map(tuple, keys), n):
-            c = tuple(int(v) for v in c)
+        for raw_c, m in zip(map(tuple, keys), n, strict=False):
+            c = tuple(int(v) for v in raw_c)
             counts[c] = counts.get(c, 0) + int(m)
     total = sum(counts.values())
     bins = sorted(((m / total, tuple(v * 8 + 4 for v in c)) for c, m in counts.items()), reverse=True)
@@ -376,8 +383,8 @@ def cmd_from_shot(a):
     look = {"name": pathlib.Path(a.out).stem if a.out else "product",
             "from": ", ".join(str(p) for p in a.shots),
             "mood": "the product's own colours, measured from its screenshots",
-            "color": {k: hexc(v) for k, v in dict(ground=ground, deep=deep, card=card, line=line, mute=mute, ink=ink,
-                                                   accent=accent, accent2=accent2).items()},
+            "color": {k: hexc(v) for k, v in {"ground": ground, "deep": deep, "card": card, "line": line, "mute": mute, "ink": ink,
+                                                   "accent": accent, "accent2": accent2}.items()},
             "type": base["type"]}
     txt = json.dumps(look, indent=2, ensure_ascii=False)
     if a.out:

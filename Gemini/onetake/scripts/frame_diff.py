@@ -9,7 +9,12 @@ A frozen copy needs its neighbours (motion.js, data, images) beside it: symlink 
 query (comp.html?lang=ja). Prints the max channel difference and the changed-pixel count per time; exits 1 on any
 difference. --out writes both frames and an amplified difference image for the times that differ.
 """
-import argparse, asyncio, io, os, sys
+import argparse
+import asyncio
+import io
+import os
+import sys
+
 import numpy as np
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -36,7 +41,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("a"); ap.add_argument("b"); ap.a
 ap.add_argument("--width", type=int, default=1920); ap.add_argument("--height", type=int, default=1080); ap.add_argument("--out")
 a = ap.parse_args(); ts = [float(x) for x in a.times.split(",")]
 A = asyncio.run(frames(url(a.a), ts, a.width, a.height)); B = asyncio.run(frames(url(a.b), ts, a.width, a.height)); bad = 0
-for t, x, y in zip(ts, A, B):
+for t, x, y in zip(ts, A, B, strict=False):
     d = np.abs(x.astype(int) - y.astype(int)); n = int((d.sum(2) > 0).sum()); bad += n > 0
     print(f"t={t:7.2f}  max {d.max():3d}  changed px {n}")
     if n and a.out:

@@ -22,7 +22,12 @@ plan     line starts: --lead before line 1, --breath between lines, --gap i:s fo
 subs     each line split at its punctuation into chunks of at most --max characters (Latin) / --max-cjk (CJK), timed
          from the words: by word index for English, for CJK by the reading's proportion snapped to the nearest pause.
 """
-import argparse, json, os, re, subprocess, sys
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
 
 SR = 48000
 
@@ -47,14 +52,15 @@ def trim(x, thr=10 ** (-45 / 20), gap=0.28):
         while j < n and env[j] == env[i]:
             j += 1
         chunk = x[i:j]
-        if not env[i] and len(chunk) > keep and 0 < i and j < n:
+        if not env[i] and len(chunk) > keep and i > 0 and j < n:
             h = keep // 2; chunk = np.concatenate([chunk[:h], chunk[-h:]])
         out.append(chunk); i = j
     return np.concatenate(out)
 
 
 def cmd_tts(a):
-    import numpy as np, soundfile as sf
+    import numpy as np
+    import soundfile as sf
     from kokoro_onnx import Kokoro
     from scipy.signal import resample_poly
     K = os.path.expanduser("~/.cache/kokoro")
@@ -76,7 +82,7 @@ def cmd_tts(a):
             sf.write(os.path.join(a.out, f"t{i}.wav"), x, SR)
         parts += [x, np.zeros(int(0.45 * SR), np.float32)]
     wav = os.path.join(a.out, f"{a.voice}.wav"); sf.write(wav, np.concatenate(parts), SR)
-    subprocess.run(["ffmpeg", "-v", "quiet", "-y", "-i", wav, "-c:a", "aac", "-b:a", "160k", wav[:-4] + ".m4a"]); os.remove(wav)
+    subprocess.run(["ffmpeg", "-v", "quiet", "-y", "-i", wav, "-c:a", "aac", "-b:a", "160k", wav[:-4] + ".m4a"], check=True); os.remove(wav)
     print(a.voice, "lines", pick, " ".join(f"{d:.2f}" for d in durs), f"total {sum(durs):.1f}s →", wav[:-4] + ".m4a")
 
 
@@ -96,17 +102,18 @@ def cmd_words(a):
         if lines and not is_cjk(lines[i - 1]):
             own = lines[i - 1].split()
             if len(own) == len(w):
-                w = [[o, s, e] for o, (_, s, e) in zip(own, w)]
+                w = [[o, s, e] for o, (_, s, e) in zip(own, w, strict=False)]
             else:
                 print(f"  line {i}: whisper heard {len(w)} words, the line has {len(own)} — kept whisper's spelling", file=sys.stderr)
         out[str(i)] = w
         print(i, " ".join(f"{x[0]}@{x[1]:.2f}" for x in w))
-    json.dump(out, open(os.path.join(a.dir, "words.json"), "w"), ensure_ascii=False)
+    with open(os.path.join(a.dir, "words.json"), "w") as f:
+        json.dump(out, f, ensure_ascii=False)
 
 
 # ── plan ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def dur(p):
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], capture_output=True, text=True).stdout)
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], capture_output=True, text=True, check=True).stdout)
 
 
 def cmd_plan(a):
@@ -117,7 +124,9 @@ def cmd_plan(a):
             t += gaps.get(i, a.breath)
         vo.append(round(t, 2)); t += d
     plan = {"durs": [round(d, 3) for d in ds], "VO": vo, "end": round(t, 2)}
-    json.dump(plan, open(os.path.join(a.dir, "plan.json"), "w")); print(json.dumps(plan))
+    with open(os.path.join(a.dir, "plan.json"), "w") as f:
+        json.dump(plan, f)
+    print(json.dumps(plan))
 
 
 # ── subs ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -146,7 +155,9 @@ def morae(s):
 
 def cmd_subs(a):
     lines = read_lines(a.lines); reads = read_lines(a.read) if a.read else lines
-    words = json.load(open(os.path.join(a.dir, "words.json"))); plan = json.load(open(os.path.join(a.dir, "plan.json")))
+    with open(os.path.join(a.dir, "words.json")) as wf, open(os.path.join(a.dir, "plan.json")) as pf:
+        words = json.load(wf)
+        plan = json.load(pf)
     subs = []
     for i, line in enumerate(lines, 1):
         t0, d, w = plan["VO"][i - 1], plan["durs"][i - 1], words.get(str(i), [])
@@ -168,7 +179,8 @@ def cmd_subs(a):
             s0 = t0 + starts[j] - (0.05 if j == 0 else 0)
             e = t0 + starts[j + 1] if j + 1 < len(cs) else t0 + d + 0.05
             subs.append([round(s0, 2), round(e, 2), c])
-    json.dump(subs, open(os.path.join(a.dir, "subs.json"), "w"), ensure_ascii=False)
+    with open(os.path.join(a.dir, "subs.json"), "w") as f:
+        json.dump(subs, f, ensure_ascii=False)
     for q in subs:
         print(f"{q[0]:6.2f} {q[1]:6.2f}  {q[2]}")
 

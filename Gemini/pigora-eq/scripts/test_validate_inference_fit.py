@@ -6,13 +6,12 @@ import csv
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
-
 
 SCRIPT = Path(__file__).with_name("validate_inference_fit.py")
 SPEC = importlib.util.spec_from_file_location("validate_inference_fit", SCRIPT)
@@ -141,7 +140,7 @@ class InferenceValidatorTest(unittest.TestCase):
     def add_rate(self, sample_rate: int, predictions: list[str | None]) -> None:
         rows: list[dict[str, str]] = []
         nyquist = sample_rate // 2
-        for target, prediction in zip(self.target_rows, predictions):
+        for target, prediction in zip(self.target_rows, predictions, strict=False):
             row = dict(target)
             row["sample_rate_hz"] = str(sample_rate)
             if int(target["frequency_hz"]) < nyquist:
@@ -188,7 +187,7 @@ class InferenceValidatorTest(unittest.TestCase):
         self.write_csv("target.csv", VALIDATOR.TARGET_HEADER, self.target_rows)
         _, self.grid_hash = VALIDATOR._load_target(self.root / "target.csv")
         for sample_rate, rows in self.evaluations.items():
-            for target, evaluation in zip(self.target_rows, rows):
+            for target, evaluation in zip(self.target_rows, rows, strict=False):
                 for field in VALIDATOR.TARGET_HEADER:
                     evaluation[field] = target[field]
             self.rewrite_evaluation(sample_rate)
@@ -395,11 +394,10 @@ class InferenceValidatorTest(unittest.TestCase):
             '{"outer":[-Infinity]}',
             '{"outer":{"value":1e999}}',
         ):
-            with self.subTest(state=state):
-                with self.assertRaisesRegex(
-                    VALIDATOR.ValidationError, "non-finite|overflowing"
-                ):
-                    VALIDATOR._canonical_state(state, "test state")
+            with self.subTest(state=state), self.assertRaisesRegex(
+                VALIDATOR.ValidationError, "non-finite|overflowing"
+            ):
+                VALIDATOR._canonical_state(state, "test state")
 
     def test_control_state_id_cannot_map_to_different_state_json(self) -> None:
         self.target_rows[1]["control_state_json"] = '{"gain_db":2}'
@@ -416,11 +414,13 @@ class InferenceValidatorTest(unittest.TestCase):
             return result
 
         manifest = self.root / "manifest.json"
-        with mock.patch.object(
-            VALIDATOR, "_validate_evaluation", side_effect=mutate_after_evaluation
+        with (
+            mock.patch.object(
+                VALIDATOR, "_validate_evaluation", side_effect=mutate_after_evaluation
+            ),
+            self.assertRaisesRegex(VALIDATOR.ValidationError, "changed during validation"),
         ):
-            with self.assertRaisesRegex(VALIDATOR.ValidationError, "changed during validation"):
-                VALIDATOR.validate(manifest, sha256(manifest))
+            VALIDATOR.validate(manifest, sha256(manifest))
 
     def test_excluded_identity_cannot_be_product_selectable(self) -> None:
         with (self.root / "exclusions.csv").open(encoding="utf-8", newline="") as handle:

@@ -25,7 +25,14 @@ a composition exactly.
 Then write the beat sheet (references/reference-deconstruction.md). Also works on your own render:
 `verify_promo.py` prints the same map next to the reference's.
 """
-import argparse, glob, json, math, os, shutil, subprocess
+import argparse
+import glob
+import json
+import math
+import os
+import shutil
+import subprocess
+
 import numpy as np
 from PIL import Image
 
@@ -68,7 +75,7 @@ def flow(video, fps=30, width=320, fast=24.0, vmin=2.0):
         import cv2
     except ImportError:
         return None
-    wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate", "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip().split(",")
+    wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout.strip().split(",")
     h = int(round(int(wh[1]) * width / int(wh[0]) / 2) * 2)
     num, _, den = wh[2].partition("/")
     src = float(num) / float(den or 1) if float(den or 1) else 0.0
@@ -124,7 +131,7 @@ def flow(video, fps=30, width=320, fast=24.0, vmin=2.0):
 
 def sheets(video, out, fps=4):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", f"fps={fps},scale=426:-1,tile=6x4", f"{out}/sheet_%02d.png"], check=True)
-    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip())
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout.strip())
     for i in range(9):
         t = dur * (i + 0.5) / 9
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1", f"{out}/frame_{i:02d}.png"], check=True)
@@ -136,8 +143,10 @@ def main():
     d, fps = energy(a.video, a.out); m = energy_map(d, fps); s = stats(d, fps)
     fl = None if a.no_flow else flow(a.video)
     if fl: s["flow"] = fl
-    open(os.path.join(a.out, "energy.txt"), "w").write(m + "\n" + json.dumps({k: v for k, v in s.items() if k != "flow"}) + "\n")
-    json.dump(s, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
+    with open(os.path.join(a.out, "energy.txt"), "w") as f:
+        f.write(m + "\n" + json.dumps({k: v for k, v in s.items() if k != "flow"}) + "\n")
+    with open(os.path.join(a.out, "summary.json"), "w") as f:
+        json.dump(s, f, indent=1)
     sheets(a.video, a.out)
     print(m); print()
     print(f"still (<0.5): {s['still_ratio']}   low (<2): {s['low_ratio']}   longest quiet: {s['longest_quiet_s']} s")

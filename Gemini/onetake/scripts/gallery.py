@@ -10,9 +10,15 @@ move's t80 — the same numbers probe.py reports for a whole film. Look at the f
 for its curve: a tall spike at the start of a move is a snap (low t80), a symmetric hill is a soft S-curve.
 The live demo is gallery/gallery.html?demo=<name>&play.
 """
-import argparse, asyncio, io, os, sys
+import argparse
+import asyncio
+import io
+import os
+import sys
+
 from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probe
 

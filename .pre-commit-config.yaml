@@ -1,0 +1,56 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=51200"]
+      - id: detect-private-key
+      - id: check-shebang-scripts-are-executable
+      - id: check-executables-have-shebangs
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--config=ruff.toml"]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: ["--severity=style"]
+
+  - repo: local
+    hooks:
+      - id: forbid-env-and-cache-artifacts
+        name: Block .env, .DS_Store, and __pycache__ artifacts
+        entry: >-
+          Forbidden artifact detected (.env, *.env, .DS_Store, __pycache__, or *.pyc/*.pyo).
+          Remove it from git tracking per README.md and Gemini/orchestrator/references/verification.md.
+        language: fail
+        files: '(^|/)(\.env(\..*)?|.*\.env|\.DS_Store|__pycache__(/|$)|.*\.py[co])$'
+
+      - id: psscriptanalyzer
+        name: PSScriptAnalyzer
+        entry: >-
+          pwsh -NoProfile -NonInteractive -CommandWithArgs
+          "$ErrorActionPreference = 'Stop';
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+            Write-Error 'PSScriptAnalyzer module is not installed. Run: Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force';
+            exit 1
+          };
+          $findings = @();
+          foreach ($file in $args) {
+            $findings += Invoke-ScriptAnalyzer -Path $file -Severity Error,Warning,Information
+          };
+          if ($findings.Count -gt 0) {
+            $findings | Format-Table -AutoSize ScriptName, Line, Severity, RuleName, Message | Out-String | Write-Host;
+            exit 1
+          }"
+        language: system
+        files: '\.ps1$'

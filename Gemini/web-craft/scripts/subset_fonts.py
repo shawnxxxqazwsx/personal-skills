@@ -24,7 +24,11 @@ file you hand to anyone, so they are deliberately not searchable here.
 
 Requires: fonttools with brotli (`python3 -m pip install fonttools brotli`).
 """
-import argparse, base64, re, subprocess, sys
+import argparse
+import base64
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 # Open-licensed faces, in the order they are usually wanted. Extend freely;
@@ -97,7 +101,7 @@ def cmd_pack(a):
                "--flavor=woff2", f"--output-file={dst}"]
         if "Variable" in hit.stem or "VF" in hit.stem:
             cmd.append("--layout-features=*")
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if r.returncode:
             sys.exit(f"subset failed for {hit.name}\n{r.stderr[-500:]}")
         raw = dst.read_bytes(); total += len(raw)

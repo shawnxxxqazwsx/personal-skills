@@ -6,17 +6,20 @@ Copy next to your comp, edit the events, run:  python3 sfx_score.py  → sfx.wav
 Every `s.place(material, t, gain, pan, send, pan_to)` is a beat from the composition's timeline; pans come
 from where the thing is on screen (pan_of(x)). Fewer events than beats. references/sound.md.
 """
-import os, sys
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))   # or the skill's scripts dir
-from sfx_palette import Score, air, glass, wood, sub, bubble, wobble, pan_of
 import numpy as np
+from sfx_palette import Score, air, bubble, glass, pan_of, sub, wobble, wood
+
 rng = np.random.default_rng(7)
 s = Score(dur=15.0, T60=1.1)
 place = s.place
 
 # ── the score ──────────────────────────────────────────────────────────────
 # 1 · words: three glass touches, low, spaced — the quiet opening
-for t,f in zip((0.15,0.50,0.92),(659,784,523)): place(glass(f,0.8,0.6),t,0.16,0.0,0.45)
+for t,f in zip((0.15,0.50,0.92),(659,784,523), strict=False): place(glass(f,0.8,0.6),t,0.16,0.0,0.45)
 # 2 · wordmark: one rising breath of air as the letters drop in, a rounded pop when "move" wobbles
 place(air(0.7,180,1800,1.2,0.6),1.62,0.28,-0.15,0.5,pan_to=0.15)
 place(bubble(420,0.26),2.30,0.30,0.05,0.3)

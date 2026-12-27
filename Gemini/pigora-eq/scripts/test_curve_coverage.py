@@ -8,7 +8,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import curve_coverage as coverage  # noqa: E402
@@ -160,7 +159,7 @@ class FrequencyCoverageTests(unittest.TestCase):
             [100.0, 1100.0], sample_rate_hz=48000.0
         )
         refinement_b = coverage.refine_local_extrema(
-            lambda frequency: math.log(frequency),
+            math.log,
             plan_b.frequencies_hz,
             interval_hz=plan_b.bounds_hz,
         )
@@ -178,13 +177,15 @@ class FrequencyCoverageTests(unittest.TestCase):
             ([100.0, 1000.0], 48000.0, (100.0, math.inf)),
         )
         for anchors, rate, interval in bad_requests:
-            with self.subTest(anchors=anchors, interval=interval):
-                with self.assertRaises(coverage.CoverageInputError):
-                    coverage.build_frequency_probes(
-                        anchors,
-                        sample_rate_hz=rate,
-                        interval_hz=interval,
-                    )
+            with (
+                self.subTest(anchors=anchors, interval=interval),
+                self.assertRaises(coverage.CoverageInputError),
+            ):
+                coverage.build_frequency_probes(
+                    anchors,
+                    sample_rate_hz=rate,
+                    interval_hz=interval,
+                )
 
     def test_ambiguous_or_bad_pole_hints_fail_closed(self) -> None:
         bad_hints = (
@@ -210,11 +211,13 @@ class FrequencyCoverageTests(unittest.TestCase):
             ),
         )
         for hint in bad_hints:
-            with self.subTest(hint=hint):
-                with self.assertRaises(coverage.CoverageInputError):
-                    coverage.resolve_pole_hint(
-                        hint, expected_sample_rate_hz=48000.0
-                    )
+            with (
+                self.subTest(hint=hint),
+                self.assertRaises(coverage.CoverageInputError),
+            ):
+                coverage.resolve_pole_hint(
+                    hint, expected_sample_rate_hz=48000.0
+                )
 
     def test_nonfinite_evaluator_output_fails_closed(self) -> None:
         with self.assertRaisesRegex(
@@ -256,9 +259,11 @@ class StateAndBaselineTests(unittest.TestCase):
 
     def test_pooled_median_rejects_empty_and_nonfinite_groups(self) -> None:
         for groups in ([], [[0.0], []], [[0.0], [math.inf]]):
-            with self.subTest(groups=groups):
-                with self.assertRaises(coverage.CoverageInputError):
-                    coverage.pooled_median_from_validated_midpoint_groups(groups)
+            with (
+                self.subTest(groups=groups),
+                self.assertRaises(coverage.CoverageInputError),
+            ):
+                coverage.pooled_median_from_validated_midpoint_groups(groups)
 
     def test_state_mapper_must_return_hashable_finite_key(self) -> None:
         with self.assertRaises(coverage.CoverageInputError):
