@@ -7,7 +7,7 @@ Repository verification guide for contributors and coding agents. Every command 
 | CI Job | Runner | Scope |
 |---|---|---|
 | `ubuntu` | `ubuntu-latest` | 60 Python unit tests, `chlora-ui` integrity check, 3 Node.js validators, `antigravity-auto-routing` JSON & `SessionStart` hook self-tests |
-| `macos` | `macos-14` | `macOS Utilities/LiteVideoWallpaper` SwiftPM test suite (42 XCTest methods) |
+| `macos` | `macos-latest` | `macOS Utilities/LiteVideoWallpaper` SwiftPM test suite (42 XCTest methods) |
 | `windows` | `windows-latest` | `Windows Utilities/LiteVideoWallpaper` `.NET Framework 4.x` `csc.exe` build (`LiteVideoWallpaper.exe`) |
 
 ---
@@ -98,7 +98,7 @@ PY
 
 ---
 
-## 2. macOS Checks (`macos-14`)
+## 2. macOS Checks (`macos-latest`)
 
 Requires macOS 13+ with Swift 5.9+ toolchain:
 
