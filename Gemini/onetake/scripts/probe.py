@@ -31,8 +31,14 @@ framing     What the page says must stay in frame — window.__meta.inFrame = {i
 
 verify_promo.py --comp runs this and turns the numbers into legs; gallery.py uses it for the speed graphs.
 """
-import argparse, asyncio, json, math, os, sys
+import argparse
+import asyncio
+import json
+import math
+import os
+
 import numpy as np
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 TRACKER_JS = r"""
@@ -158,7 +164,7 @@ async def collect_page(pg, comp, fps=30, t0=0.0, t1=None, query=""):
         t = round(t0 + i / fps, 6)
         try:
             items = await pg.evaluate(fn, t)
-        except Exception as e:                                   # a frame the renderer would choke on too: keep what was drawn, report it
+        except (PlaywrightError, RuntimeError, TimeoutError, ValueError, OSError) as e:  # a frame the renderer would choke on too: keep what was drawn, report it
             failed.append((t, str(e).splitlines()[0][:120]))
             items = [] if annotated else await pg.evaluate("window.__omTrack.snapshot()")
         samples.append((t, items))
@@ -229,11 +235,11 @@ def continuity(res, dt=0.4, j_max=0.2, cut_j=0.3, min_content=0.004):
         if content[j] < min_content:
             continue
         J = _jaccard(S[i], S[j], area)
-        if J >= j_max:
+        if j_max <= J:
             continue
         if events and i <= events[-1]["span"][1]:
             ev = events[-1]; ev["span"][1] = j
-            if J < ev["J"]:
+            if ev["J"] > J:
                 ev.update(i=i, j=j, J=J)
         else:
             events.append({"i": i, "j": j, "J": J, "span": [i, j]})
@@ -313,7 +319,7 @@ def moves_of(track, fps, W, vmin=0.8, min_path=30.0, min_steps=4, gap=2):
                 break
             k = b
             path = step[a:b]; L = float(path.sum())
-            if b - a < min_steps or L < min_path:
+            if b - a < min_steps or min_path > L:
                 continue
             k80 = int(np.searchsorted(np.cumsum(path), 0.8 * L)) + 1
             net = np.array([xs[b] - xs[a], ys[b] - ys[a]]); nl = float(np.hypot(*net)); over = 0.0
@@ -363,9 +369,9 @@ def plot_speeds(res, cv, path, title="", times=None, top=8, size=(19.2, 3.2)):
             break
     fig, ax = plt.subplots(figsize=size, dpi=100)
     fig.patch.set_facecolor("#f8f8f6"); ax.set_facecolor("#f8f8f6")
-    for idx, k in enumerate(ranked):
+    for _idx, k in enumerate(ranked):
         tr = cv["tracks"][k]; ii = sorted(tr); ts, vs = [], []
-        for a, b in zip(ii, ii[1:]):
+        for a, b in zip(ii, ii[1:], strict=False):
             if b != a + 1 or min(tr[a]["op"], tr[b]["op"]) < 0.15:
                 ts.append(np.nan); vs.append(np.nan); continue
             d = math.hypot(tr[b]["x"] - tr[a]["x"], tr[b]["y"] - tr[a]["y"]) + 0.5 * abs(math.sqrt(max(tr[b]["w"] * tr[b]["h"], 1)) - math.sqrt(max(tr[a]["w"] * tr[a]["h"], 1)))
@@ -440,8 +446,8 @@ def main():
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         slim = {k: [[i / res["fps"], round(v["x"], 1), round(v["y"], 1), round(v["w"], 1), round(v["h"], 1), round(v["op"], 3)] for i, v in sorted(tr.items())] for k, tr in cv["tracks"].items()}
-        json.dump({"fps": res["fps"], "dur": res["dur"], "continuity": {k: v for k, v in ct.items()}, "moves": cv["moves"], "tracks": slim},
-                  open(os.path.join(a.out, "tracks.json"), "w"))
+        with open(os.path.join(a.out, "tracks.json"), "w") as f:
+            json.dump({"fps": res["fps"], "dur": res["dur"], "continuity": dict(ct.items()), "moves": cv["moves"], "tracks": slim}, f)
         plot_speeds(res, cv, os.path.join(a.out, "curves.png"), title=os.path.basename(a.comp))
         print(f"\nwrote {a.out}/tracks.json and {a.out}/curves.png")
 

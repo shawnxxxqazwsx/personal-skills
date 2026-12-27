@@ -27,7 +27,16 @@ injected for 140 ms at bottom-left when the drive starts; extraction finds it �
 Writes: <out>/<name>.webm, <out>/frames/<name>/NNNN.jpg (30 fps), <out>/info.json {name:{n,mark}},
 <out>/paths.json {name:{"pts":[[x,y]…],"dur":…} | {"wheel":[n,dy,gap]}} in viewport coordinates.
 """
-import argparse, asyncio, glob, json, os, re, shutil, subprocess, time
+import argparse
+import asyncio
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+
 from PIL import Image
 from playwright.async_api import async_playwright
 
@@ -59,7 +68,9 @@ async def run_steps(pg, steps, sc, log, name):
 
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument("config"); ap.add_argument("--out", default="footage"); a = ap.parse_args()
-    cfg = json.load(open(a.config)); out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True)
+    with open(a.config) as f:
+        cfg = json.load(f)
+    out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True)
     W, H = cfg.get("viewport", [1920, 1200]); cs = cfg.get("coord_space", [W, H]); sc = (W / cs[0], H / cs[1])
     log = {}
     async with async_playwright() as p:
@@ -76,7 +87,8 @@ async def main():
             await pg.wait_for_timeout(cfg.get("tail_ms", 2000)); await ctx.close()
             v = [f for f in os.listdir(d) if f.endswith(".webm")][0]; os.replace(f"{d}/{v}", f"{out}/{name}.webm"); shutil.rmtree(d)
         await b.close()
-    json.dump(log, open(f"{out}/paths.json", "w"), indent=1)
+    with open(f"{out}/paths.json", "w") as f:
+        json.dump(log, f, indent=1)
     info = {}
     for c in cfg["cases"]:
         name = c["name"]; d = f"{out}/frames/{name}"; os.makedirs(d, exist_ok=True)
@@ -88,7 +100,8 @@ async def main():
             if px[0] > 180 and px[2] > 180 and px[1] < 90: mark = i; break
         info[name] = {"n": len(frames), "mark": mark}; print(f"{name}: {len(frames)} frames, mark {mark}")
         if mark is None: print(f"  !! no marker found for {name} — the page may cover the bottom-left corner; check frames")
-    json.dump(info, open(f"{out}/info.json", "w"), indent=1)
+    with open(f"{out}/info.json", "w") as f:
+        json.dump(info, f, indent=1)
 
 if __name__ == "__main__":
     asyncio.run(main())

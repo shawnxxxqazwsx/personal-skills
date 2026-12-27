@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline Graph recipe planning; opt-in execution through one MCP stdio client."""
 import argparse
+import contextlib
 import json
 import os
-from pathlib import Path
 import re
 import selectors
 import shutil
@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 BIND = ('instanceId', 'bindingGeneration', 'graphTopology', 'graphLifetime')
 BUILTIN_KINDS = ('bundle', 'fanout', 'router', 'channel', 'lfo',
@@ -130,11 +131,14 @@ def plan(state, spec):
                     key = 'sourceNodeKey' if side == 'output' else 'destinationNodeKey'
                     start = w.get('fromCh' if side == 'output' else 'toCh', 0)
                     span = w.get('bundleWidth', 1) if w.get('isBundle') else 1
-                    if w[key] == owner and set(range(start, start + span)) & set(selected):
-                        if edge_id(w) not in cleared:
-                            raise ValueError('occupied PortSnake: approve exact replaced edge first')
-                result['steps'].append(step('create_port_snake', dict(ownerNodeKey=owner,
-                    direction=side, channels=selected, x=x, y=y), name + '_' + side))
+                    if (
+                        w[key] == owner
+                        and set(range(start, start + span)) & set(selected)
+                        and edge_id(w) not in cleared
+                    ):
+                        raise ValueError('occupied PortSnake: approve exact replaced edge first')
+                result['steps'].append(step('create_port_snake', {'ownerNodeKey': owner,
+                    'direction': side, 'channels': selected, 'x': x, 'y': y}, name + '_' + side))
             result['checks'].append({'subsetWidth': len(selected), 'channelOrder': selected,
                 'source': c['source'], 'destination': c['destination']})
         elif kind == 'stack':
@@ -146,7 +150,7 @@ def plan(state, spec):
                 raise ValueError('Stack aggregate exceeds supported width')
             if c.get('pluginPath') and c.get('pluginUid'):
                 raise ValueError('Stack accepts either pluginPath or pluginUid, not both')
-            result['steps'].append(step('create_stack', dict(count=count, width=width, x=x, y=y), name))
+            result['steps'].append(step('create_stack', {'count': count, 'width': width, 'x': x, 'y': y}, name))
             if c.get('pluginPath'):
                 result['steps'].append(step('load_stack_file',
                     {'groupId': '$' + name + '.groupId', 'pluginPath': c['pluginPath']}))
@@ -161,21 +165,21 @@ def plan(state, spec):
             if builtin == 'merge':
                 if 'channels' not in c:
                     raise ValueError('Merge creation requires its path width')
-                a = dict(channels=c['channels'], inputs=c.get('inputs', 2), x=x, y=y)
+                a = {'channels': c['channels'], 'inputs': c.get('inputs', 2), 'x': x, 'y': y}
                 result['steps'].append(step('add_merge', a, name))
             elif builtin == 'ir':
                 if 'channels' in c:
                     raise ValueError('add_ir uses native linked I/O width; adjust width via set_ir_empty_channels/set_ir_channels')
-                result['steps'].append(step('add_ir', dict(x=x, y=y), name))
+                result['steps'].append(step('add_ir', {'x': x, 'y': y}, name))
             elif builtin == 'levelmeter':
-                a = dict(action='add', x=x, y=y)
+                a = {'action': 'add', 'x': x, 'y': y}
                 if 'channels' in c:
                     a['channels'] = c['channels']
                 if 'groupId' in c:
                     a['groupId'] = c['groupId']
                 result['steps'].append(step('level_meter', a, name))
             elif builtin in ('stack', 'stack_v2'):
-                a = dict(action='add', x=x, y=y)
+                a = {'action': 'add', 'x': x, 'y': y}
                 if 'channels' in c:
                     a['channels'] = c['channels']
                 if 'groupId' in c:
@@ -186,7 +190,7 @@ def plan(state, spec):
                     raise ValueError(f'{builtin} add_builtin does not accept channels')
                 if builtin == 'router' and 'channels' not in c:
                     raise ValueError('Router creation requires channels')
-                a = dict(kind=builtin, x=x, y=y)
+                a = {'kind': builtin, 'x': x, 'y': y}
                 if 'channels' in c:
                     a['channels'] = c['channels']
                 result['steps'].append(step('add_builtin', a, name))
@@ -208,18 +212,18 @@ def plan(state, spec):
             for i, target in enumerate(items):
                 alias = name + str(i)
                 if has_paths:
-                    result['steps'].append(step('add_plugin_file', dict(pluginPath=target,
-                        channels=c['channels'], x=x+i*step_x, y=y), alias))
+                    result['steps'].append(step('add_plugin_file', {'pluginPath': target,
+                        'channels': c['channels'], 'x': x+i*step_x, 'y': y}, alias))
                 else:
-                    result['steps'].append(step('add_plugin', dict(pluginUid=target,
-                        channels=c['channels'], x=x+i*step_x, y=y), alias))
+                    result['steps'].append(step('add_plugin', {'pluginUid': target,
+                        'channels': c['channels'], 'x': x+i*step_x, 'y': y}, alias))
                 node = '$' + alias + '.nodeKey'
                 result['steps'].append(step('set_snake', {'nodeKey': node, 'wrapped': True}))
-                result['steps'].append(step('connect_snake', dict(sourceNodeKey=source,
-                    destinationNodeKey=node, sourceBranch=0, destinationBranch=0)))
+                result['steps'].append(step('connect_snake', {'sourceNodeKey': source,
+                    'destinationNodeKey': node, 'sourceBranch': 0, 'destinationBranch': 0}))
                 source = node
-            result['steps'].append(step('connect_snake', dict(sourceNodeKey=source,
-                destinationNodeKey=c['destination'], sourceBranch=0, destinationBranch=0)))
+            result['steps'].append(step('connect_snake', {'sourceNodeKey': source,
+                'destinationNodeKey': c['destination'], 'sourceBranch': 0, 'destinationBranch': 0}))
             result['checks'].append({'seriesWidth': c['channels'],
                 'precondition': 'existing endpoints already wrapped; approved removed edges only'})
         elif kind == 'insert_on_wire':
@@ -242,15 +246,15 @@ def plan(state, spec):
                     if has_uid == has_path:
                         raise ValueError('insert_on_wire plugin requires exactly one of pluginUid or pluginPath')
                     alias = item.get('name', name + '0')
-                    a = dict(
-                        sourceNodeKey=src_key,
-                        sourceChannel=src_ch,
-                        destinationNodeKey=dst_key,
-                        destinationChannel=dst_ch,
-                        channels=item['channels'],
-                        x=item.get('x', x),
-                        y=item.get('y', y),
-                    )
+                    a = {
+                        'sourceNodeKey': src_key,
+                        'sourceChannel': src_ch,
+                        'destinationNodeKey': dst_key,
+                        'destinationChannel': dst_ch,
+                        'channels': item['channels'],
+                        'x': item.get('x', x),
+                        'y': item.get('y', y),
+                    }
                     if has_uid:
                         a['pluginUid'] = item['pluginUid']
                     else:
@@ -270,19 +274,19 @@ def plan(state, spec):
                         alias = item.get('name', name + str(i))
                         aliases.append((alias, item))
                         if has_uid:
-                            result['steps'].append(step('add_plugin', dict(
-                                pluginUid=item['pluginUid'],
-                                channels=item['channels'],
-                                x=item.get('x', x),
-                                y=item.get('y', y),
-                            ), alias))
+                            result['steps'].append(step('add_plugin', {
+                                'pluginUid': item['pluginUid'],
+                                'channels': item['channels'],
+                                'x': item.get('x', x),
+                                'y': item.get('y', y),
+                            }, alias))
                         else:
-                            result['steps'].append(step('add_plugin_file', dict(
-                                pluginPath=item['pluginPath'],
-                                channels=item['channels'],
-                                x=item.get('x', x),
-                                y=item.get('y', y),
-                            ), alias))
+                            result['steps'].append(step('add_plugin_file', {
+                                'pluginPath': item['pluginPath'],
+                                'channels': item['channels'],
+                                'x': item.get('x', x),
+                                'y': item.get('y', y),
+                            }, alias))
                         node_ref = '$' + alias + '.nodeKey'
                         result['steps'].append(step('set_snake', {'nodeKey': node_ref, 'wrapped': False}))
                         gid = item.get('groupId', c.get('groupId'))
@@ -290,43 +294,43 @@ def plan(state, spec):
                             result['steps'].append(step('set_node_group', {'nodeKey': node_ref, 'groupId': gid}))
                     span_width = int(aliases[0][1]['channels'])
                     for offset in range(span_width):
-                        result['steps'].append(step('disconnect_channel', dict(
-                            sourceNodeKey=src_key,
-                            sourceChannel=src_ch + offset,
-                            destinationNodeKey=dst_key,
-                            destinationChannel=dst_ch + offset,
-                        )))
+                        result['steps'].append(step('disconnect_channel', {
+                            'sourceNodeKey': src_key,
+                            'sourceChannel': src_ch + offset,
+                            'destinationNodeKey': dst_key,
+                            'destinationChannel': dst_ch + offset,
+                        }))
                     prev_key, prev_ch = src_key, src_ch
                     for alias, item in aliases:
                         node_ref = '$' + alias + '.nodeKey'
-                        result['steps'].append(step('connect_bus', dict(
-                            sourceNodeKey=prev_key,
-                            destinationNodeKey=node_ref,
-                            sourceChannel=prev_ch,
-                            destinationChannel=0,
-                            channels=item['channels'],
-                            replaceExisting=True,
-                        )))
+                        result['steps'].append(step('connect_bus', {
+                            'sourceNodeKey': prev_key,
+                            'destinationNodeKey': node_ref,
+                            'sourceChannel': prev_ch,
+                            'destinationChannel': 0,
+                            'channels': item['channels'],
+                            'replaceExisting': True,
+                        }))
                         prev_key, prev_ch = node_ref, 0
-                    result['steps'].append(step('connect_bus', dict(
-                        sourceNodeKey=prev_key,
-                        destinationNodeKey=dst_key,
-                        sourceChannel=0,
-                        destinationChannel=dst_ch,
-                        channels=aliases[-1][1]['channels'],
-                        replaceExisting=True,
-                    )))
+                    result['steps'].append(step('connect_bus', {
+                        'sourceNodeKey': prev_key,
+                        'destinationNodeKey': dst_key,
+                        'sourceChannel': 0,
+                        'destinationChannel': dst_ch,
+                        'channels': aliases[-1][1]['channels'],
+                        'replaceExisting': True,
+                    }))
             else:
-                a = dict(
-                    action='insertNodeOnWire',
-                    nodeKey=c['nodeKey'],
-                    sourceNodeKey=src_key,
-                    sourceChannel=src_ch,
-                    destinationNodeKey=dst_key,
-                    destinationChannel=dst_ch,
-                    x=x,
-                    y=y,
-                )
+                a = {
+                    'action': 'insertNodeOnWire',
+                    'nodeKey': c['nodeKey'],
+                    'sourceNodeKey': src_key,
+                    'sourceChannel': src_ch,
+                    'destinationNodeKey': dst_key,
+                    'destinationChannel': dst_ch,
+                    'x': x,
+                    'y': y,
+                }
                 if 'groupId' in c:
                     a['groupId'] = c['groupId']
                 result['steps'].append(step('node_advanced', a, name if 'name' in c else None))
@@ -395,15 +399,27 @@ def validate(value, schema):
             raise ValueError('string length outside schema')
         if schema.get('pattern') and not re.search(schema['pattern'], value):
             raise ValueError('string pattern mismatch')
-    elif kind in ('integer', 'number'):
-        if not schema.get('minimum', -float('inf')) <= value <= schema.get('maximum', float('inf')):
-            raise ValueError('number outside schema')
+    elif (
+        kind in ('integer', 'number')
+        and not schema.get('minimum', -float('inf')) <= value <= schema.get('maximum', float('inf'))
+    ):
+        raise ValueError('number outside schema')
+
+
+def _open_exclusive(path):
+    fd = os.open(os.fspath(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    return os.fdopen(fd, 'w')
 
 
 class Client:
     def __init__(self, socket, transcript, adapter, timeout=30):
-        self.log = Path(transcript).open('x')
-        self.err = Path(str(transcript) + '.stderr').open('x')
+        self._stack = contextlib.ExitStack()
+        try:
+            self.log = self._stack.enter_context(_open_exclusive(transcript))
+            self.err = self._stack.enter_context(_open_exclusive(str(transcript) + '.stderr'))
+        except BaseException:
+            self._stack.close()
+            raise
         self.p = None
         self.sel = selectors.DefaultSelector()
         self.seq, self.timeout = 0, timeout
@@ -432,12 +448,12 @@ class Client:
         self.p.stdin.flush()
 
     def record(self, direction, message):
-        self.log.write(json.dumps(dict(time_ns=time.time_ns(), direction=direction, message=message))+'\n')
+        self.log.write(json.dumps({'time_ns': time.time_ns(), 'direction': direction, 'message': message})+'\n')
         self.log.flush()
 
     def rpc(self, method, params):
         self.seq += 1
-        self.send(dict(jsonrpc='2.0', id=self.seq, method=method, params=params))
+        self.send({'jsonrpc': '2.0', 'id': self.seq, 'method': method, 'params': params})
         deadline = time.monotonic() + self.timeout
         while self.sel.select(max(0, deadline-time.monotonic())):
             line = self.p.stdout.readline()
@@ -473,8 +489,7 @@ class Client:
                     self.p.wait(timeout=3)
             self.p.stdout.close()
         self.sel.close()
-        self.log.close()
-        self.err.close()
+        self._stack.close()
 
 
 def execute(client, p, operation_timeout=120):

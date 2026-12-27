@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stateless Antigravity SessionStart skill router (orchestrator / web-research)."""
 
+import contextlib
 import json
 import sys
 
@@ -58,17 +59,15 @@ def main() -> int:
     for stream_name in ("stdin", "stdout"):
         stream = getattr(sys, stream_name, None)
         if hasattr(stream, "reconfigure"):
-            try:
+            with contextlib.suppress(AttributeError, OSError, ValueError):
                 stream.reconfigure(encoding="utf-8", errors="replace")
-            except Exception:
-                pass
 
     try:
         raw = sys.stdin.read()
         data = json.loads(raw) if raw.strip() else {}
         if not isinstance(data, dict):
             data = {}
-    except Exception:
+    except (OSError, ValueError):
         data = {}
 
     if _is_subagent(data):

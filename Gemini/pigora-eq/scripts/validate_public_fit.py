@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 from typing import TextIO
 
-
 PRIMARY_GATE_DB = 0.2
 FALLBACK_GATE_DB = 0.5
 ALLOWED_GATES = {PRIMARY_GATE_DB, FALLBACK_GATE_DB}

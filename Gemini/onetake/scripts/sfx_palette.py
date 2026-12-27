@@ -14,7 +14,9 @@ Materials: air (whoosh), glass (struck tone), wood (key / click), sub (felt hit)
 wobble (jelly). All return mono float arrays at SR; gains in Score.place set the level.
 Design notes: references/sound.md.
 """
-import numpy as np, wave, os
+import wave
+
+import numpy as np
 from scipy import signal
 
 SR = 48000

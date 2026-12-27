@@ -12,8 +12,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Hashable, Iterable, Sequence
+from typing import Any
 
 
 class CoverageInputError(ValueError):
@@ -337,7 +338,7 @@ def build_frequency_probes(
         raise CoverageInputError("at least two frequency anchors are required")
     if any(value <= 0.0 for value in anchors):
         raise CoverageInputError("frequency anchors must be positive")
-    if any(left == right for left, right in zip(anchors, anchors[1:])):
+    if any(left == right for left, right in zip(anchors, anchors[1:], strict=False)):
         raise CoverageInputError("frequency anchors must be distinct")
 
     if interval_hz is None:
@@ -366,11 +367,11 @@ def build_frequency_probes(
             "pole_bandwidth_multipliers must include 0 to probe the center"
         )
 
-    division_knots = tuple(sorted(set((low, *anchors, high))))
+    division_knots = tuple(sorted({low, *anchors, high}))
     frequencies: set[float] = set(division_knots)
     log_segments = subdivisions_per_interval + 1
     maximum_log_step_ratio = 1.0
-    for left, right in zip(division_knots, division_knots[1:]):
+    for left, right in zip(division_knots, division_knots[1:], strict=False):
         step = (math.log(right) - math.log(left)) / log_segments
         maximum_log_step_ratio = max(maximum_log_step_ratio, math.exp(step))
         for index in range(1, log_segments):
@@ -391,7 +392,7 @@ def build_frequency_probes(
                 frequencies.add(frequency)
 
     ordered = tuple(sorted(frequencies))
-    intervals = tuple(zip(ordered, ordered[1:]))
+    intervals = tuple(zip(ordered, ordered[1:], strict=False))
     method = "log-anchor-subdivision"
     if resolved:
         method += "+declared-pole-neighborhoods"
@@ -429,19 +430,19 @@ def refine_local_extrema(
 
     if not callable(evaluator):
         raise CoverageInputError("evaluator must be callable")
-    for value, field in (
+    for value, field_name in (
         (max_evaluations, "max_evaluations"),
         (max_iterations_per_interval, "max_iterations_per_interval"),
     ):
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-            raise CoverageInputError(f"{field} must be a positive integer")
+            raise CoverageInputError(f"{field_name} must be a positive integer")
     tolerance = _finite_float(frequency_tolerance_hz, "frequency_tolerance_hz")
     if tolerance <= 0.0:
         raise CoverageInputError("frequency_tolerance_hz must be positive")
 
     frequencies = tuple(
-        sorted(set(_finite_float(value, "initial frequency")
-                   for value in initial_frequencies_hz))
+        sorted({_finite_float(value, "initial frequency")
+                   for value in initial_frequencies_hz})
     )
     if len(frequencies) < 2 or frequencies[0] <= 0.0:
         raise CoverageInputError(
@@ -491,7 +492,7 @@ def refine_local_extrema(
     if not budget_exhausted:
         candidates: list[tuple[str, float, float]] = []
         for left, middle, right in zip(
-            frequencies, frequencies[1:], frequencies[2:]
+            frequencies, frequencies[1:], frequencies[2:], strict=False
         ):
             left_value = cache[left]
             middle_value = cache[middle]

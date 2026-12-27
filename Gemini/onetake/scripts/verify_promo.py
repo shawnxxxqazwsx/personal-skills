@@ -25,18 +25,28 @@ Legs (each prints a number and PASS / WARN / FAIL; only FAIL fails the verdict):
   reference   (with --ref) both energy maps, then stillness, cuts and the flow fingerprint side by side; no verdict.
 Exit code 1 if any leg fails.
 """
-import argparse, asyncio, json, os, subprocess, sys, tempfile, wave
+import argparse
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import wave
+
 import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from analyze_ref import energy, energy_map, stats, flow, SMEAR_BLUR
+from analyze_ref import SMEAR_BLUR, energy, energy_map, flow, stats
 
 PEAK_PX = 80
 
 def audio_stats(video):
     tmp = tempfile.mkdtemp(); wav = os.path.join(tmp, "a.wav")
-    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "2", "-ar", "48000", wav], capture_output=True)
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "2", "-ar", "48000", wav], capture_output=True, check=False)
     if r.returncode != 0 or not os.path.exists(wav): return None
-    w = wave.open(wav); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, 2) / 32767; w.close()
+    with wave.open(wav) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, 2) / 32767
     n = 4000; rms = np.array([np.sqrt((x[i:i + n] ** 2).mean()) for i in range(0, len(x) - n, n)])
     return {"peak_db": round(20 * np.log10(np.abs(x).max() + 1e-9), 1), "clipped": int((np.abs(x) >= 0.999).sum()),
             "quiet_ratio": round(float((20 * np.log10(rms + 1e-9) < -40).mean()), 3)}
@@ -45,14 +55,17 @@ def leg(name, state, detail):
     print(f"  {state:4}  {name:10} {detail}"); return state != "FAIL"
 
 def film_fps(video):
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video], capture_output=True, text=True, check=False).stdout.strip()
     num, _, den = r.partition("/")
     try: return max(1, int(round(float(num) / float(den or 1))))
     except ValueError: return 30
 
 def render_info(video):
     p = os.path.splitext(video)[0] + ".render.json"
-    return json.load(open(p)) if os.path.exists(p) else None
+    if not os.path.exists(p):
+        return None
+    with open(p) as f:
+        return json.load(f)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("--ref", default=None); ap.add_argument("--shots", default=None)

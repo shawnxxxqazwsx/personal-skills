@@ -4,9 +4,14 @@
 
   python3 scripts/stills.py comp.html --times 0.7,2.4,3.8,6.2,9.9,12.7 --out stills.png
 """
-import argparse, asyncio, io, os
+import argparse
+import asyncio
+import io
+import os
+
 from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
+
 
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument("comp"); ap.add_argument("--times", required=True); ap.add_argument("--out", default="stills.png")

@@ -18,18 +18,18 @@ class EmptyPolicyTests(unittest.TestCase):
             catalog = root / 'catalog.jsonl'
             policy = root / 'policy.csv'
             ledger = root / 'withheld.csv'
-            catalog.write_text(json.dumps(dict(module_type=1, model_name='Example',
-                point_kind='bell', selector=0, fixed_frequency_hz=1000,
-                claim_status='source-constrained')) + '\n')
+            catalog.write_text(json.dumps({'module_type': 1, 'model_name': 'Example',
+                'point_kind': 'bell', 'selector': 0, 'fixed_frequency_hz': 1000,
+                'claim_status': 'source-constrained'}) + '\n')
             fields = sorted(gate.EVIDENCE_REQUIRED | {'evidence_policy_decision'})
             with policy.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()
-                writer.writerow(dict(identity_key='1:bell:0',
-                    public_fit_state='not publicly specified',
-                    evidence_policy_decision='not publicly specified',
-                    evidence_policy_reason='No eligible public rows',
-                    source_claim_id='none'))
+                writer.writerow({'identity_key': '1:bell:0',
+                    'public_fit_state': 'not publicly specified',
+                    'evidence_policy_decision': 'not publicly specified',
+                    'evidence_policy_reason': 'No eligible public rows',
+                    'source_claim_id': 'none'})
             with ledger.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=gate.LEDGER_COLUMNS)
                 writer.writeheader()
@@ -37,7 +37,7 @@ class EmptyPolicyTests(unittest.TestCase):
                 self.assertEqual(gate.validate(catalog, policy, ledger), 0)
             with ledger.open('a', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=gate.LEDGER_COLUMNS)
-                row = {key: 'not-empty' for key in gate.LEDGER_COLUMNS}
+                row = dict.fromkeys(gate.LEDGER_COLUMNS, 'not-empty')
                 row['identity_key'] = '1:bell:0'
                 writer.writerow(row)
             with self.assertRaisesRegex(gate.ValidationError, 'not evidence-policy withheld'):
@@ -49,18 +49,18 @@ class EmptyPolicyTests(unittest.TestCase):
             catalog = root / 'catalog.jsonl'
             policy = root / 'policy.csv'
             ledger = root / 'withheld.csv'
-            catalog.write_text(json.dumps(dict(module_type=1, model_name='Example',
-                point_kind='bell', selector=0, fixed_frequency_hz=1000,
-                claim_status='source-constrained')) + '\n')
+            catalog.write_text(json.dumps({'module_type': 1, 'model_name': 'Example',
+                'point_kind': 'bell', 'selector': 0, 'fixed_frequency_hz': 1000,
+                'claim_status': 'source-constrained'}) + '\n')
             with policy.open('w', newline='') as stream:
                 fields = sorted(gate.EVIDENCE_REQUIRED | {'evidence_policy_decision'})
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()
-                writer.writerow(dict(identity_key='1:bell:0',
-                    public_fit_state='public-fit failed/withheld',
-                    evidence_policy_decision='withheld',
-                    evidence_policy_reason='Frozen response gate failed',
-                    source_claim_id='example'))
+                writer.writerow({'identity_key': '1:bell:0',
+                    'public_fit_state': 'public-fit failed/withheld',
+                    'evidence_policy_decision': 'withheld',
+                    'evidence_policy_reason': 'Frozen response gate failed',
+                    'source_claim_id': 'example'})
             with ledger.open('w', newline='') as stream:
                 csv.writer(stream).writerow(gate.LEDGER_COLUMNS)
             with self.assertRaisesRegex(gate.ValidationError, 'omits 1'):

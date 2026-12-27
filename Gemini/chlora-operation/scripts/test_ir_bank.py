@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Bounded stdlib tests; every created asset lives in TemporaryDirectory."""
-import contextlib
 import copy
-import io
 import json
-from pathlib import Path
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -265,9 +263,9 @@ class BankTests(unittest.TestCase):
     def test_cli_receipt_and_json_error_nonzero(self):
         output, _ = self.build(self.recipe(profiles=('stereo',), physical=1, identical=True))
         script = Path(bank.__file__)
-        result = subprocess.run([sys.executable, '-B', str(script), 'validate', str(output / bank.NAMES['stereo']), '--profile', 'stereo'], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, '-B', str(script), 'validate', str(output / bank.NAMES['stereo']), '--profile', 'stereo'], capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr); self.assertTrue(json.loads(result.stdout)['ok']); self.assertEqual(result.stderr, '')
-        result = subprocess.run([sys.executable, '-B', str(script), 'validate', str(output / bank.NAMES['stereo']), '--profile', 'wrong'], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, '-B', str(script), 'validate', str(output / bank.NAMES['stereo']), '--profile', 'wrong'], capture_output=True, text=True, check=False)
         self.assertNotEqual(result.returncode, 0); self.assertFalse(json.loads(result.stderr)['ok']); self.assertEqual(result.stdout, '')
         duplicated = self.root / 'duplicate.json'; duplicated.write_text('{"version":1,"version":1}')
         with self.assertRaisesRegex(bank.BankError, 'duplicate JSON key'): bank.load_json(duplicated)

@@ -8,18 +8,18 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-from dataclasses import dataclass
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import shutil
 import struct
 import sys
 import tempfile
 import uuid
+from dataclasses import dataclass
+from pathlib import Path
 
 RATE = 48000
 MAX_FRAMES = 1_440_000
@@ -388,7 +388,7 @@ def build_recipe(recipe_path, output):
     inputs = {name: sorted(rows(profiles[name], PROFILES[name], 'physical_source_id', f'profiles.{name}', default_role=True), key=lambda r: r['slot'])
               for name in PROFILES if name in profiles}
     outputs = sorted(rows(value.get('outputs'), OUTPUT_SLOTS, 'receiver_id', 'outputs', unique_ids=True), key=lambda r: r['slot'])
-    sources = set(row['physical_source_id'] for rows_ in inputs.values() for row in rows_)
+    sources = {row['physical_source_id'] for rows_ in inputs.values() for row in rows_}
     expected = {(source, row['receiver_id']) for source in sources for row in outputs}
     transfers = value.get('transfers')
     need(isinstance(transfers, list), 'transfers must be an array')
@@ -407,7 +407,7 @@ def build_recipe(recipe_path, output):
     need(len(lengths) == 1 or padding, 'WAV frame counts differ; explicitly set pad_to_common_frames:true for trailing-zero-only copies')
     common = max(lengths)
     # Admission before any output: no partially built bundle for oversized groups.
-    for name, profile_inputs in inputs.items():
+    for _name, profile_inputs in inputs.items():
         pack_lanes([{'frames': common} for _ in range(15 * len(source_order(profile_inputs)))])
     stage = Path(tempfile.mkdtemp(prefix='.' + output.name + '.ir-bank-', dir=output.parent))
     try:

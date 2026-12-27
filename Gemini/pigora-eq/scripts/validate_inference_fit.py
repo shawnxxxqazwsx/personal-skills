@@ -10,15 +10,15 @@ from __future__ import annotations
 
 import argparse
 import csv
-from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import sys
-from typing import Any, Iterable
-
+from collections.abc import Iterable
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
 
 SCHEMA_VERSION = "pigora-inference-validation-v1"
 CLAIM_BOUNDARY = "inference-derived/source-informed approximation"
@@ -499,7 +499,7 @@ def _validate_evaluation(
     worst_row = ""
     eligible_count = 0
     ineligible_count = 0
-    for offset, (target, row) in enumerate(zip(targets, raw_rows), start=2):
+    for offset, (target, row) in enumerate(zip(targets, raw_rows, strict=False), start=2):
         label = f"evaluation {sample_rate} row {offset}"
         if row["row_id"] in seen:
             raise ValidationError(f"duplicate evaluation {sample_rate} row_id: {row['row_id']}")

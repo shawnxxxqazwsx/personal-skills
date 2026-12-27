@@ -11,7 +11,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-
 LEDGER_COLUMNS = (
     "identity_key",
     "module_type",

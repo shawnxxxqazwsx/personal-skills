@@ -22,7 +22,11 @@ frame, not from a live page.
 
 Requires: ffmpeg/ffprobe on PATH, Pillow, numpy.
 """
-import argparse, subprocess, sys, tempfile, collections
+import argparse
+import collections
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +34,7 @@ from PIL import Image
 
 
 def sh(*cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if r.returncode:
         sys.exit(f"failed: {' '.join(cmd)}\n{r.stderr.strip()[:600]}")
     return r.stdout.strip()
@@ -42,7 +46,7 @@ def duration(mp4):
 
 
 def hexof(t):
-    return "#%02x%02x%02x" % tuple(int(v) for v in t)
+    return "#{:02x}{:02x}{:02x}".format(*tuple(int(v) for v in t))
 
 
 def native(mp4, t):
@@ -143,7 +147,7 @@ def cmd_wipe(a):
         print(f"\ndimmest band / brightest band, worst frame: {r:.2f}")
         print("  ~0.00  the reveal fades from nothing (opacity 0 -> 1)")
         print("  >0.10  unlit type stays readable and the reveal only raises it")
-        print("         — build it as opacity {:.2f} -> 1, not 0 -> 1".format(max(r, 0.0)))
+        print(f"         — build it as opacity {max(r, 0.0):.2f} -> 1, not 0 -> 1")
 
 
 # ── sheet ────────────────────────────────────────────────────────────────────
@@ -252,7 +256,7 @@ def centerline(mask):
 def cmd_trace(a):
     """Arc length vs chord, per frame. This ratio is what separates an
     inextensible chain from an elastic string, and it is not guessable."""
-    dur = duration(a.mp4)
+    duration(a.mp4)
     tmp = Path(tempfile.mkdtemp())
     sh("ffmpeg", "-v", "error", "-y", "-i", str(a.mp4),
        "-vf", f"fps={a.fps},scale=1400:-2", str(tmp/"f%03d.png"))

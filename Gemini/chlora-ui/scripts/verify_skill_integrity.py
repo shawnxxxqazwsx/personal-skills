@@ -161,9 +161,11 @@ def main():
     ]
     for fp in SAMPLES_DIR.rglob("*.png"):
         rel_p = str(fp.relative_to(SAMPLES_DIR))
-        if "denoise" in rel_p.lower() or "repair-fade" in rel_p.lower():
-            if rel_p not in forbidden_sample_hits:
-                forbidden_sample_hits.append(rel_p)
+        if (
+            ("denoise" in rel_p.lower() or "repair-fade" in rel_p.lower())
+            and rel_p not in forbidden_sample_hits
+        ):
+            forbidden_sample_hits.append(rel_p)
 
     # Check assets/reference-ui/ curated files (24 files + README.md, zero DeNoise/Fade)
     ref_ui_dir = SKILL_DIR / "assets/reference-ui"
@@ -218,7 +220,7 @@ def main():
         for lineno, line in enumerate(md.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if obsolete_re.search(line):
                 obsolete_juce_hits.append(f"{md.relative_to(SKILL_DIR)}:{lineno}: {line.strip()[:120]}")
-            for cm in clara_re.finditer(line):
+            for _cm in clara_re.finditer(line):
                 if "clara-node-current-design-20261007-v1" in line:
                     continue
                 if "拼写" in line or "历史" in line or "typo" in line.lower() or "禁止" in line:
