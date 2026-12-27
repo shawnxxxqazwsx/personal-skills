@@ -2,7 +2,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_PATH="/tmp/build-lane-litevideowallpaper-macos"
+TMP_ROOT="${TMPDIR:-/tmp}"
+TMP_ROOT="${TMP_ROOT%/}"
+BUILD_PATH="$(mktemp -d "${TMP_ROOT}/litevideowallpaper-macos-build.XXXXXX")"
+cleanup() {
+    rm -rf "$BUILD_PATH"
+}
+trap cleanup EXIT
 DIST_DIR="$SCRIPT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/LiteVideoWallpaper.app"
 ICNS_PATH="$SCRIPT_DIR/Resources/AppIcon.icns"
@@ -35,8 +41,13 @@ cp "$INFO_PLIST" "$APP_BUNDLE/Contents/Info.plist"
 cp "$ICNS_PATH" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP_BUNDLE/Contents/PkgInfo"
 
-echo "Signing $APP_BUNDLE (ad-hoc)..."
-codesign --force --deep --sign - "$APP_BUNDLE"
+if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
+    echo "Signing $APP_BUNDLE with identity: $CODESIGN_IDENTITY (hardened runtime + timestamp)..."
+    codesign --force --deep --options runtime --timestamp --sign "$CODESIGN_IDENTITY" "$APP_BUNDLE"
+else
+    echo "Signing $APP_BUNDLE (ad-hoc)..."
+    codesign --force --deep --sign - "$APP_BUNDLE"
+fi
 codesign --verify --deep --strict "$APP_BUNDLE"
 
 echo "Build complete: $APP_BUNDLE"

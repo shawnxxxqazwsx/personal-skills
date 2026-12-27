@@ -25,7 +25,8 @@ namespace LiteVideoWallpaper
         private const string BakedCommentTag = "LiteVideoWallpaper_Baked_Overlap1000";
         public const double BakedOverlapSeconds = 1.000;
         private const string BakedCacheFolderName = "BakedCache";
-        private const string FfmpegDownloadUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
+        internal const string FfmpegDownloadUrl = "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip";
+        internal const string FfmpegExpectedSha256 = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd";
 
         public static string GetBakedCacheDir()
         {
@@ -435,6 +436,28 @@ namespace LiteVideoWallpaper
             }
         }
 
+        internal static string ComputeFileSha256(string filePath)
+        {
+            using (var sha = SHA256.Create())
+            using (var fs = File.OpenRead(filePath))
+            {
+                byte[] hash = sha.ComputeHash(fs);
+                var sb = new StringBuilder(hash.Length * 2);
+                for (int i = 0; i < hash.Length; i++)
+                {
+                    sb.Append(hash[i].ToString("x2", CultureInfo.InvariantCulture));
+                }
+                return sb.ToString();
+            }
+        }
+
+        internal static bool VerifyFileSha256(string filePath, string expectedSha256, out string actualSha256)
+        {
+            actualSha256 = ComputeFileSha256(filePath);
+            if (string.IsNullOrEmpty(expectedSha256)) return false;
+            return string.Equals(actualSha256, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
         public static bool DownloadPortableFfmpeg(Action<string> onStatus, Func<bool> isCancelled, out string ffmpegPath, out string error)
         {
             ffmpegPath = null;
@@ -475,6 +498,14 @@ namespace LiteVideoWallpaper
                     }
                 }
 
+                if (onStatus != null) onStatus("正在校验 FFmpeg 压缩包 SHA-256...");
+                string actualSha256;
+                if (!VerifyFileSha256(zipPath, FfmpegExpectedSha256, out actualSha256))
+                {
+                    error = "FFmpeg 压缩包 SHA-256 校验失败，已中止解压（预期: " + FfmpegExpectedSha256 + "，实际: " + actualSha256 + "）。";
+                    return false;
+                }
+
                 if (onStatus != null) onStatus("正在解压 ffmpeg.exe...");
                 if (Directory.Exists(extractDir)) Directory.Delete(extractDir, true);
 
@@ -483,11 +514,26 @@ namespace LiteVideoWallpaper
                     FileName = "powershell.exe",
                     Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Expand-Archive -Path '" + zipPath.Replace("'", "''") + "' -DestinationPath '" + extractDir.Replace("'", "''") + "' -Force\"",
                     UseShellExecute = false,
-                    CreateNoWindow = true
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    StandardErrorEncoding = Encoding.UTF8
                 };
                 using (var p = Process.Start(psiUnzip))
                 {
+                    string unzipStderr = p.StandardError.ReadToEnd();
                     p.WaitForExit();
+                    if (p.ExitCode != 0)
+                    {
+                        string detail = (unzipStderr ?? "").Trim();
+                        error = "解压 FFmpeg 压缩包失败 (ExitCode=" + p.ExitCode + ")" + (string.IsNullOrEmpty(detail) ? "。" : ": " + detail);
+                        return false;
+                    }
+                }
+
+                if (!Directory.Exists(extractDir))
+                {
+                    error = "解压目录不存在，无法提取 ffmpeg.exe。";
+                    return false;
                 }
 
                 string[] found = Directory.GetFiles(extractDir, "ffmpeg.exe", SearchOption.AllDirectories);

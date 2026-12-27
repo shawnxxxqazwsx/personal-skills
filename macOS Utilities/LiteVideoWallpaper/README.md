@@ -38,17 +38,38 @@
 # 生成图标（build.sh 也会按需自动执行）
 python3 scripts/make_icns.py
 
-# 编译并打包 dist/LiteVideoWallpaper.app
+# 编译并打包 dist/LiteVideoWallpaper.app（使用独立临时编译目录，退出后自动清理；默认 ad-hoc 签名）
 ./build.sh
+
+# 使用 Apple Developer ID 签名与 Hardened Runtime（可选）
+CODESIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./build.sh
 
 # 编译并安装到 /Applications/LiteVideoWallpaper.app
 ./install.sh
 ```
 
-运行单元测试：
+运行单元测试（使用独立临时目录，避免污染源码树）：
 
 ```bash
-swift test --build-path /tmp/build-lane-litevideowallpaper-macos
+TEST_BUILD_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEST_BUILD_DIR"' EXIT
+swift test --build-path "$TEST_BUILD_DIR"
+```
+
+## 校验与发布
+
+从 GitHub Release 下载 `litevideowallpaper-macos-arm64.zip` 与 `SHA256SUMS.txt` 后，可执行哈希与构建溯源校验：
+
+```bash
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+gh attestation verify litevideowallpaper-macos-arm64.zip --repo shawnxxxqazwsx/personal-skills
+```
+
+维护者推送 `litevideowallpaper-v*` 语义化标签即可自动触发 `.github/workflows/release-litevideowallpaper.yml` 发布双平台安装包与校验清单：
+
+```bash
+git tag litevideowallpaper-v1.0.1
+git push origin litevideowallpaper-v1.0.1
 ```
 
 ## 自测模式

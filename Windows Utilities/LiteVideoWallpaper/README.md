@@ -111,33 +111,46 @@
 
 ## 四、快速编译与使用（Windows）
 
-1. 编译（无需安装 Visual Studio 或 .NET SDK）：
+1. 编译（无需安装 Visual Studio 或 .NET SDK；产物与 SHA-256 校验文件输出到 `dist\` 目录，不污染源码根目录）：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
    ```
-2. （可选）注册到 Windows 开始菜单：
+2. （可选）注册到 Windows 开始菜单（快捷方式与注册表均指向 `dist\LiteVideoWallpaper.exe`）：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\register_start_menu.ps1
    ```
-3. 启动 `LiteVideoWallpaper.exe`：
+3. 启动 `dist\LiteVideoWallpaper.exe`：
    - 首次运行若未配置 `config.txt`，自动弹出视频文件选择框；
+   - 首次启用自动烘焙且本机未安装 `ffmpeg.exe` 时，会下载固定版本便携版 FFmpeg 并校验 SHA-256 摘要，校验或解压失败会直接中止而不写入 `tools\ffmpeg.exe`；
    - 右键托盘图标可打开 **「多屏壁纸设置...」**、切换 **「同步模式 / 分屏独立模式」**、调节 **「循环首尾叠化」** 秒数、一键开关 **「极限省电模式 (单引擎 · 自动烘焙当前渐变)」**、REAPER 保护、最大化暂停与开机自启。
+
+### 发布包校验与自动发布
+
+从 GitHub Release 下载 `litevideowallpaper-windows-x64.zip` 与 `SHA256SUMS.txt` 后，可在 PowerShell 中验证校验和与构建溯源：
+
+```powershell
+(Get-FileHash .\litevideowallpaper-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+Select-String -Path .\SHA256SUMS.txt -Pattern 'litevideowallpaper-windows-x64.zip'
+gh attestation verify .\litevideowallpaper-windows-x64.zip --repo shawnxxxqazwsx/personal-skills
+```
+
+维护者推送 `litevideowallpaper-v*` 语义化标签（如 `git tag litevideowallpaper-v1.0.1 && git push origin litevideowallpaper-v1.0.1`）即可自动构建并发布 macOS/Windows 安装包、`SHA256SUMS.txt` 与 GitHub 构建溯源证明。
 
 ## 五、内置命令行自测基准
 
 ```powershell
 # 单屏稳态硬解与暂停自测
-.\LiteVideoWallpaper.exe --selftest "C:\Path\To\Video.mp4"
+.\dist\LiteVideoWallpaper.exe --selftest "C:\Path\To\Video.mp4"
 
 # 全分辨率单引擎硬解自测
-.\LiteVideoWallpaper.exe --selftest-single "C:\Path\To\Video.mp4"
+.\dist\LiteVideoWallpaper.exe --selftest-single "C:\Path\To\Video.mp4"
 
 # 双槽 DirectComposition 实时叠化循环自测
-.\LiteVideoWallpaper.exe --selftest-loop "C:\Path\To\Video.mp4"
+.\dist\LiteVideoWallpaper.exe --selftest-loop "C:\Path\To\Video.mp4"
 
 # 多屏并发、同步与独立切换自测
-.\LiteVideoWallpaper.exe --selftest-multi "C:\Path\To\Video1.mp4" "C:\Path\To\Video2.mp4"
+.\dist\LiteVideoWallpaper.exe --selftest-multi "C:\Path\To\Video1.mp4" "C:\Path\To\Video2.mp4"
 
 # 自动烘焙 + 缓存命中 + 播放端到端自测（支持自定义渐变毫秒数）
-.\LiteVideoWallpaper.exe --selftest-bake "C:\Path\To\Video.mp4" 3000
+.\dist\LiteVideoWallpaper.exe --selftest-bake "C:\Path\To\Video.mp4" 3000
 ```

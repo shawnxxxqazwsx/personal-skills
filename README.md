@@ -96,3 +96,20 @@ cp -f Claude/hooks/session-skill-router.py ~/.claude/hooks/session-skill-router.
   }
 }
 ```
+
+## LiteVideoWallpaper 构建、校验与自动发布
+
+- **macOS 本地构建**：进入 `macOS Utilities/LiteVideoWallpaper` 执行 `./build.sh`（使用独立 `mktemp -d` 编译并在退出时自动清理，产物输出至 `dist/LiteVideoWallpaper.app`；可设置 `CODESIGN_IDENTITY` 启用 Developer ID + Hardened Runtime 签名，否则回退 ad-hoc 签名），或运行 `./install.sh` 安装到 `/Applications/LiteVideoWallpaper.app`。
+- **Windows 本地构建**：进入 `Windows Utilities/LiteVideoWallpaper` 执行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`，产物与校验文件输出至 `dist\LiteVideoWallpaper.exe` 和 `dist\LiteVideoWallpaper.exe.sha256`；执行 `.\register_start_menu.ps1` 会从 `dist\` 注册开始菜单与 `App Paths`。
+- **自动发布（GitHub Actions）**：推送语义化标签 `litevideowallpaper-v*`（例如 `git tag litevideowallpaper-v1.0.1 && git push origin litevideowallpaper-v1.0.1`）或在 Actions 页面手动触发 `release-litevideowallpaper.yml`，即可并行构建 `litevideowallpaper-macos-arm64.zip` 与 `litevideowallpaper-windows-x64.zip`、生成 `SHA256SUMS.txt`、附加 GitHub 构建溯源证明（`actions/attest-build-provenance`）并发布 GitHub Release（配置签名/公证 Secrets 时自动签名，未配置时发出告警并继续无签名构建）。
+- **下载产物校验**：
+  ```bash
+  # macOS / Linux
+  shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+  gh attestation verify litevideowallpaper-macos-arm64.zip --repo shawnxxxqazwsx/personal-skills
+  ```
+  ```powershell
+  # Windows (PowerShell)
+  (Get-FileHash .\litevideowallpaper-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+  gh attestation verify .\litevideowallpaper-windows-x64.zip --repo shawnxxxqazwsx/personal-skills
+  ```

@@ -1,4 +1,5 @@
 LiteVideoWallpaper.exe
+dist/
 config.txt
 selftest_result.txt
 selftest_multi_result.txt
