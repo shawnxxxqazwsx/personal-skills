@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    name: Ubuntu (Python, Node.js, Skill & Hook Checks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run chlora-operation Python unit tests
+        working-directory: Gemini/chlora-operation/scripts
+        run: python3 -m unittest discover -v
+
+      - name: Run pigora-eq Python unit tests
+        working-directory: Gemini/pigora-eq/scripts
+        run: python3 -m unittest discover -v
+
+      - name: Verify chlora-ui skill integrity
+        run: python3 Gemini/chlora-ui/scripts/verify_skill_integrity.py
+
+      - name: Run onetake motion tests
+        run: node Gemini/onetake/scripts/test_motion.js
+
+      - name: Validate lieflat-charts templates
+        run: node Gemini/lieflat-charts/scripts/validate.mjs
+
+      - name: Lint web-craft GLSL shaders
+        run: node Gemini/web-craft/assets/objects/_print-core/lint-glsl.mjs
+
+      - name: Validate antigravity-auto-routing manifests and SessionStart hook
+        working-directory: antigravity-auto-routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          for manifest in ("plugin.json", "hooks.json"):
+              with open(manifest, "r", encoding="utf-8") as f:
+                  json.load(f)
+
+          # Test 1: Main session ({}) must emit injectSteps containing both skill paths
+          proc_main = subprocess.run(
+              [sys.executable, "./hooks/session-skill-router.py"],
+              input="{}",
+              text=True,
+              capture_output=True,
+              check=True,
+          )
+          main_data = json.loads(proc_main.stdout)
+          if not isinstance(main_data, dict) or not main_data.get("injectSteps"):
+              raise SystemExit(
+                  f"Main-session hook self-test failed: missing injectSteps in {proc_main.stdout!r}"
+              )
+          serialized = json.dumps(main_data, ensure_ascii=False)
+          for required in ("orchestrator/SKILL.md", "web-research/SKILL.md"):
+              if required not in serialized:
+                  raise SystemExit(
+                      f"Main-session hook self-test failed: missing {required!r}"
+                  )
+
+          # Test 2: Subagent ({"parentConversationId":"test"}) must suppress injection with {}
+          proc_sub = subprocess.run(
+              [sys.executable, "./hooks/session-skill-router.py"],
+              input='{"parentConversationId":"test"}',
+              text=True,
+              capture_output=True,
+              check=True,
+          )
+          if proc_sub.stdout.strip() != "{}":
+              raise SystemExit(
+                  f"Subagent hook self-test failed: expected '{{}}', got {proc_sub.stdout!r}"
+              )
+
+          print("[OK] Hook self-tests passed (main-session injectSteps + subagent '{}' suppression).")
+          PY
+
+  macos:
+    name: macOS (LiteVideoWallpaper SwiftPM Tests)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache SwiftPM build artifacts
+        uses: actions/cache@v4
+        with:
+          path: macOS Utilities/LiteVideoWallpaper/.build
+          key: ${{ runner.os }}-spm-${{ hashFiles('macOS Utilities/LiteVideoWallpaper/Package.swift', 'macOS Utilities/LiteVideoWallpaper/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Run LiteVideoWallpaper Swift tests
+        working-directory: macOS Utilities/LiteVideoWallpaper
+        run: swift test
+
+  windows:
+    name: Windows (LiteVideoWallpaper .NET Framework Build)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build LiteVideoWallpaper with csc.exe
+        working-directory: Windows Utilities/LiteVideoWallpaper
+        shell: pwsh
+        run: |
+          & ".\build.ps1"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "LiteVideoWallpaper.exe")) {
+            throw "Expected LiteVideoWallpaper.exe was not produced."
+          }
