@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ubuntu:
@@ -132,8 +132,12 @@ jobs:
         working-directory: Windows Utilities/LiteVideoWallpaper
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           & ".\build.ps1"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path "LiteVideoWallpaper.exe")) {
-            throw "Expected LiteVideoWallpaper.exe was not produced."
+          if (-not (Test-Path "dist\LiteVideoWallpaper.exe")) {
+            throw "Expected dist\LiteVideoWallpaper.exe was not produced."
+          }
+          if (-not (Test-Path "dist\LiteVideoWallpaper.exe.sha256")) {
+            throw "Expected dist\LiteVideoWallpaper.exe.sha256 was not produced."
           }
