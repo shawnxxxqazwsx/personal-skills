@@ -12,7 +12,7 @@ This file documents local setup, linting, permission, and security guardrail che
 |---|---|---|
 | `ubuntu` | `ubuntu-latest` | 60 Python unit tests, `chlora-ui` integrity check, 3 Node.js validators, `antigravity-auto-routing` JSON & `SessionStart` hook self-tests |
 | `macos` | `macos-latest` | `macOS Utilities/LiteVideoWallpaper` SwiftPM test suite (42 XCTest methods) |
-| `windows` | `windows-latest` | `Windows Utilities/LiteVideoWallpaper` `.NET Framework 4.x` `csc.exe` build (`LiteVideoWallpaper.exe`) |
+| `windows` | `windows-latest` | `Windows Utilities/LiteVideoWallpaper` `.NET Framework 4.x` `csc.exe` build (`dist/LiteVideoWallpaper.exe`) |
 | `lint-and-guardrails` | `ubuntu-latest` | `pre-commit` hooks (`gitleaks`, large-file, shebang, Ruff, ShellCheck, PSScriptAnalyzer, artifact guards) and full-diff `gitleaks` scan |
 
 ---
@@ -130,8 +130,8 @@ Requires Windows with built-in `.NET Framework 4.x` (`%WINDIR%\Microsoft.NET\Fra
 Set-Location "Windows Utilities\LiteVideoWallpaper"
 & ".\build.ps1"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-if (-not (Test-Path "LiteVideoWallpaper.exe")) {
-  throw "Expected LiteVideoWallpaper.exe was not produced."
+if (-not (Test-Path "dist/LiteVideoWallpaper.exe")) {
+  throw "Expected dist/LiteVideoWallpaper.exe was not produced."
 }
 ```
 
