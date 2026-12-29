@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build-macos:
     name: Build macOS (arm64)
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,6 +265,7 @@ jobs:
               release-assets/litevideowallpaper-windows-x64.zip \
               release-assets/SHA256SUMS.txt \
               --repo "$REPO" \
+              --target "${GITHUB_SHA}" \
               --title "LiteVideoWallpaper $VERSION_LABEL" \
               --generate-notes
           fi
