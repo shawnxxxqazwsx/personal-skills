@@ -10,7 +10,7 @@ This file documents local setup, linting, permission, and security guardrail che
 
 | CI Job | Runner | Scope |
 |---|---|---|
-| `ubuntu` | `ubuntu-latest` | 60 Python unit tests, `chlora-ui` integrity check, 3 Node.js validators, `antigravity-auto-routing` JSON & `SessionStart` hook self-tests |
+| `ubuntu` | `ubuntu-latest` | GitHub Actions SHA-pinning check, 60 Python unit tests, `chlora-ui` integrity check, 3 Node.js validators, `antigravity-auto-routing` JSON & `SessionStart` hook self-tests |
 | `macos` | `macos-latest` | `macOS Utilities/LiteVideoWallpaper` SwiftPM test suite (42 XCTest methods) |
 | `windows` | `windows-latest` | `Windows Utilities/LiteVideoWallpaper` `.NET Framework 4.x` `csc.exe` build (`dist\LiteVideoWallpaper.exe`, `dist\LiteVideoWallpaper.exe.sha256`) |
 | `lint-and-guardrails` | `ubuntu-latest` | `pre-commit` hooks (`gitleaks`, large-file, shebang, Ruff, ShellCheck, PSScriptAnalyzer, artifact guards) and full-diff `gitleaks` scan |
@@ -36,6 +36,13 @@ Equivalent root-relative form (as in PR #3):
 ```bash
 python3 -m unittest discover -s Gemini/chlora-operation/scripts -p "test_*.py" -v
 python3 -m unittest discover -s Gemini/pigora-eq/scripts -p "test_*.py" -v
+```
+
+### Workflow SHA-Pinning Verification
+
+```bash
+# Verify all external GitHub Actions uses: entries are pinned to 40-char commit SHAs
+python3 .github/scripts/verify_workflow_pins.py
 ```
 
 ### Skill Integrity & Node.js Validators
