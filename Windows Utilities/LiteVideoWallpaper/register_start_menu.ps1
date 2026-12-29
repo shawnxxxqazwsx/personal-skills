@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $appDir  = $PSScriptRoot
 $distDir = Join-Path $appDir "dist"
 $exePath = Join-Path $distDir "LiteVideoWallpaper.exe"
